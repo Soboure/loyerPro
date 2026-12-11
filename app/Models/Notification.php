@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Message WhatsApp / SMS envoyé (rappel, quittance, résumé…).
  * À ne pas confondre avec Illuminate\Notifications\Notification.
  */
-#[Fillable(['owner_id', 'due_id', 'recipient_phone', 'channel', 'kind', 'provider_message_id', 'status', 'error', 'attempts', 'sent_at'])]
+#[Fillable(['owner_id', 'due_id', 'recipient_phone', 'channel', 'kind', 'payload', 'dedupe_key', 'provider_message_id', 'status', 'error', 'attempts', 'sent_at'])]
 class Notification extends Model
 {
     use BelongsToOwner, HasFactory;
@@ -29,6 +29,7 @@ class Notification extends Model
             'kind' => NotificationKind::class,
             'status' => NotificationStatus::class,
             'attempts' => 'integer',
+            'payload' => 'array',
             'sent_at' => 'datetime',
         ];
     }

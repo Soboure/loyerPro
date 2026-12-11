@@ -1,5 +1,9 @@
 <?php
 
+use App\Enums\UserRole;
+use App\Models\User;
+use App\Services\Notifications\Messenger;
+use App\Services\Notifications\RentMessages;
 use App\Services\Rent\DueGenerator;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
@@ -24,3 +28,27 @@ Artisan::command('loyers:echeances {--mois= : Mois à générer au format AAAA-M
 
 // Cahier des charges : le 1er du mois à 6 h (fuseau de l'application, Africa/Porto-Novo).
 Schedule::command('loyers:echeances')->monthlyOn(1, '06:00')->withoutOverlapping();
+
+Artisan::command('loyers:rappels', function (RentMessages $messages) {
+    $result = $messages->daily();
+    $this->info("{$result['overdue']} échéance(s) passée(s) en retard, {$result['reminders']} rappel(s) envoyé(s).");
+})->purpose('Passe les échéances dépassées en retard et envoie les rappels J-3, J, J+3, J+7');
+
+Artisan::command('loyers:resume {--mois= : Mois résumé au format AAAA-MM (par défaut : mois en cours)}', function (RentMessages $messages) {
+    $month = $this->option('mois') ? CarbonImmutable::createFromFormat('!Y-m', $this->option('mois')) : CarbonImmutable::today();
+    $sent = User::where('role', UserRole::Owner)->get()->filter(fn (User $owner) => $messages->monthlySummary($owner, $month))->count();
+    $this->info("{$sent} résumé(s) envoyé(s) pour {$month->format('Y-m')}.");
+})->purpose('Envoie le résumé mensuel WhatsApp à chaque propriétaire');
+
+Artisan::command('notifications:relancer', function (Messenger $messenger) {
+    $this->info($messenger->retryFailed().' message(s) relancé(s).');
+})->purpose('Relance les messages WhatsApp échoués (3 tentatives au maximum)');
+
+Schedule::command('loyers:rappels')->dailyAt('08:00')->withoutOverlapping();
+Schedule::command('loyers:resume')->monthlyOn(10, '09:00')->withoutOverlapping();
+Schedule::command('notifications:relancer')->dailyAt('03:00')->withoutOverlapping();
+
+// Sauvegarde chiffrée de la base (spatie/laravel-backup, config/backup.php).
+Schedule::command('backup:clean')->dailyAt('01:30');
+Schedule::command('backup:run --only-db')->dailyAt('02:00');
+Schedule::command('backup:monitor')->dailyAt('07:00');
