@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Livewire\Auth;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use App\Services\OtpService;
+use App\Support\PhoneNumber;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('layouts::guest')]
+#[Title('Créer un compte')]
+class Register extends Component
+{
+    public string $step = 'details'; // details -> code
+
+    public string $name = '';
+
+    public string $phone = '';
+
+    public string $password = '';
+
+    public string $password_confirmation = '';
+
+    public string $code = '';
+
+    public string $normalizedPhone = '';
+
+    public function sendCode(OtpService $otp): void
+    {
+        $this->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:25'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $phone = PhoneNumber::normalize($this->phone);
+
+        if (! $phone) {
+            $this->addError('phone', 'Numéro invalide. Exemple : 01 97 00 00 00 ou +33 6 12 34 56 78.');
+
+            return;
+        }
+
+        if (User::where('phone', $phone)->exists()) {
+            $this->addError('phone', 'Un compte existe déjà avec ce numéro. Connectez-vous.');
+
+            return;
+        }
+
+        if (! $otp->send($phone, 'register')) {
+            $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'register') / 60).' min.');
+
+            return;
+        }
+
+        $this->normalizedPhone = $phone;
+        $this->step = 'code';
+    }
+
+    public function verify(OtpService $otp): void
+    {
+        $this->validate(['code' => ['required', 'digits:6']]);
+
+        if (! $otp->verify($this->normalizedPhone, 'register', $this->code)) {
+            $this->addError('code', 'Code incorrect ou expiré.');
+
+            return;
+        }
+
+        $user = User::create([
+            'name' => $this->name,
+            'phone' => $this->normalizedPhone,
+            'password' => Hash::make($this->password),
+            'role' => UserRole::Owner,
+            'phone_verified_at' => now(),
+        ]);
+
+        Auth::login($user);
+        session()->regenerate();
+
+        $this->redirectRoute('dashboard', navigate: true);
+    }
+
+    public function resend(OtpService $otp): void
+    {
+        if (! $otp->send($this->normalizedPhone, 'register')) {
+            $this->addError('code', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($this->normalizedPhone, 'register') / 60).' min.');
+
+            return;
+        }
+
+        session()->flash('status', 'Nouveau code envoyé.');
+    }
+
+    public function render()
+    {
+        return view('livewire.auth.register');
+    }
+}

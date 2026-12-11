@@ -1,0 +1,32 @@
+<div>
+    <h1 class="mb-1 text-xl font-semibold">Créer un compte propriétaire</h1>
+
+    @if ($step === 'details')
+        <p class="mb-5 text-sm text-gray-500">Un code de vérification vous sera envoyé par SMS.</p>
+        <form wire:submit="sendCode" class="space-y-4">
+            <x-ui.input label="Nom complet" name="name" autocomplete="name" />
+            <x-ui.input label="Numéro de téléphone" name="phone" type="tel" autocomplete="tel"
+                hint="Bénin : 01 97 00 00 00. Diaspora : avec l'indicatif, ex. +33 6 12 34 56 78." />
+            <x-ui.input label="Mot de passe" name="password" type="password" autocomplete="new-password" hint="8 caractères minimum." />
+            <x-ui.input label="Confirmer le mot de passe" name="password_confirmation" type="password" autocomplete="new-password" />
+            <x-ui.button class="w-full">Recevoir le code</x-ui.button>
+        </form>
+    @else
+        <p class="mb-5 text-sm text-gray-500">Saisissez le code à 6 chiffres envoyé au <strong>{{ $normalizedPhone }}</strong>.</p>
+        @if (session('status'))
+            <p class="mb-3 text-sm text-emerald-700">{{ session('status') }}</p>
+        @endif
+        <form wire:submit="verify" class="space-y-4">
+            <x-ui.input label="Code reçu" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+            <x-ui.button class="w-full">Valider</x-ui.button>
+        </form>
+        <div class="mt-4 flex justify-between text-sm">
+            <button type="button" wire:click="$set('step', 'details')" class="text-gray-600 hover:underline">Modifier le numéro</button>
+            <button type="button" wire:click="resend" class="text-emerald-700 hover:underline">Renvoyer le code</button>
+        </div>
+    @endif
+
+    <p class="mt-6 text-center text-sm text-gray-600">
+        Déjà inscrit ? <a href="{{ route('login') }}" wire:navigate class="font-medium text-emerald-700 hover:underline">Se connecter</a>
+    </p>
+</div>

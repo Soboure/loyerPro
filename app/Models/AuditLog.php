@@ -20,6 +20,22 @@ class AuditLog extends Model
         return ['changes' => 'array', 'created_at' => 'datetime'];
     }
 
+    /**
+     * Enregistre une action sensible (paiement confirmé à la main, suppression…).
+     */
+    public static function record(string $action, ?Model $model = null, ?array $changes = null): self
+    {
+        return static::create([
+            'user_id' => auth()->id(),
+            'owner_id' => $model?->getAttribute('owner_id'),
+            'action' => $action,
+            'model_type' => $model ? $model->getMorphClass() : null,
+            'model_id' => $model?->getKey(),
+            'changes' => $changes,
+            'ip_address' => request()?->ip(),
+        ]);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

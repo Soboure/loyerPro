@@ -4,14 +4,30 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? config('app.name') }}</title>
+    <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
 <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
-    <main class="mx-auto max-w-5xl p-4">
-        {{ $slot ?? '' }}
-        @yield('content')
+    <header class="border-b border-gray-200 bg-white">
+        <nav class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3 text-sm">
+            <a href="{{ route('dashboard') }}" wire:navigate class="text-lg font-bold text-emerald-700">LoyerPro</a>
+            <a href="{{ route('dashboard') }}" wire:navigate class="{{ request()->routeIs('dashboard') ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}">Tableau de bord</a>
+            <a href="{{ route('properties.index') }}" wire:navigate class="{{ request()->routeIs('properties.*') ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}">Biens</a>
+            <div class="ml-auto flex items-center gap-3">
+                <span class="hidden text-gray-500 sm:inline">{{ auth()->user()?->name }}</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="text-gray-600 hover:text-gray-900">Déconnexion</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+    <main class="mx-auto max-w-5xl px-4 py-6">
+        @if (session('status'))
+            <div class="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
+        @endif
+        {{ $slot }}
     </main>
     @livewireScripts
 </body>
