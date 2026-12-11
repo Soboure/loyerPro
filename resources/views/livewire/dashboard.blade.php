@@ -52,6 +52,11 @@
                             <td class="px-4 py-3 text-gray-600">{{ $due->lease->unit->label }}</td>
                             <td class="px-4 py-3 text-gray-600">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $due->period)->translatedFormat('F Y') }}</td>
                             <td class="px-4 py-3 text-right font-medium text-red-600">{{ $f($due->remaining()) }}</td>
+                            <td class="px-4 py-3 text-right">
+                                @can('recordPayment', $due->lease)
+                                    <x-ui.action-link :href="route('leases.show', ['lease' => $due->lease, 'encaisser' => 1])" icon="cash" size="sm">Encaisser</x-ui.action-link>
+                                @endcan
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
