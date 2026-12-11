@@ -105,7 +105,7 @@ class Show extends Component
 
     public function confirmPayment(int $paymentId, PaymentRecorder $recorder): void
     {
-        $this->authorize('update', $this->lease);
+        $this->authorize('confirmPayment', $this->lease);
         $payment = Payment::whereIn('due_id', $this->lease->dues()->select('id'))->findOrFail($paymentId);
 
         try {
@@ -118,7 +118,7 @@ class Show extends Component
 
     public function rejectPayment(int $paymentId, PaymentRecorder $recorder): void
     {
-        $this->authorize('update', $this->lease);
+        $this->authorize('confirmPayment', $this->lease);
         $recorder->reject(Payment::whereIn('due_id', $this->lease->dues()->select('id'))->findOrFail($paymentId));
     }
 
