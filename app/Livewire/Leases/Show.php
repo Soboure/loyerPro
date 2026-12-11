@@ -3,9 +3,15 @@
 namespace App\Livewire\Leases;
 
 use App\Enums\LeaseStatus;
+use App\Enums\PaymentMethod;
 use App\Models\Lease;
+use App\Models\Payment;
 use App\Services\Rent\LeaseManager;
+use App\Services\Rent\PaymentRecorder;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\Rule;
+use InvalidArgumentException;
 use Livewire\Component;
 
 class Show extends Component
@@ -14,13 +20,93 @@ class Show extends Component
 
     public bool $ending = false;
 
+    /** Message de confirmation affiché après une action sur la page. */
+    public ?string $notice = null;
+
     public string $endDate = '';
+
+    // Encaissement
+    public bool $paying = false;
+
+    public string $amount = '';
+
+    public string $method = 'cash';
+
+    public string $paidAt = '';
+
+    public string $reference = '';
 
     public function mount(Lease $lease): void
     {
         $this->authorize('view', $lease);
         $this->lease = $lease;
         $this->endDate = today()->toDateString();
+    }
+
+    public function startPayment(PaymentRecorder $recorder): void
+    {
+        $this->authorize('recordPayment', $this->lease);
+        $this->amount = (string) $recorder->outstanding($this->lease);
+        $this->method = PaymentMethod::Cash->value;
+        $this->paidAt = today()->toDateString();
+        $this->reference = '';
+        $this->resetValidation();
+        $this->paying = true;
+    }
+
+    public function recordPayment(PaymentRecorder $recorder): void
+    {
+        $this->authorize('recordPayment', $this->lease);
+
+        $this->validate([
+            'amount' => ['required', 'integer', 'min:1'],
+            'method' => ['required', Rule::in([PaymentMethod::Cash->value, PaymentMethod::MomoDirect->value])],
+            'paidAt' => ['required', 'date', 'before_or_equal:today'],
+            'reference' => ['nullable', 'string', 'max:100'],
+        ], [], ['amount' => 'montant', 'method' => 'mode de paiement', 'paidAt' => 'date du paiement', 'reference' => 'référence']);
+
+        try {
+            $payments = $recorder->record(
+                $this->lease,
+                (int) $this->amount,
+                PaymentMethod::from($this->method),
+                CarbonImmutable::parse($this->paidAt),
+                trim($this->reference) ?: null,
+            );
+        } catch (InvalidArgumentException $e) {
+            $this->addError('amount', $e->getMessage());
+
+            return;
+        } catch (QueryException $e) {
+            if (str_contains($e->getMessage(), 'provider_ref')) {
+                $this->addError('reference', 'Cette référence de transaction a déjà été enregistrée.');
+
+                return;
+            }
+            throw $e;
+        }
+
+        $this->paying = false;
+        $this->notice = number_format((int) $this->amount, 0, ',', ' ').' F encaissés. '.$payments->count().' quittance(s) créée(s).';
+    }
+
+    public function confirmPayment(int $paymentId, PaymentRecorder $recorder): void
+    {
+        $this->authorize('update', $this->lease);
+        $payment = Payment::whereIn('due_id', $this->lease->dues()->select('id'))->findOrFail($paymentId);
+
+        try {
+            $recorder->confirm($payment);
+            $this->notice = 'Paiement confirmé. Quittance créée.';
+        } catch (InvalidArgumentException $e) {
+            $this->addError('payments', $e->getMessage());
+        }
+    }
+
+    public function rejectPayment(int $paymentId, PaymentRecorder $recorder): void
+    {
+        $this->authorize('update', $this->lease);
+        $recorder->reject(Payment::whereIn('due_id', $this->lease->dues()->select('id'))->findOrFail($paymentId));
     }
 
     public function endLease(LeaseManager $manager): void
@@ -37,7 +123,7 @@ class Show extends Component
 
         $this->ending = false;
         $this->lease->refresh();
-        session()->flash('status', 'Bail terminé. Le logement est de nouveau libre.');
+        $this->notice = 'Bail terminé. Le logement est de nouveau libre.';
     }
 
     public function render()
@@ -47,6 +133,7 @@ class Show extends Component
 
         return view('livewire.leases.show', [
             'dues' => $dues,
+            'payments' => Payment::whereIn('due_id', $dues->pluck('id'))->with(['due', 'receipt', 'confirmedBy'])->latest('id')->get(),
             'balance' => $dues->where('due_date', '<=', today())->sum(fn ($d) => $d->remaining()),
         ])->title('Bail · '.$this->lease->tenant->name);
     }

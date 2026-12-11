@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Lease;
+use App\Models\ManagerAccess;
 use App\Models\User;
 use App\Policies\Concerns\ChecksOwnership;
 
@@ -31,6 +32,22 @@ class LeasePolicy
     public function update(User $user, Lease $model): bool
     {
         return $this->owns($user, $model);
+    }
+
+    /**
+     * Encaisser : le propriétaire, ou un gestionnaire ayant la permission « payments.cash ».
+     */
+    public function recordPayment(User $user, Lease $model): bool
+    {
+        if ($this->owns($user, $model)) {
+            return true;
+        }
+
+        return $user->isManager() && ManagerAccess::withoutGlobalScopes()
+            ->where('owner_id', $model->owner_id)
+            ->where('manager_id', $user->id)
+            ->get()
+            ->contains(fn ($access) => $access->allows('payments.cash'));
     }
 
     public function delete(User $user, Lease $model): bool

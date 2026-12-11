@@ -2,8 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Enums\PaymentStatus;
 use App\Enums\UnitStatus;
 use App\Models\Due;
+use App\Models\Payment;
 use App\Models\Property;
 use App\Models\Unit;
 use Livewire\Attributes\Title;
@@ -36,6 +38,7 @@ class Dashboard extends Component
             'rate' => $expected > 0 ? (int) round($collected * 100 / $expected) : null,
             'arrears' => (int) $late->sum(fn ($d) => $d->remaining()),
             'late' => $late->take(10),
+            'pending' => Payment::with('due.lease.tenant')->where('status', PaymentStatus::Pending)->latest('id')->get(),
         ]);
     }
 }
