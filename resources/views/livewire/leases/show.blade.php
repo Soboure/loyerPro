@@ -144,4 +144,20 @@
             </tbody>
         </table>
     </div>
+    <h2 class="mt-8 mb-3 text-lg font-semibold">💬 Messages WhatsApp</h2>
+    @unless ($lease->tenant->whatsapp_opt_in)
+        <p class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 ring-1 ring-amber-200">Le locataire n'a pas accepté WhatsApp : il ne reçoit ni rappels ni quittances. Modifiez sa fiche et cochez l'accord WhatsApp.</p>
+    @endunless
+    <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+        <ul class="divide-y divide-gray-100 text-sm">
+            @forelse ($messages as $message)
+                <li class="flex items-center justify-between px-4 py-3" wire:key="msg-{{ $message->id }}">
+                    <span>{{ $message->kind->label() }} <span class="text-gray-400">· {{ $message->created_at->format('d/m H:i') }}</span></span>
+                    <span @class(['font-medium', 'text-red-600' => $message->status->value === 'failed', 'text-emerald-700' => in_array($message->status->value, ['delivered', 'read']), 'text-gray-600' => ! in_array($message->status->value, ['failed', 'delivered', 'read'])])>{{ $message->status->label() }}</span>
+                </li>
+            @empty
+                <li class="px-4 py-6 text-center text-gray-500">Aucun message envoyé.</li>
+            @endforelse
+        </ul>
+    </div>
 </div>

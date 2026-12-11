@@ -7,6 +7,7 @@ use App\Enums\LeaseStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\UnitStatus;
+use App\Events\LeaseStarted;
 use App\Models\AuditLog;
 use App\Models\Due;
 use App\Models\Lease;
@@ -58,6 +59,8 @@ class LeaseManager
                 $due = $this->dues->ensureDue($lease, $firstMonth->addMonths($i));
                 $this->markPaidInAdvance($due);
             }
+
+            LeaseStarted::dispatch($lease);
 
             return $lease;
         });

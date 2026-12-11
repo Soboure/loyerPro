@@ -5,6 +5,7 @@ namespace App\Livewire\Leases;
 use App\Enums\LeaseStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Lease;
+use App\Models\Notification;
 use App\Models\Payment;
 use App\Services\Rent\LeaseManager;
 use App\Services\Rent\PaymentRecorder;
@@ -147,6 +148,7 @@ class Show extends Component
             'dues' => $dues,
             'payLink' => PayLink::for($this->lease),
             'payments' => Payment::whereIn('due_id', $dues->pluck('id'))->with(['due', 'receipt', 'confirmedBy'])->latest('id')->get(),
+            'messages' => Notification::where('recipient_phone', $this->lease->tenant->phone)->latest('id')->take(10)->get(),
             'balance' => $dues->where('due_date', '<=', today())->sum(fn ($d) => $d->remaining()),
         ])->title('Bail · '.$this->lease->tenant->name);
     }

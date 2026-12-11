@@ -3,6 +3,7 @@
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\WhatsAppWebhookController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -24,6 +25,8 @@ Route::get('/q/{receipt}', [ReceiptController::class, 'public'])->middleware(['s
 
 // Webhooks des fournisseurs (CSRF exclu dans bootstrap/app.php).
 Route::post('/webhooks/paiements/{provider}/{account}', PaymentWebhookController::class)->middleware('throttle:120,1')->name('webhooks.payments');
+Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->name('webhooks.whatsapp.verify');
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle'])->middleware('throttle:300,1')->name('webhooks.whatsapp');
 
 // Passerelle simulée (PAYMENTS_FAKE=true uniquement).
 if (config('payments.fake')) {
