@@ -8,6 +8,7 @@ use App\Models\Lease;
 use App\Models\Payment;
 use App\Services\Rent\LeaseManager;
 use App\Services\Rent\PaymentRecorder;
+use App\Support\PayLink;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Gate;
@@ -144,6 +145,7 @@ class Show extends Component
 
         return view('livewire.leases.show', [
             'dues' => $dues,
+            'payLink' => PayLink::for($this->lease),
             'payments' => Payment::whereIn('due_id', $dues->pluck('id'))->with(['due', 'receipt', 'confirmedBy'])->latest('id')->get(),
             'balance' => $dues->where('due_date', '<=', today())->sum(fn ($d) => $d->remaining()),
         ])->title('Bail · '.$this->lease->tenant->name);

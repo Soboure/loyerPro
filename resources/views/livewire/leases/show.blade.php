@@ -92,6 +92,20 @@
         </div>
     @endif
 
+    @if ($lease->status === App\Enums\LeaseStatus::Active)
+        @php($waText = "Bonjour {$lease->tenant->name}, voici votre lien pour payer le loyer et recevoir votre quittance : {$payLink}")
+        <div class="mb-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200" x-data="{ copied: false }">
+            <p class="mb-2 text-sm font-semibold">🔗 Lien de paiement du locataire</p>
+            <div class="flex flex-wrap gap-2">
+                <input readonly value="{{ $payLink }}" class="min-w-0 grow rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-600" x-ref="link">
+                <button type="button" x-on:click="navigator.clipboard.writeText($refs.link.value); copied = true; setTimeout(() => copied = false, 2000)"
+                    class="rounded-lg bg-white px-3 py-2 text-sm font-semibold ring-1 ring-gray-300" x-text="copied ? 'Copié ✔' : 'Copier'">Copier</button>
+                <a href="https://wa.me/{{ ltrim($lease->tenant->phone, '+') }}?text={{ rawurlencode($waText) }}" target="_blank"
+                    class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white">Envoyer sur WhatsApp</a>
+            </div>
+        </div>
+    @endif
+
     <h2 class="mb-3 text-lg font-semibold">Échéances</h2>
     <x-ui.dues-table :dues="$dues" />
 
@@ -116,7 +130,13 @@
                         <td class="px-4 py-3 text-gray-600">{{ $payment->method->label() }}</td>
                         <td class="px-4 py-3 text-right font-medium">{{ number_format($payment->amount, 0, ',', ' ') }} F</td>
                         <td class="px-4 py-3">{{ $payment->status->label() }}</td>
-                        <td class="px-4 py-3 font-mono text-xs text-gray-600">{{ $payment->receipt?->number ?? '—' }}</td>
+                        <td class="px-4 py-3 font-mono text-xs">
+                            @if ($payment->receipt)
+                                <a href="{{ route('receipts.show', $payment->receipt) }}" target="_blank" class="inline-flex items-center gap-1 text-emerald-700 hover:underline">📄 {{ $payment->receipt->number }}</a>
+                            @else
+                                <span class="text-gray-400">—</span>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Aucun paiement.</td></tr>

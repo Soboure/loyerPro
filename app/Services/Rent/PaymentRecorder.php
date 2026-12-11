@@ -5,11 +5,13 @@ namespace App\Services\Rent;
 use App\Enums\DueStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Events\PaymentConfirmed;
 use App\Models\AuditLog;
 use App\Models\Due;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\Receipt;
+use App\Services\Payments\GatewayStatus;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -116,6 +118,80 @@ class PaymentRecorder
         });
     }
 
+    /**
+     * Le locataire déclare avoir envoyé l'argent sur le numéro MoMo du propriétaire.
+     * Le paiement reste « en attente » jusqu'au clic « J'ai reçu l'argent » du propriétaire.
+     */
+    public function declareMomoDirect(Due $due, int $amount, ?string $reference = null): Payment
+    {
+        if ($amount <= 0 || $amount > $due->remaining()) {
+            throw new InvalidArgumentException('Le montant doit être compris entre 1 et '.number_format($due->remaining(), 0, ',', ' ').' F.');
+        }
+
+        return $due->payments()->create([
+            'owner_id' => $due->owner_id,
+            'amount' => $amount,
+            'method' => PaymentMethod::MomoDirect,
+            'provider_ref' => $reference,
+            'status' => PaymentStatus::Pending,
+            'paid_at' => now(),
+        ]);
+    }
+
+    /** Lien connecté : paiement « en attente » créé au moment où le locataire ouvre la page du fournisseur. */
+    public function startGatewayPayment(Due $due, int $amount, string $provider, string $reference): Payment
+    {
+        return $due->payments()->create([
+            'owner_id' => $due->owner_id,
+            'amount' => $amount,
+            'method' => PaymentMethod::MomoLink,
+            'provider' => $provider,
+            'provider_ref' => $reference,
+            'status' => PaymentStatus::Pending,
+        ]);
+    }
+
+    /**
+     * Confirmation automatique (webhook ou retour du widget), APRÈS relecture du statut
+     * chez le fournisseur. Idempotent sur provider_ref : un webhook reçu deux fois
+     * ne compte jamais deux fois.
+     *
+     * @return Payment|null le paiement confirmé, ou null s'il l'était déjà / introuvable
+     */
+    public function settleGatewayPayment(string $reference, GatewayStatus $status): ?Payment
+    {
+        return DB::transaction(function () use ($reference, $status) {
+            $payment = Payment::withoutGlobalScopes()->where('provider_ref', $reference)->lockForUpdate()->first();
+
+            if (! $payment || $payment->status !== PaymentStatus::Pending) {
+                return null;
+            }
+
+            if (! $status->approved()) {
+                if ($status->status === GatewayStatus::DECLINED) {
+                    $payment->update(['status' => PaymentStatus::Failed]);
+                }
+
+                return null;
+            }
+
+            $due = Due::withoutGlobalScopes()->whereKey($payment->due_id)->lockForUpdate()->firstOrFail();
+            // On encaisse ce que le fournisseur confirme, plafonné au reste dû.
+            $amount = min($status->amount ?: $payment->amount, $due->remaining());
+
+            $payment->update([
+                'amount' => $amount,
+                'status' => PaymentStatus::Confirmed,
+                'paid_at' => now(),
+                'confirmed_at' => now(),
+            ]);
+
+            $this->apply($due, $payment);
+
+            return $payment;
+        });
+    }
+
     public function reject(Payment $payment): void
     {
         if ($payment->status !== PaymentStatus::Pending) {
@@ -129,14 +205,19 @@ class PaymentRecorder
     private function apply(Due $due, Payment $payment): void
     {
         $due->amount_paid += $payment->amount;
+        // Garde-fou : jamais plus que le montant de l'échéance.
+        $due->amount_paid = min($due->amount_paid, $due->amount);
         $due->status = $due->amount_paid >= $due->amount ? DueStatus::Paid : DueStatus::Partial;
         $due->save();
 
         // Quittance numérotée ; le PDF et l'envoi WhatsApp arrivent en phase 3.
-        Receipt::create([
+        $receipt = Receipt::create([
             'owner_id' => $payment->owner_id,
             'payment_id' => $payment->id,
             'number' => Receipt::nextNumber(),
         ]);
+
+        // Après validation de la transaction : PDF puis envoi WhatsApp (en file d'attente).
+        PaymentConfirmed::dispatch($payment->fresh(), $receipt);
     }
 }

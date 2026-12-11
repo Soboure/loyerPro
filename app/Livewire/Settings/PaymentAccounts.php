@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Livewire\Settings;
+
+use App\Enums\PaymentProvider;
+use App\Models\PaymentAccount;
+use App\Support\PhoneNumber;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Title('Encaissement')]
+class PaymentAccounts extends Component
+{
+    public string $momoNumber = '';
+
+    public string $provider = ''; // fedapay | kkiapay
+
+    public string $secretKey = '';
+
+    public string $publicKey = '';
+
+    public string $webhookSecret = '';
+
+    public bool $sandbox = true;
+
+    public ?string $notice = null;
+
+    public function mount(): void
+    {
+        abort_unless(auth()->user()->isOwner(), 403);
+
+        $momo = PaymentAccount::firstWhere('provider', PaymentProvider::MomoDirect);
+        $this->momoNumber = $momo?->momo_number ?? auth()->user()->phone;
+
+        if ($online = PaymentAccount::whereIn('provider', [PaymentProvider::Fedapay, PaymentProvider::Kkiapay])->first()) {
+            $this->provider = $online->provider->value;
+            $this->publicKey = (string) $online->public_key;
+            $this->sandbox = (bool) $online->sandbox;
+        }
+    }
+
+    public function saveMomo(): void
+    {
+        $phone = PhoneNumber::normalize($this->momoNumber);
+        if (! $phone) {
+            $this->addError('momoNumber', 'Numéro invalide. Exemple : 01 97 00 00 00.');
+
+            return;
+        }
+
+        PaymentAccount::updateOrCreate(
+            ['owner_id' => auth()->id(), 'provider' => PaymentProvider::MomoDirect],
+            ['momo_number' => $phone, 'is_default' => true],
+        );
+        $this->momoNumber = $phone;
+        $this->notice = 'Numéro MoMo enregistré.';
+    }
+
+    public function saveOnline(): void
+    {
+        $this->validate([
+            'provider' => ['required', 'in:fedapay,kkiapay'],
+            'secretKey' => ['required', 'string', 'max:255'],
+            'publicKey' => ['nullable', 'string', 'max:255'],
+            'webhookSecret' => ['required', 'string', 'max:255'],
+        ], [], ['provider' => 'fournisseur', 'secretKey' => 'clé secrète', 'publicKey' => 'clé publique', 'webhookSecret' => 'secret du webhook']);
+
+        // Un seul compte connecté à la fois : on remplace l'éventuel autre fournisseur.
+        PaymentAccount::whereIn('provider', ['fedapay', 'kkiapay'])->where('provider', '!=', $this->provider)->delete();
+
+        PaymentAccount::updateOrCreate(
+            ['owner_id' => auth()->id(), 'provider' => $this->provider],
+            [
+                'api_key' => $this->secretKey,
+                'public_key' => $this->publicKey ?: null,
+                'webhook_secret' => $this->webhookSecret,
+                'sandbox' => $this->sandbox,
+            ],
+        );
+
+        $this->reset(['secretKey', 'webhookSecret']);
+        $this->notice = 'Compte connecté. Vos locataires peuvent payer en ligne.';
+    }
+
+    public function disconnect(): void
+    {
+        PaymentAccount::whereIn('provider', ['fedapay', 'kkiapay'])->delete();
+        $this->reset(['provider', 'secretKey', 'publicKey', 'webhookSecret']);
+        $this->notice = 'Compte déconnecté.';
+    }
+
+    public function render()
+    {
+        $online = PaymentAccount::whereIn('provider', ['fedapay', 'kkiapay'])->first();
+
+        return view('livewire.settings.payment-accounts', [
+            'online' => $online,
+            'webhookUrl' => $online ? route('webhooks.payments', ['provider' => $online->provider->value, 'account' => $online->id]) : null,
+        ]);
+    }
+}
