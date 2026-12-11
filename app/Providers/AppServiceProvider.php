@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Contracts\SmsSender;
+use App\Services\Sms\LogSmsSender;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +14,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(SmsSender::class, fn () => match (config('services.sms.driver')) {
+            'log' => new LogSmsSender,
+            default => throw new InvalidArgumentException('Driver SMS inconnu : '.config('services.sms.driver')),
+        });
     }
 
     /**

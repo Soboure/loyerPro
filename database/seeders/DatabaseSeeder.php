@@ -13,13 +13,13 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Données de démonstration : un propriétaire, un bien, deux unités, un bail.
-     * Connexion locale : +22990000001 / password
+     * Connexion locale : 01 90 00 00 01 / password
      */
     public function run(): void
     {
         $owner = User::factory()->create([
             'name' => 'Propriétaire Démo',
-            'phone' => '+22990000001',
+            'phone' => '+2290190000001',
             'email' => 'demo@loyerpro.test',
         ]);
 
@@ -45,7 +45,7 @@ class DatabaseSeeder extends Seeder
 
         $tenant = $owner->tenants()->create([
             'name' => 'Koffi Agbo',
-            'phone' => '+22997000001',
+            'phone' => '+2290197000001',
             'whatsapp_opt_in' => true,
             'whatsapp_opt_in_at' => now(),
         ]);

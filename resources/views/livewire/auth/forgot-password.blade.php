@@ -1,0 +1,23 @@
+<div>
+    <h1 class="mb-1 text-xl font-semibold">Mot de passe oublié</h1>
+
+    @if ($step === 'phone')
+        <p class="mb-5 text-sm text-gray-500">Nous vous envoyons un code par SMS pour choisir un nouveau mot de passe.</p>
+        <form wire:submit="sendCode" class="space-y-4">
+            <x-ui.input label="Numéro de téléphone" name="phone" type="tel" autocomplete="tel" />
+            <x-ui.button class="w-full">Recevoir le code</x-ui.button>
+        </form>
+    @else
+        <p class="mb-5 text-sm text-gray-500">Si un compte existe pour le <strong>{{ $normalizedPhone }}</strong>, un code vient d'être envoyé.</p>
+        <form wire:submit="resetPassword" class="space-y-4">
+            <x-ui.input label="Code reçu" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+            <x-ui.input label="Nouveau mot de passe" name="password" type="password" autocomplete="new-password" />
+            <x-ui.input label="Confirmer le mot de passe" name="password_confirmation" type="password" autocomplete="new-password" />
+            <x-ui.button class="w-full">Changer le mot de passe</x-ui.button>
+        </form>
+    @endif
+
+    <p class="mt-6 text-center text-sm">
+        <a href="{{ route('login') }}" wire:navigate class="text-emerald-700 hover:underline">Retour à la connexion</a>
+    </p>
+</div>

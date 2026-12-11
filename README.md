@@ -27,4 +27,9 @@ composer run dev   # serveur + file d'attente + logs + Vite
 
 L'application tourne sur http://localhost:8000.
 
+Compte de démo (après `migrate --seed`) : **01 90 00 00 01** / **password**.
+
+En développement, les SMS ne partent pas : avec `SMS_DRIVER=log`, le code OTP est écrit dans
+`storage/logs/laravel.log` (et s'affiche dans le terminal de `composer run dev`).
+
 Sans Redis en local, mettre `QUEUE_CONNECTION=database` et `CACHE_STORE=database` dans `.env`.

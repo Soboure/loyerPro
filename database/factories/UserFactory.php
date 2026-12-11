@@ -27,7 +27,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'phone' => '+2290'.fake()->unique()->numerify('1########'),
+            'phone' => '+22901'.fake()->unique()->numerify('9#######'),
             'email' => fake()->unique()->safeEmail(),
             'role' => UserRole::Owner,
             'locale' => 'fr',
