@@ -5,7 +5,7 @@
             <input type="search" wire:model.live.debounce.300ms="search" placeholder="Nom ou numéro…"
                 class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
             @can('create', App\Models\Tenant::class)
-                <x-ui.button type="button" wire:click="create">Ajouter un locataire</x-ui.button>
+                <x-ui.button type="button" wire:click="create" icon="user-plus">Ajouter un locataire</x-ui.button>
             @endcan
         </div>
     </div>
@@ -50,7 +50,11 @@
                             @forelse ($tenant->leases as $lease)
                                 <a href="{{ route('leases.show', $lease) }}" wire:navigate class="hover:underline">{{ $lease->unit->label }} · {{ $lease->unit->property->name }}</a>@if (! $loop->last), @endif
                             @empty
-                                <span class="text-gray-400">Aucun bail actif</span>
+                                @can('create', App\Models\Lease::class)
+                                    <x-ui.action-link :href="route('leases.create', ['locataire' => $tenant->id])" icon="home-key" size="sm">Attribuer un logement</x-ui.action-link>
+                                @else
+                                    <span class="text-gray-400">Aucun bail actif</span>
+                                @endcan
                             @endforelse
                         </td>
                         <td class="px-4 py-3">{{ $tenant->whatsapp_opt_in ? 'Oui' : 'Non' }}</td>

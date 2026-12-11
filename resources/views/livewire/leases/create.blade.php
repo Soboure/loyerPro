@@ -38,15 +38,15 @@
 
             <section class="grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200 sm:grid-cols-2">
                 <h2 class="font-semibold sm:col-span-2">Conditions</h2>
-                <x-ui.input label="Loyer mensuel (FCFA)" name="rentAmount" type="number" min="0" step="500" />
-                <x-ui.input label="Jour d'échéance (1 à 28)" name="dueDay" type="number" min="1" max="28" hint="Le loyer est dû ce jour-là chaque mois." />
-                <x-ui.input label="Caution (FCFA)" name="depositAmount" type="number" min="0" step="500" />
-                <x-ui.input label="Mois d'avance déjà versés" name="advanceMonths" type="number" min="0" max="24" hint="Ces mois seront marqués payés, avec quittance." />
+                <x-ui.input label="Loyer mensuel (FCFA)" name="rentAmount" type="number" min="0" inputmode="numeric" />
+                <x-ui.input label="Jour d'échéance (1 à 28)" name="dueDay" type="number" min="1" inputmode="numeric" max="28" hint="Le loyer est dû ce jour-là chaque mois." />
+                <x-ui.input label="Caution (FCFA)" name="depositAmount" type="number" min="0" inputmode="numeric" />
+                <x-ui.input label="Mois d'avance déjà versés" name="advanceMonths" type="number" min="0" inputmode="numeric" max="24" hint="Ces mois seront marqués payés, avec quittance." />
                 <x-ui.input label="Date d'entrée" name="startDate" type="date" />
             </section>
 
             <div class="flex gap-2">
-                <x-ui.button>Créer le bail</x-ui.button>
+                <x-ui.button icon="home-key" class="!px-5 !py-3 !text-base">Créer le bail</x-ui.button>
                 <a href="{{ url()->previous() }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Annuler</a>
             </div>
         </form>

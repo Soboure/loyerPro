@@ -40,7 +40,7 @@
     <div class="mb-4 flex items-center justify-between">
         <h2 class="text-lg font-semibold">Logements ({{ $units->count() }})</h2>
         @can('update', $property)
-            <x-ui.button type="button" wire:click="newUnit">Ajouter un logement</x-ui.button>
+            <x-ui.button type="button" wire:click="newUnit" icon="plus">Ajouter un logement</x-ui.button>
         @endcan
     </div>
 
@@ -50,7 +50,7 @@
         <form wire:submit="saveUnit" class="mb-6 grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-emerald-600 sm:grid-cols-2">
             <x-ui.input label="Nom du logement" name="label" placeholder="Chambre 1, Boutique A…" />
             <x-ui.select label="Type" name="unitType" :options="$unitTypes" />
-            <x-ui.input label="Loyer mensuel (FCFA)" name="defaultRent" type="number" min="0" step="500" />
+            <x-ui.input label="Loyer mensuel (FCFA)" name="defaultRent" type="number" min="0" inputmode="numeric" />
             <div class="flex gap-2 sm:col-span-2">
                 <x-ui.button>{{ $editingUnitId ? 'Enregistrer' : 'Ajouter' }}</x-ui.button>
                 <x-ui.button type="button" variant="secondary" wire:click="$set('showUnitForm', false)">Annuler</x-ui.button>
@@ -87,7 +87,7 @@
                             @if ($unit->activeLease)
                                 <a href="{{ route('leases.show', $unit->activeLease) }}" wire:navigate class="text-gray-700 hover:underline">{{ $unit->activeLease->tenant->name }}</a>
                             @elseif (auth()->user()->can('create', App\Models\Lease::class))
-                                <a href="{{ route('leases.create', ['logement' => $unit->id]) }}" wire:navigate class="font-medium text-emerald-700 hover:underline">Louer</a>
+                                <x-ui.action-link :href="route('leases.create', ['logement' => $unit->id])" icon="home-key" size="sm">Attribuer</x-ui.action-link>
                             @else
                                 <span class="text-gray-400">—</span>
                             @endif

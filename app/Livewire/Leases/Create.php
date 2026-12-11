@@ -22,6 +22,7 @@ class Create extends Component
 
     public string $tenantMode = 'new'; // new | existing
 
+    #[Url(as: 'locataire')]
     public ?int $tenantId = null;
 
     public string $tenantName = '';
@@ -49,8 +50,11 @@ class Create extends Component
             $this->rentAmount = (string) $unit->default_rent;
         }
 
-        if (Tenant::doesntExist()) {
-            $this->tenantMode = 'new';
+        // Arrivée depuis la fiche d'un locataire : « Attribuer un logement ».
+        if ($this->tenantId && Tenant::whereKey($this->tenantId)->exists()) {
+            $this->tenantMode = 'existing';
+        } else {
+            $this->tenantId = null;
         }
     }
 

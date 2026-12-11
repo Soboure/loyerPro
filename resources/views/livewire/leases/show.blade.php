@@ -1,4 +1,9 @@
 <div>
+    @if ($notice)
+        <div class="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-base font-medium text-emerald-800 ring-1 ring-emerald-200">
+            <x-ui.icon name="check" class="h-6 w-6" /> {{ $notice }}
+        </div>
+    @endif
     <a href="{{ route('properties.show', $lease->unit->property) }}" wire:navigate class="text-sm text-gray-500 hover:underline">← {{ $lease->unit->property->name }}</a>
 
     <div class="mt-2 mb-6 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
@@ -26,6 +31,14 @@
             <p class="text-sm">Reste dû à ce jour :
                 <strong @class(['text-red-600' => $balance > 0, 'text-emerald-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</strong>
             </p>
+            <div class="flex flex-wrap gap-2">
+            @if ($balance > 0 || $dues->contains(fn ($d) => $d->remaining() > 0))
+                @can('recordPayment', $lease)
+                    @unless ($paying)
+                        <x-ui.button type="button" wire:click="startPayment" icon="cash" class="!px-5 !py-3 !text-base">Encaisser</x-ui.button>
+                    @endunless
+                @endcan
+            @endif
             @if ($lease->status === App\Enums\LeaseStatus::Active)
                 @can('update', $lease)
                     @if ($ending)
@@ -35,13 +48,80 @@
                             <x-ui.button type="button" variant="secondary" wire:click="$set('ending', false)">Annuler</x-ui.button>
                         </form>
                     @else
-                        <x-ui.button type="button" variant="secondary" wire:click="$set('ending', true)">Terminer le bail</x-ui.button>
+                        <x-ui.button type="button" variant="secondary" wire:click="$set('ending', true)" icon="door-out">Terminer le bail</x-ui.button>
                     @endif
                 @endcan
             @endif
+            </div>
         </div>
+
+        @if ($paying)
+            <form wire:submit="recordPayment" class="mt-4 grid gap-4 rounded-xl bg-emerald-50/50 p-4 ring-1 ring-emerald-600 sm:grid-cols-2">
+                <h3 class="font-semibold sm:col-span-2">Encaisser un paiement</h3>
+                <x-ui.input label="Montant reçu (FCFA)" name="amount" type="number" min="1" inputmode="numeric"
+                    hint="Réparti sur les échéances les plus anciennes. Un montant partiel laisse le reste dû." />
+                <x-ui.select label="Mode" name="method" :options="['cash' => 'Espèces', 'momo_direct' => 'MoMo direct (sur mon numéro)']" live />
+                <x-ui.input label="Date du paiement" name="paidAt" type="date" />
+                @if ($method === 'momo_direct')
+                    <x-ui.input label="Référence de la transaction MoMo (facultatif)" name="reference" hint="Évite d'enregistrer deux fois le même transfert." />
+                @endif
+                <div class="flex gap-2 sm:col-span-2">
+                    <x-ui.button icon="check" class="!px-5 !py-3 !text-base">Enregistrer</x-ui.button>
+                    <x-ui.button type="button" variant="secondary" wire:click="$set('paying', false)">Annuler</x-ui.button>
+                </div>
+            </form>
+        @endif
     </div>
+
+    @php($pending = $payments->where('status', App\Enums\PaymentStatus::Pending))
+    @if ($pending->isNotEmpty())
+        <h2 class="mb-3 text-lg font-semibold">Paiements à confirmer</h2>
+        @error('payments') <p class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
+        <div class="mb-8 space-y-2">
+            @foreach ($pending as $payment)
+                <div wire:key="pending-{{ $payment->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
+                    <p class="text-sm">{{ number_format($payment->amount, 0, ',', ' ') }} F par {{ $payment->method->label() }} pour {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') }}@if ($payment->provider_ref) · réf. {{ $payment->provider_ref }}@endif</p>
+                    @can('update', $lease)
+                        <div class="flex gap-2">
+                            <x-ui.button type="button" wire:click="confirmPayment({{ $payment->id }})" icon="check" class="!px-5 !py-3 !text-base">J'ai reçu l'argent</x-ui.button>
+                            <x-ui.button type="button" variant="secondary" wire:click="rejectPayment({{ $payment->id }})" wire:confirm="Rejeter ce paiement ?" icon="x">Pas reçu</x-ui.button>
+                        </div>
+                    @endcan
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     <h2 class="mb-3 text-lg font-semibold">Échéances</h2>
     <x-ui.dues-table :dues="$dues" />
+
+    <h2 class="mt-8 mb-3 text-lg font-semibold">Paiements</h2>
+    <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 text-gray-500">
+                <tr>
+                    <th class="px-4 py-3 font-medium">Date</th>
+                    <th class="px-4 py-3 font-medium">Mois</th>
+                    <th class="px-4 py-3 font-medium">Mode</th>
+                    <th class="px-4 py-3 text-right font-medium">Montant</th>
+                    <th class="px-4 py-3 font-medium">Statut</th>
+                    <th class="px-4 py-3 font-medium">Quittance</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @forelse ($payments as $payment)
+                    <tr wire:key="payment-{{ $payment->id }}">
+                        <td class="px-4 py-3 text-gray-600">{{ $payment->paid_at?->format('d/m/Y') ?? '—' }}</td>
+                        <td class="px-4 py-3">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') }}</td>
+                        <td class="px-4 py-3 text-gray-600">{{ $payment->method->label() }}</td>
+                        <td class="px-4 py-3 text-right font-medium">{{ number_format($payment->amount, 0, ',', ' ') }} F</td>
+                        <td class="px-4 py-3">{{ $payment->status->label() }}</td>
+                        <td class="px-4 py-3 font-mono text-xs text-gray-600">{{ $payment->receipt?->number ?? '—' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Aucun paiement.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>

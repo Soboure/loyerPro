@@ -13,7 +13,12 @@
         </div>
     </div>
 
-    <h2 class="mb-3 text-lg font-semibold">Baux</h2>
+    <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Baux</h2>
+        @can('create', App\Models\Lease::class)
+            <x-ui.action-link :href="route('leases.create', ['locataire' => $tenant->id])" icon="home-key">Attribuer un logement</x-ui.action-link>
+        @endcan
+    </div>
     <div class="mb-8 space-y-2">
         @forelse ($leases as $lease)
             <a href="{{ route('leases.show', $lease) }}" wire:navigate wire:key="lease-{{ $lease->id }}" class="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 hover:ring-emerald-600">

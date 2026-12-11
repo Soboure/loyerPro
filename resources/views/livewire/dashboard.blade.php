@@ -28,6 +28,19 @@
         <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 text-sm"><span class="text-gray-500">Occupés / libres :</span> <strong>{{ $occupiedCount }} / {{ $unitsCount - $occupiedCount }}</strong></div>
     </div>
 
+    @if ($pending->isNotEmpty())
+        <h2 class="mt-8 mb-3 text-lg font-semibold">Paiements MoMo à confirmer</h2>
+        <div class="space-y-2">
+            @foreach ($pending as $payment)
+                <a href="{{ route('leases.show', $payment->due->lease) }}" wire:navigate wire:key="pending-{{ $payment->id }}"
+                    class="flex items-center justify-between rounded-xl bg-amber-50 p-4 text-sm ring-1 ring-amber-200 hover:ring-amber-400">
+                    <span><strong>{{ $payment->due->lease->tenant->name }}</strong> déclare {{ $f($payment->amount) }}</span>
+                    <span class="font-medium text-amber-800">Vérifier et confirmer →</span>
+                </a>
+            @endforeach
+        </div>
+    @endif
+
     @if ($late->isNotEmpty())
         <h2 class="mt-8 mb-3 text-lg font-semibold">Retardataires</h2>
         <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
