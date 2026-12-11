@@ -14,6 +14,7 @@
             <a href="{{ route('dashboard') }}" wire:navigate class="text-lg font-bold text-emerald-700">LoyerPro</a>
             <a href="{{ route('dashboard') }}" wire:navigate class="{{ request()->routeIs('dashboard') ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}">Tableau de bord</a>
             <a href="{{ route('properties.index') }}" wire:navigate class="{{ request()->routeIs('properties.*') ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}">Biens</a>
+            <a href="{{ route('tenants.index') }}" wire:navigate class="{{ request()->routeIs('tenants.*') || request()->routeIs('leases.*') ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}">Locataires</a>
             <div class="ml-auto flex items-center gap-3">
                 <span class="hidden text-gray-500 sm:inline">{{ auth()->user()?->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">

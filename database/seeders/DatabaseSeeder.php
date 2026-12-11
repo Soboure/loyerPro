@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Enums\DueStatus;
 use App\Enums\PropertyType;
-use App\Enums\UnitStatus;
 use App\Enums\UnitType;
 use App\Models\User;
+use App\Services\Rent\LeaseManager;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -34,7 +33,6 @@ class DatabaseSeeder extends Seeder
             'label' => 'Chambre 1',
             'type' => UnitType::ChambreSalon,
             'default_rent' => 35000,
-            'status' => UnitStatus::Occupied,
         ]);
 
         $property->units()->create([
@@ -50,20 +48,13 @@ class DatabaseSeeder extends Seeder
             'whatsapp_opt_in_at' => now(),
         ]);
 
-        $lease = $room->leases()->create([
-            'tenant_id' => $tenant->id,
+        // Bail commencé il y a deux mois avec un mois d'avance : les deux mois suivants sont en retard.
+        app(LeaseManager::class)->start($room, $tenant, [
             'rent_amount' => 35000,
             'due_day' => 5,
             'deposit_amount' => 70000,
-            'advance_months' => 0,
-            'start_date' => now()->startOfMonth(),
-        ]);
-
-        $lease->dues()->create([
-            'period' => now()->format('Y-m'),
-            'amount' => 35000,
-            'due_date' => now()->startOfMonth()->addDays(4),
-            'status' => DueStatus::Upcoming,
+            'advance_months' => 1,
+            'start_date' => now()->subMonths(2)->startOfMonth()->toDateString(),
         ]);
     }
 }

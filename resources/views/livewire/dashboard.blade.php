@@ -1,20 +1,50 @@
+@php($f = fn ($n) => number_format($n, 0, ',', ' ').' F')
 <div>
     <h1 class="mb-6 text-2xl font-semibold">Bonjour {{ auth()->user()->name }}</h1>
 
-    <div class="grid gap-4 sm:grid-cols-3">
+    <p class="mb-2 text-sm font-medium text-gray-500">{{ ucfirst(now()->translatedFormat('F Y')) }}</p>
+    <div class="grid gap-4 sm:grid-cols-4">
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
-            <p class="text-sm text-gray-500">Biens</p>
-            <p class="mt-1 text-3xl font-semibold">{{ $propertiesCount }}</p>
+            <p class="text-sm text-gray-500">Attendu</p>
+            <p class="mt-1 text-2xl font-semibold">{{ $f($expected) }}</p>
         </div>
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
-            <p class="text-sm text-gray-500">Logements</p>
-            <p class="mt-1 text-3xl font-semibold">{{ $unitsCount }}</p>
+            <p class="text-sm text-gray-500">Encaissé</p>
+            <p class="mt-1 text-2xl font-semibold text-emerald-700">{{ $f($collected) }}</p>
         </div>
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
-            <p class="text-sm text-gray-500">Occupés / libres</p>
-            <p class="mt-1 text-3xl font-semibold">{{ $occupiedCount }} <span class="text-lg text-gray-400">/ {{ $unitsCount - $occupiedCount }}</span></p>
+            <p class="text-sm text-gray-500">Taux de recouvrement</p>
+            <p class="mt-1 text-2xl font-semibold">{{ $rate === null ? '—' : $rate.' %' }}</p>
+        </div>
+        <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
+            <p class="text-sm text-gray-500">Arriérés (tous mois)</p>
+            <p @class(['mt-1 text-2xl font-semibold', 'text-red-600' => $arrears > 0])>{{ $f($arrears) }}</p>
         </div>
     </div>
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 text-sm"><span class="text-gray-500">Biens :</span> <strong>{{ $propertiesCount }}</strong></div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 text-sm"><span class="text-gray-500">Logements :</span> <strong>{{ $unitsCount }}</strong></div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 text-sm"><span class="text-gray-500">Occupés / libres :</span> <strong>{{ $occupiedCount }} / {{ $unitsCount - $occupiedCount }}</strong></div>
+    </div>
+
+    @if ($late->isNotEmpty())
+        <h2 class="mt-8 mb-3 text-lg font-semibold">Retardataires</h2>
+        <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+            <table class="w-full text-left text-sm">
+                <tbody class="divide-y divide-gray-100">
+                    @foreach ($late as $due)
+                        <tr wire:key="late-{{ $due->id }}">
+                            <td class="px-4 py-3 font-medium"><a href="{{ route('leases.show', $due->lease) }}" wire:navigate class="hover:underline">{{ $due->lease->tenant->name }}</a></td>
+                            <td class="px-4 py-3 text-gray-600">{{ $due->lease->unit->label }}</td>
+                            <td class="px-4 py-3 text-gray-600">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $due->period)->translatedFormat('F Y') }}</td>
+                            <td class="px-4 py-3 text-right font-medium text-red-600">{{ $f($due->remaining()) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 
     @if ($propertiesCount === 0)
         <div class="mt-8 rounded-xl border-2 border-dashed border-gray-300 p-8 text-center">

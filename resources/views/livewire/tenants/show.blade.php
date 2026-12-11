@@ -1,0 +1,36 @@
+<div>
+    <a href="{{ route('tenants.index') }}" wire:navigate class="text-sm text-gray-500 hover:underline">← Locataires</a>
+
+    <div class="mt-2 mb-6 flex flex-wrap items-start justify-between gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
+        <div>
+            <h1 class="text-2xl font-semibold">{{ $tenant->name }}</h1>
+            <p class="text-sm text-gray-500">{{ $tenant->phone }} · WhatsApp : {{ $tenant->whatsapp_opt_in ? 'accepté' : 'non' }}</p>
+            @if ($tenant->notes)<p class="mt-2 text-sm text-gray-600">{{ $tenant->notes }}</p>@endif
+        </div>
+        <div class="text-right">
+            <p class="text-sm text-gray-500">Reste dû à ce jour</p>
+            <p @class(['text-2xl font-semibold', 'text-red-600' => $balance > 0, 'text-emerald-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</p>
+        </div>
+    </div>
+
+    <h2 class="mb-3 text-lg font-semibold">Baux</h2>
+    <div class="mb-8 space-y-2">
+        @forelse ($leases as $lease)
+            <a href="{{ route('leases.show', $lease) }}" wire:navigate wire:key="lease-{{ $lease->id }}" class="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 hover:ring-emerald-600">
+                <div>
+                    <p class="font-medium">{{ $lease->unit->label }} · {{ $lease->unit->property->name }}</p>
+                    <p class="text-sm text-gray-500">Depuis le {{ $lease->start_date->format('d/m/Y') }}@if ($lease->end_date) · jusqu'au {{ $lease->end_date->format('d/m/Y') }}@endif</p>
+                </div>
+                <div class="text-right text-sm">
+                    <p class="font-medium">{{ number_format($lease->rent_amount, 0, ',', ' ') }} F / mois</p>
+                    <p class="text-gray-500">{{ $lease->status->label() }}</p>
+                </div>
+            </a>
+        @empty
+            <p class="text-sm text-gray-500">Aucun bail.</p>
+        @endforelse
+    </div>
+
+    <h2 class="mb-3 text-lg font-semibold">Historique des échéances</h2>
+    <x-ui.dues-table :dues="$dues" show-unit />
+</div>
