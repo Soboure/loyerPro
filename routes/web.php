@@ -6,6 +6,7 @@ use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PlatformWebhookController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\WhatsAppWebhookController;
+use App\Livewire\Admin;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -58,6 +59,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/parametres/gestionnaires', Settings\Managers::class)->name('settings.managers');
     Route::get('/exports', Exports::class)->name('exports');
     Route::get('/abonnement', Billing::class)->name('billing');
+
+    Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::get('/', Admin\Dashboard::class)->name('admin');
+        Route::get('/modeles-whatsapp', Admin\Templates::class)->name('admin.templates');
+    });
     Route::get('/exports/encaissements/{format}', [ExportController::class, 'collections'])->middleware('throttle:20,1')->name('exports.collections');
 
     Route::post('/deconnexion', function (Request $request) {

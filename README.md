@@ -27,7 +27,9 @@ composer run dev   # serveur + file d'attente + logs + Vite
 
 L'application tourne sur http://localhost:8000.
 
-Compte de démo (après `migrate --seed`) : **01 90 00 00 01** / **password**.
+Comptes de démo (après `php artisan migrate:fresh --seed`) :
+- propriétaire (plan Pro) : **01 90 00 00 01** / **password**
+- super-admin (back-office `/admin`) : **01 90 00 00 00** / **password**
 
 En développement, les SMS ne partent pas : avec `SMS_DRIVER=log`, le code OTP est écrit dans
 `storage/logs/laravel.log` (et s'affiche dans le terminal de `composer run dev`).
@@ -35,6 +37,30 @@ En développement, les SMS ne partent pas : avec `SMS_DRIVER=log`, le code OTP e
 En local, le cache et les files d'attente utilisent la base de données (`CACHE_STORE=database`,
 `QUEUE_CONNECTION=database`) : Redis n'est pas nécessaire. En production, passer ces deux valeurs à
 `redis` (extension PHP phpredis et serveur Redis requis).
+
+## Tester sans aucun compte externe
+
+Tout fonctionne en local sans clé :
+- **Paiement en ligne** : `PAYMENTS_FAKE=true` remplace FedaPay / KKiaPay par une page « Simuler un paiement réussi / refusé ».
+  Ouvrez un bail, copiez le **lien de paiement du locataire** et ouvrez-le dans une fenêtre privée.
+- **WhatsApp** : `WHATSAPP_DRIVER=log`, chaque message (rappel, quittance, résumé) est écrit dans `storage/logs/laravel.log`.
+- **SMS (OTP)** : `SMS_DRIVER=log`, même fichier.
+- **Quittances PDF** : stockées dans `storage/app/private/receipts`.
+
+Les quittances et messages sont envoyés par la file d'attente : `composer run dev` lance déjà `queue:listen`.
+
+## Tâches planifiées
+
+| Quand | Commande | Rôle |
+|---|---|---|
+| le 1er à 6 h | `loyers:echeances` | crée les échéances du mois |
+| chaque jour à 8 h | `loyers:rappels` | passe les échéances dépassées en retard, rappels J-3 / J / J+3 / J+7 |
+| le 10 à 9 h | `loyers:resume` | résumé mensuel WhatsApp aux propriétaires |
+| chaque nuit | `notifications:relancer`, `backup:run --only-db`, `abonnements:expirer` | relances, sauvegarde, abonnements échus |
+
+Créer le super-admin en production : `php artisan loyerpro:admin 0190000000`.
+
+Mise en production : voir [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
 
 ## Échéances mensuelles
 
