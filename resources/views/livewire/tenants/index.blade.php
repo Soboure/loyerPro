@@ -50,18 +50,24 @@
                             @forelse ($tenant->leases as $lease)
                                 <a href="{{ route('leases.show', $lease) }}" wire:navigate class="hover:underline">{{ $lease->unit->label }} · {{ $lease->unit->property->name }}</a>@if (! $loop->last), @endif
                             @empty
-                                @can('create', App\Models\Lease::class)
-                                    <x-ui.action-link :href="route('leases.create', ['locataire' => $tenant->id])" icon="home-key" size="sm">Attribuer un logement</x-ui.action-link>
-                                @else
-                                    <span class="text-gray-400">Aucun bail actif</span>
-                                @endcan
+                                <span class="text-gray-400">Aucun logement</span>
                             @endforelse
                         </td>
                         <td class="px-4 py-3">{{ $tenant->whatsapp_opt_in ? 'Oui' : 'Non' }}</td>
-                        <td class="px-4 py-3 text-right">
-                            @can('update', $tenant)
-                                <button wire:click="edit({{ $tenant->id }})" class="text-emerald-700 hover:underline">Modifier</button>
-                            @endcan
+                        <td class="px-4 py-3">
+                            <div class="flex flex-wrap justify-end gap-2">
+                                @foreach ($tenant->leases as $lease)
+                                    @can('recordPayment', $lease)
+                                        <x-ui.action-link :href="route('leases.show', ['lease' => $lease, 'encaisser' => 1])" icon="cash" size="sm">Encaisser</x-ui.action-link>
+                                    @endcan
+                                @endforeach
+                                @can('create', App\Models\Lease::class)
+                                    <x-ui.action-link :href="route('leases.create', ['locataire' => $tenant->id])" icon="home-key" size="sm" :variant="$tenant->leases->isEmpty() ? 'primary' : 'secondary'">Attribuer un logement</x-ui.action-link>
+                                @endcan
+                                @can('update', $tenant)
+                                    <button wire:click="edit({{ $tenant->id }})" class="px-2 text-sm text-gray-600 hover:underline">Modifier</button>
+                                @endcan
+                            </div>
                         </td>
                     </tr>
                 @empty

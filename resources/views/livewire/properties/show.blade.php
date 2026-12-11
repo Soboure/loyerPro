@@ -85,7 +85,12 @@
                         </td>
                         <td class="px-4 py-3">
                             @if ($unit->activeLease)
-                                <a href="{{ route('leases.show', $unit->activeLease) }}" wire:navigate class="text-gray-700 hover:underline">{{ $unit->activeLease->tenant->name }}</a>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <a href="{{ route('leases.show', $unit->activeLease) }}" wire:navigate class="text-gray-700 hover:underline">{{ $unit->activeLease->tenant->name }}</a>
+                                    @can('recordPayment', $unit->activeLease)
+                                        <x-ui.action-link :href="route('leases.show', ['lease' => $unit->activeLease, 'encaisser' => 1])" icon="cash" size="sm">Encaisser</x-ui.action-link>
+                                    @endcan
+                                </div>
                             @elseif (auth()->user()->can('create', App\Models\Lease::class))
                                 <x-ui.action-link :href="route('leases.create', ['logement' => $unit->id])" icon="home-key" size="sm">Attribuer</x-ui.action-link>
                             @else

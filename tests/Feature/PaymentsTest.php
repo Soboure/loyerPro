@@ -212,4 +212,20 @@ class PaymentsTest extends TestCase
 
         $this->assertSame($tenant->id, $free->activeLease()->sole()->tenant_id);
     }
+
+    public function test_encaisser_and_attribuer_buttons_are_visible_everywhere(): void
+    {
+        $id = $this->lease->id;
+
+        $this->get('/tableau-de-bord')->assertSee("baux/{$id}?encaisser=1", false);
+        $this->get('/locataires')->assertSee("baux/{$id}?encaisser=1", false)->assertSee('Attribuer un logement');
+        $this->get("/locataires/{$this->lease->tenant_id}")->assertSee("baux/{$id}?encaisser=1", false)->assertSee('Attribuer un logement');
+        $this->get("/biens/{$this->lease->unit->property_id}")->assertSee("baux/{$id}?encaisser=1", false);
+    }
+
+    public function test_encaisser_link_opens_the_payment_form(): void
+    {
+        Livewire::withQueryParams(['encaisser' => 1])->test(Show::class, ['lease' => $this->lease])
+            ->assertSet('paying', true)->assertSet('amount', '90000');
+    }
 }

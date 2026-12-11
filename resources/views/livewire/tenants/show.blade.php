@@ -31,6 +31,13 @@
                     <p class="text-gray-500">{{ $lease->status->label() }}</p>
                 </div>
             </a>
+            @if ($lease->status === App\Enums\LeaseStatus::Active)
+                @can('recordPayment', $lease)
+                    <div class="-mt-1 mb-2 flex justify-end">
+                        <x-ui.action-link :href="route('leases.show', ['lease' => $lease, 'encaisser' => 1])" icon="cash">Encaisser</x-ui.action-link>
+                    </div>
+                @endcan
+            @endif
         @empty
             <p class="text-sm text-gray-500">Aucun bail.</p>
         @endforelse

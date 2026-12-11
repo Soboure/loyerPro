@@ -10,8 +10,10 @@ use App\Services\Rent\LeaseManager;
 use App\Services\Rent\PaymentRecorder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 class Show extends Component
@@ -36,11 +38,20 @@ class Show extends Component
 
     public string $reference = '';
 
-    public function mount(Lease $lease): void
+    /** ?encaisser=1 : ouvre directement le formulaire d'encaissement (boutons « Encaisser » des autres pages). */
+    #[Url(as: 'encaisser', except: false)]
+    public bool $openPayment = false;
+
+    public function mount(Lease $lease, PaymentRecorder $recorder): void
     {
         $this->authorize('view', $lease);
         $this->lease = $lease;
         $this->endDate = today()->toDateString();
+
+        if ($this->openPayment && Gate::allows('recordPayment', $lease) && $recorder->outstanding($lease) > 0) {
+            $this->startPayment($recorder);
+        }
+        $this->openPayment = false;
     }
 
     public function startPayment(PaymentRecorder $recorder): void
