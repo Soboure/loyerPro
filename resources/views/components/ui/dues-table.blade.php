@@ -2,7 +2,7 @@
 
 <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
     <table class="w-full text-left text-sm">
-        <thead class="bg-gray-50 text-gray-500">
+        <thead class="bg-cream text-gray-500">
             <tr>
                 <th class="px-4 py-3 font-medium">Mois</th>
                 @if ($showUnit)<th class="px-4 py-3 font-medium">Logement</th>@endif

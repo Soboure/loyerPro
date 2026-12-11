@@ -28,7 +28,7 @@
 
     @forelse ($properties as $property)
         <a href="{{ route('properties.show', $property) }}" wire:navigate wire:key="property-{{ $property->id }}"
-            class="mb-3 flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 hover:ring-emerald-600">
+            class="mb-3 flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 hover:ring-forest-600">
             <div>
                 <p class="font-semibold">{{ $property->name }}</p>
                 <p class="text-sm text-gray-500">{{ $property->type->label() }} · {{ collect([$property->district, $property->city])->filter()->join(', ') }}</p>

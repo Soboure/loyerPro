@@ -18,6 +18,6 @@
     @endif
 
     <p class="mt-6 text-center text-sm">
-        <a href="{{ route('login') }}" wire:navigate class="text-emerald-700 hover:underline">Retour à la connexion</a>
+        <a href="{{ route('login') }}" wire:navigate class="text-forest-700 hover:underline">Retour à la connexion</a>
     </p>
 </div>

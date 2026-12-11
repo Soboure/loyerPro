@@ -1,11 +1,11 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-semibold">🛠️ Back-office</h1>
-        <a href="{{ route('admin.templates') }}" wire:navigate class="text-sm font-medium text-emerald-700 hover:underline">Modèles WhatsApp →</a>
+        <a href="{{ route('admin.templates') }}" wire:navigate class="text-sm font-medium text-forest-700 hover:underline">Modèles WhatsApp →</a>
     </div>
 
     @if ($notice)
-        <div class="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <div class="flex items-center gap-2 rounded-xl bg-lime-100 px-4 py-3 font-medium text-forest-800 ring-1 ring-lime-300">
             <x-ui.icon name="check" class="h-6 w-6" /> {{ $notice }}
         </div>
     @endif
@@ -23,7 +23,7 @@
         <input type="search" wire:model.live.debounce.300ms="search" placeholder="Rechercher un propriétaire (nom ou téléphone)" class="w-full rounded-lg border border-gray-300 px-3 py-2">
         <div class="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
             <table class="w-full text-left text-sm">
-                <thead class="bg-gray-50 text-gray-500">
+                <thead class="bg-cream text-gray-500">
                     <tr><th class="px-4 py-3">Propriétaire</th><th class="px-4 py-3">Logements</th><th class="px-4 py-3">Plan</th><th class="px-4 py-3">Inscrit le</th><th class="px-4 py-3">Offrir 1 mois</th></tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -36,8 +36,8 @@
                             <td class="px-4 py-3 text-gray-600">{{ $owner->created_at->format('d/m/Y') }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex gap-2">
-                                    <button wire:click="offer({{ $owner->id }}, 'essentiel')" wire:confirm="Offrir 1 mois Essentiel à {{ $owner->name }} ?" class="rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-gray-50">Essentiel</button>
-                                    <button wire:click="offer({{ $owner->id }}, 'pro')" wire:confirm="Offrir 1 mois Pro à {{ $owner->name }} ?" class="rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-gray-50">Pro</button>
+                                    <button wire:click="offer({{ $owner->id }}, 'essentiel')" wire:confirm="Offrir 1 mois Essentiel à {{ $owner->name }} ?" class="rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Essentiel</button>
+                                    <button wire:click="offer({{ $owner->id }}, 'pro')" wire:confirm="Offrir 1 mois Pro à {{ $owner->name }} ?" class="rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Pro</button>
                                 </div>
                             </td>
                         </tr>

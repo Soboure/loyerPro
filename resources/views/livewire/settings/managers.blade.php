@@ -3,7 +3,7 @@
     <p class="text-sm text-gray-600">Un proche ou un agent sur place peut encaisser les loyers pour vous. Il voit vos biens et vos locataires, mais ne peut rien supprimer.</p>
 
     @if ($notice)
-        <div class="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <div class="flex items-center gap-2 rounded-xl bg-lime-100 px-4 py-3 font-medium text-forest-800 ring-1 ring-lime-300">
             <x-ui.icon name="check" class="h-6 w-6" /> {{ $notice }}
         </div>
     @endif

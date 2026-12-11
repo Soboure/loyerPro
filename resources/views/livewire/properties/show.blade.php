@@ -47,7 +47,7 @@
     @error('units') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
 
     @if ($showUnitForm)
-        <form wire:submit="saveUnit" class="mb-6 grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-emerald-600 sm:grid-cols-2">
+        <form wire:submit="saveUnit" class="mb-6 grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-forest-600 sm:grid-cols-2">
             <x-ui.input label="Nom du logement" name="label" placeholder="Chambre 1, Boutique A…" />
             <x-ui.select label="Type" name="unitType" :options="$unitTypes" />
             <x-ui.input label="Loyer mensuel (FCFA)" name="defaultRent" type="number" min="0" inputmode="numeric" />
@@ -60,7 +60,7 @@
 
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
         <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 text-gray-500">
+            <thead class="bg-cream text-gray-500">
                 <tr>
                     <th class="px-4 py-3 font-medium">Logement</th>
                     <th class="px-4 py-3 font-medium">Type</th>
@@ -79,7 +79,7 @@
                         <td class="px-4 py-3">
                             <span @class([
                                 'rounded-full px-2 py-0.5 text-xs font-medium',
-                                'bg-emerald-50 text-emerald-700' => $unit->status === App\Enums\UnitStatus::Free,
+                                'bg-lime-100 text-forest-700' => $unit->status === App\Enums\UnitStatus::Free,
                                 'bg-amber-50 text-amber-700' => $unit->status === App\Enums\UnitStatus::Occupied,
                             ])>{{ $unit->status->label() }}</span>
                         </td>
@@ -99,7 +99,7 @@
                         </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             @can('update', $unit)
-                                <button wire:click="editUnit({{ $unit->id }})" class="text-emerald-700 hover:underline">Modifier</button>
+                                <button wire:click="editUnit({{ $unit->id }})" class="text-forest-700 hover:underline">Modifier</button>
                                 <button wire:click="deleteUnit({{ $unit->id }})" wire:confirm="Supprimer « {{ $unit->label }} » ?" class="ml-3 text-red-600 hover:underline">Supprimer</button>
                             @endcan
                         </td>
