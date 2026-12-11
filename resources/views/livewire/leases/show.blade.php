@@ -1,6 +1,6 @@
 <div>
     @if ($notice)
-        <div class="mb-4 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-base font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <div class="mb-4 flex items-center gap-2 rounded-xl bg-lime-100 px-4 py-3 text-base font-medium text-forest-800 ring-1 ring-lime-300">
             <x-ui.icon name="check" class="h-6 w-6" /> {{ $notice }}
         </div>
     @endif
@@ -14,7 +14,7 @@
             </div>
             <span @class([
                 'rounded-full px-3 py-1 text-sm font-medium',
-                'bg-emerald-50 text-emerald-700' => $lease->status === App\Enums\LeaseStatus::Active,
+                'bg-lime-100 text-forest-700' => $lease->status === App\Enums\LeaseStatus::Active,
                 'bg-gray-100 text-gray-600' => $lease->status === App\Enums\LeaseStatus::Ended,
             ])>Bail {{ strtolower($lease->status->label()) }}</span>
         </div>
@@ -29,7 +29,7 @@
 
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
             <p class="text-sm">Reste dû à ce jour :
-                <strong @class(['text-red-600' => $balance > 0, 'text-emerald-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</strong>
+                <strong @class(['text-red-600' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</strong>
             </p>
             <div class="flex flex-wrap gap-2">
             @if ($balance > 0 || $dues->contains(fn ($d) => $d->remaining() > 0))
@@ -56,7 +56,7 @@
         </div>
 
         @if ($paying)
-            <form wire:submit="recordPayment" class="mt-4 grid gap-4 rounded-xl bg-emerald-50/50 p-4 ring-1 ring-emerald-600 sm:grid-cols-2">
+            <form wire:submit="recordPayment" class="mt-4 grid gap-4 rounded-xl bg-lime-100/50 p-4 ring-1 ring-forest-600 sm:grid-cols-2">
                 <h3 class="font-semibold sm:col-span-2">Encaisser un paiement</h3>
                 <x-ui.input label="Montant reçu (FCFA)" name="amount" type="number" min="1" inputmode="numeric"
                     hint="Réparti sur les échéances les plus anciennes. Un montant partiel laisse le reste dû." />
@@ -97,11 +97,11 @@
         <div class="mb-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200" x-data="{ copied: false }">
             <p class="mb-2 text-sm font-semibold">🔗 Lien de paiement du locataire</p>
             <div class="flex flex-wrap gap-2">
-                <input readonly value="{{ $payLink }}" class="min-w-0 grow rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-600" x-ref="link">
+                <input readonly value="{{ $payLink }}" class="min-w-0 grow rounded-lg border border-gray-300 bg-cream px-3 py-2 text-xs text-gray-600" x-ref="link">
                 <button type="button" x-on:click="navigator.clipboard.writeText($refs.link.value); copied = true; setTimeout(() => copied = false, 2000)"
                     class="rounded-lg bg-white px-3 py-2 text-sm font-semibold ring-1 ring-gray-300" x-text="copied ? 'Copié ✔' : 'Copier'">Copier</button>
                 <a href="https://wa.me/{{ ltrim($lease->tenant->phone, '+') }}?text={{ rawurlencode($waText) }}" target="_blank"
-                    class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white">Envoyer sur WhatsApp</a>
+                    class="inline-flex items-center gap-1 rounded-lg bg-forest-600 px-3 py-2 text-sm font-semibold text-white">Envoyer sur WhatsApp</a>
             </div>
         </div>
     @endif
@@ -112,7 +112,7 @@
     <h2 class="mt-8 mb-3 text-lg font-semibold">Paiements</h2>
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
         <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 text-gray-500">
+            <thead class="bg-cream text-gray-500">
                 <tr>
                     <th class="px-4 py-3 font-medium">Date</th>
                     <th class="px-4 py-3 font-medium">Mois</th>
@@ -132,7 +132,7 @@
                         <td class="px-4 py-3">{{ $payment->status->label() }}</td>
                         <td class="px-4 py-3 font-mono text-xs">
                             @if ($payment->receipt)
-                                <a href="{{ route('receipts.show', $payment->receipt) }}" target="_blank" class="inline-flex items-center gap-1 text-emerald-700 hover:underline">📄 {{ $payment->receipt->number }}</a>
+                                <a href="{{ route('receipts.show', $payment->receipt) }}" target="_blank" class="inline-flex items-center gap-1 text-forest-700 hover:underline">📄 {{ $payment->receipt->number }}</a>
                             @else
                                 <span class="text-gray-400">—</span>
                             @endif
@@ -153,7 +153,7 @@
             @forelse ($messages as $message)
                 <li class="flex items-center justify-between px-4 py-3" wire:key="msg-{{ $message->id }}">
                     <span>{{ $message->kind->label() }} <span class="text-gray-400">· {{ $message->created_at->format('d/m H:i') }}</span></span>
-                    <span @class(['font-medium', 'text-red-600' => $message->status->value === 'failed', 'text-emerald-700' => in_array($message->status->value, ['delivered', 'read']), 'text-gray-600' => ! in_array($message->status->value, ['failed', 'delivered', 'read'])])>{{ $message->status->label() }}</span>
+                    <span @class(['font-medium', 'text-red-600' => $message->status->value === 'failed', 'text-forest-700' => in_array($message->status->value, ['delivered', 'read']), 'text-gray-600' => ! in_array($message->status->value, ['failed', 'delivered', 'read'])])>{{ $message->status->label() }}</span>
                 </li>
             @empty
                 <li class="px-4 py-6 text-center text-gray-500">Aucun message envoyé.</li>

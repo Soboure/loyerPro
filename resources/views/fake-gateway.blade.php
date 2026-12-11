@@ -13,7 +13,7 @@
         <p class="my-4 text-3xl font-bold">{{ number_format($transaction['amount'], 0, ',', ' ') }} F</p>
         <form method="POST" action="{{ route('fake-gateway.complete', $reference) }}" class="space-y-3">
             @csrf
-            <button name="approve" value="1" class="w-full rounded-xl bg-emerald-700 py-3 text-lg font-semibold text-white">✔ Simuler un paiement réussi</button>
+            <button name="approve" value="1" class="w-full rounded-xl bg-forest-700 py-3 text-lg font-semibold text-white">✔ Simuler un paiement réussi</button>
             <button name="approve" value="0" class="w-full rounded-xl bg-white py-3 font-semibold text-red-700 ring-1 ring-red-300">✖ Simuler un refus</button>
         </form>
     </div>

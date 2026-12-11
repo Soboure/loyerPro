@@ -9,7 +9,7 @@
         </div>
         <div class="text-right">
             <p class="text-sm text-gray-500">Reste dû à ce jour</p>
-            <p @class(['text-2xl font-semibold', 'text-red-600' => $balance > 0, 'text-emerald-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</p>
+            <p @class(['text-2xl font-semibold', 'text-red-600' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</p>
         </div>
     </div>
 
@@ -21,7 +21,7 @@
     </div>
     <div class="mb-8 space-y-2">
         @forelse ($leases as $lease)
-            <a href="{{ route('leases.show', $lease) }}" wire:navigate wire:key="lease-{{ $lease->id }}" class="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 hover:ring-emerald-600">
+            <a href="{{ route('leases.show', $lease) }}" wire:navigate wire:key="lease-{{ $lease->id }}" class="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 hover:ring-forest-600">
                 <div>
                     <p class="font-medium">{{ $lease->unit->label }} · {{ $lease->unit->property->name }}</p>
                     <p class="text-sm text-gray-500">Depuis le {{ $lease->start_date->format('d/m/Y') }}@if ($lease->end_date) · jusqu'au {{ $lease->end_date->format('d/m/Y') }}@endif</p>

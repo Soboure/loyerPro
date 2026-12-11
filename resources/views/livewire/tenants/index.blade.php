@@ -3,7 +3,7 @@
         <h1 class="text-2xl font-semibold">Locataires</h1>
         <div class="flex gap-2">
             <input type="search" wire:model.live.debounce.300ms="search" placeholder="Nom ou numéro…"
-                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-forest-600 focus:outline-none">
             @can('create', App\Models\Tenant::class)
                 <x-ui.button type="button" wire:click="create" icon="user-plus">Ajouter un locataire</x-ui.button>
             @endcan
@@ -11,7 +11,7 @@
     </div>
 
     @if ($showForm)
-        <form wire:submit="save" class="mb-8 grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-emerald-600 sm:grid-cols-2">
+        <form wire:submit="save" class="mb-8 grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-forest-600 sm:grid-cols-2">
             <x-ui.input label="Nom complet" name="name" />
             <x-ui.input label="Numéro WhatsApp" name="phone" type="tel" hint="Ex. 01 97 00 00 00" />
             <div class="sm:col-span-2">
@@ -30,7 +30,7 @@
 
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
         <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 text-gray-500">
+            <thead class="bg-cream text-gray-500">
                 <tr>
                     <th class="px-4 py-3 font-medium">Nom</th>
                     <th class="px-4 py-3 font-medium">Téléphone</th>
@@ -43,7 +43,7 @@
                 @forelse ($tenants as $tenant)
                     <tr wire:key="tenant-{{ $tenant->id }}">
                         <td class="px-4 py-3 font-medium">
-                            <a href="{{ route('tenants.show', $tenant) }}" wire:navigate class="hover:text-emerald-700 hover:underline">{{ $tenant->name }}</a>
+                            <a href="{{ route('tenants.show', $tenant) }}" wire:navigate class="hover:text-forest-700 hover:underline">{{ $tenant->name }}</a>
                         </td>
                         <td class="px-4 py-3 text-gray-600">{{ $tenant->phone }}</td>
                         <td class="px-4 py-3 text-gray-600">

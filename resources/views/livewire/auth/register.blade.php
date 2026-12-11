@@ -14,7 +14,7 @@
     @else
         <p class="mb-5 text-sm text-gray-500">Saisissez le code à 6 chiffres envoyé au <strong>{{ $normalizedPhone }}</strong>.</p>
         @if (session('status'))
-            <p class="mb-3 text-sm text-emerald-700">{{ session('status') }}</p>
+            <p class="mb-3 text-sm text-forest-700">{{ session('status') }}</p>
         @endif
         <form wire:submit="verify" class="space-y-4">
             <x-ui.input label="Code reçu" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
@@ -22,11 +22,11 @@
         </form>
         <div class="mt-4 flex justify-between text-sm">
             <button type="button" wire:click="$set('step', 'details')" class="text-gray-600 hover:underline">Modifier le numéro</button>
-            <button type="button" wire:click="resend" class="text-emerald-700 hover:underline">Renvoyer le code</button>
+            <button type="button" wire:click="resend" class="text-forest-700 hover:underline">Renvoyer le code</button>
         </div>
     @endif
 
     <p class="mt-6 text-center text-sm text-gray-600">
-        Déjà inscrit ? <a href="{{ route('login') }}" wire:navigate class="font-medium text-emerald-700 hover:underline">Se connecter</a>
+        Déjà inscrit ? <a href="{{ route('login') }}" wire:navigate class="font-medium text-forest-700 hover:underline">Se connecter</a>
     </p>
 </div>

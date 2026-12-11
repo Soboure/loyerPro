@@ -2,7 +2,7 @@
     <h1 class="text-2xl font-semibold">Encaissement</h1>
 
     @if ($notice)
-        <div class="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <div class="flex items-center gap-2 rounded-xl bg-lime-100 px-4 py-3 font-medium text-forest-800 ring-1 ring-lime-300">
             <x-ui.icon name="check" class="h-6 w-6" /> {{ $notice }}
         </div>
     @endif
@@ -25,7 +25,7 @@
         @endif
 
         @if ($online)
-            <div class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+            <div class="rounded-lg bg-lime-100 p-3 text-sm text-forest-800">
                 Connecté : <strong>{{ $online->provider->label() }}</strong> {{ $online->sandbox ? '(mode test)' : '' }}
                 <p class="mt-2 text-xs text-gray-600">Adresse du webhook à copier dans votre tableau de bord {{ $online->provider->label() }} :</p>
                 <code class="mt-1 block break-all rounded bg-white p-2 text-xs">{{ $webhookUrl }}</code>

@@ -3,7 +3,34 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Charte LoyerPro — modifier ici pour changer les couleurs de toute l'application.
+ * forest = vert forêt (couleur principale), cream = blanc cassé (fonds), lime = vert lime (accent).
+ * Texte sur le lime : toujours foncé (forest-900), jamais blanc (contraste insuffisant).
+ */
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-forest-50: #eef5f0;
+    --color-forest-100: #d6e8dc;
+    --color-forest-200: #aed1ba;
+    --color-forest-300: #7db394;
+    --color-forest-400: #4f916c;
+    --color-forest-500: #33744f;
+    --color-forest-600: #265f3f;
+    --color-forest-700: #1f4f34;
+    --color-forest-800: #1a412b;
+    --color-forest-900: #143322;
+    --color-forest-950: #0b1f14;
+
+    --color-cream: #faf7f0;
+    --color-cream-dark: #f1ece0;
+
+    --color-lime-50: #f6fee7;
+    --color-lime-100: #ebfccb;
+    --color-lime-200: #d8f99d;
+    --color-lime-300: #bef264;
+    --color-lime-400: #a3e635;
+    --color-lime-500: #84cc16;
 }

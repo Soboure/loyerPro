@@ -8,9 +8,9 @@
             <p class="text-sm text-gray-500">Attendu</p>
             <p class="mt-1 text-2xl font-semibold">{{ $f($expected) }}</p>
         </div>
-        <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
+        <div class="rounded-xl border-l-4 border-lime-400 bg-white p-5 shadow-sm ring-1 ring-gray-200">
             <p class="text-sm text-gray-500">Encaissé</p>
-            <p class="mt-1 text-2xl font-semibold text-emerald-700">{{ $f($collected) }}</p>
+            <p class="mt-1 text-2xl font-semibold text-forest-700">{{ $f($collected) }}</p>
         </div>
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
             <p class="text-sm text-gray-500">Taux de recouvrement</p>
@@ -67,7 +67,7 @@
     @if ($propertiesCount === 0)
         <div class="mt-8 rounded-xl border-2 border-dashed border-gray-300 p-8 text-center">
             <p class="mb-4 text-gray-600">Commencez par ajouter votre premier bien et ses logements.</p>
-            <a href="{{ route('properties.index') }}" wire:navigate class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Ajouter un bien</a>
+            <a href="{{ route('properties.index') }}" wire:navigate class="rounded-lg bg-forest-700 px-4 py-2 text-sm font-semibold text-white hover:bg-forest-800">Ajouter un bien</a>
         </div>
     @endif
 </div>

@@ -3,7 +3,7 @@
 
     @if ($units->isEmpty())
         <div class="rounded-xl border-2 border-dashed border-gray-300 p-8 text-center text-gray-600">
-            Aucun logement libre. <a href="{{ route('properties.index') }}" wire:navigate class="text-emerald-700 hover:underline">Ajoutez un logement</a> d'abord.
+            Aucun logement libre. <a href="{{ route('properties.index') }}" wire:navigate class="text-forest-700 hover:underline">Ajoutez un logement</a> d'abord.
         </div>
     @else
         <form wire:submit="save" class="space-y-6">
@@ -47,7 +47,7 @@
 
             <div class="flex gap-2">
                 <x-ui.button icon="home-key" class="!px-5 !py-3 !text-base">Créer le bail</x-ui.button>
-                <a href="{{ url()->previous() }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Annuler</a>
+                <a href="{{ url()->previous() }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-cream-dark">Annuler</a>
             </div>
         </form>
     @endif

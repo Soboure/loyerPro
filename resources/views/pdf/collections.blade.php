@@ -5,13 +5,13 @@
     <title>Encaissements {{ $month }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #111; }
-        h1 { font-size: 16px; margin: 0 0 4px; color: #047857; }
+        h1 { font-size: 16px; margin: 0 0 4px; color: #1f4f34; }
         .muted { color: #666; }
         table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th { background: #d1fae5; text-align: left; padding: 5px 4px; }
+        th { background: #d8f99d; text-align: left; padding: 5px 4px; }
         td { padding: 5px 4px; border-bottom: 1px solid #eee; }
         .r { text-align: right; }
-        tfoot td { font-weight: bold; border-top: 2px solid #047857; }
+        tfoot td { font-weight: bold; border-top: 2px solid #1f4f34; }
         .foot { margin-top: 18px; font-size: 8px; color: #888; text-align: center; }
     </style>
 </head>
