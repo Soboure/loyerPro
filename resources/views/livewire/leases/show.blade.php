@@ -81,7 +81,7 @@
             @foreach ($pending as $payment)
                 <div wire:key="pending-{{ $payment->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
                     <p class="text-sm">{{ number_format($payment->amount, 0, ',', ' ') }} F par {{ $payment->method->label() }} pour {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') }}@if ($payment->provider_ref) · réf. {{ $payment->provider_ref }}@endif</p>
-                    @can('update', $lease)
+                    @can('confirmPayment', $lease)
                         <div class="flex gap-2">
                             <x-ui.button type="button" wire:click="confirmPayment({{ $payment->id }})" icon="check" class="!px-5 !py-3 !text-base">J'ai reçu l'argent</x-ui.button>
                             <x-ui.button type="button" variant="secondary" wire:click="rejectPayment({{ $payment->id }})" wire:confirm="Rejeter ce paiement ?" icon="x">Pas reçu</x-ui.button>

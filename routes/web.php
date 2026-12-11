@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\ReceiptController;
@@ -8,6 +9,7 @@ use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Dashboard;
+use App\Livewire\Exports;
 use App\Livewire\Leases;
 use App\Livewire\Pay\LeasePayment;
 use App\Livewire\Properties;
@@ -50,6 +52,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/baux/{lease}', Leases\Show::class)->name('leases.show');
     Route::get('/quittances/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
     Route::get('/parametres/encaissement', Settings\PaymentAccounts::class)->name('settings.payments');
+    Route::get('/parametres/gestionnaires', Settings\Managers::class)->name('settings.managers');
+    Route::get('/exports', Exports::class)->name('exports');
+    Route::get('/exports/encaissements/{format}', [ExportController::class, 'collections'])->middleware('throttle:20,1')->name('exports.collections');
 
     Route::post('/deconnexion', function (Request $request) {
         Auth::logout();
