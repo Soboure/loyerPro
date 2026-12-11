@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+
+/**
+ * Journal d'audit en écriture seule (pas de updated_at).
+ */
+#[Fillable(['user_id', 'owner_id', 'action', 'model_type', 'model_id', 'changes', 'ip_address'])]
+class AuditLog extends Model
+{
+    const UPDATED_AT = null;
+
+    protected function casts(): array
+    {
+        return ['changes' => 'array', 'created_at' => 'datetime'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function model(): MorphTo
+    {
+        return $this->morphTo();
+    }
+}
