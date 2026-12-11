@@ -15,9 +15,7 @@ class ExportController extends Controller
         $data = $request->validate(['mois' => ['nullable', 'date_format:Y-m']]);
         $month = isset($data['mois']) ? CarbonImmutable::createFromFormat('!Y-m', $data['mois']) : CarbonImmutable::today()->startOfMonth();
 
-        if (class_exists(Plans::class)) {
-            abort_unless(Plans::userHas($request->user(), 'exports'), 403, 'Les exports sont inclus à partir du plan Essentiel.');
-        }
+        abort_unless(Plans::userHas($request->user(), 'exports'), 403, 'Les exports sont inclus à partir du plan Essentiel.');
 
         $name = 'encaissements-'.$month->format('Y-m');
 

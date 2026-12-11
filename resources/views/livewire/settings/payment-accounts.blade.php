@@ -20,6 +20,10 @@
         <h2 class="text-lg font-semibold">💳 Paiement en ligne (FedaPay ou KKiaPay)</h2>
         <p class="text-sm text-gray-600">L'argent arrive directement sur <strong>votre</strong> compte marchand. Le paiement est confirmé tout seul et la quittance part automatiquement.</p>
 
+        @if ($locked)
+            <x-ui.plan-lock plan="Pro" />
+        @endif
+
         @if ($online)
             <div class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
                 Connecté : <strong>{{ $online->provider->label() }}</strong> {{ $online->sandbox ? '(mode test)' : '' }}

@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 use App\Enums\PaymentProvider;
 use App\Models\PaymentAccount;
+use App\Services\Billing\Plans;
 use App\Support\PhoneNumber;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -58,6 +59,12 @@ class PaymentAccounts extends Component
 
     public function saveOnline(): void
     {
+        if (! Plans::ownerHas(auth()->id(), 'online_payments')) {
+            $this->addError('provider', 'Le paiement en ligne est inclus dans le plan Pro.');
+
+            return;
+        }
+
         $this->validate([
             'provider' => ['required', 'in:fedapay,kkiapay'],
             'secretKey' => ['required', 'string', 'max:255'],
@@ -95,6 +102,7 @@ class PaymentAccounts extends Component
 
         return view('livewire.settings.payment-accounts', [
             'online' => $online,
+            'locked' => ! Plans::ownerHas(auth()->id(), 'online_payments'),
             'webhookUrl' => $online ? route('webhooks.payments', ['provider' => $online->provider->value, 'account' => $online->id]) : null,
         ]);
     }

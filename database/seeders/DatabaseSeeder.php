@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\PropertyType;
 use App\Enums\UnitType;
 use App\Models\PaymentAccount;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Rent\LeaseManager;
 use Illuminate\Database\Seeder;
@@ -22,6 +23,9 @@ class DatabaseSeeder extends Seeder
             'phone' => '+2290190000001',
             'email' => 'demo@loyerpro.test',
         ]);
+
+        // Plan Pro de démo (toutes les fonctions visibles en local).
+        Subscription::create(['owner_id' => $owner->id, 'plan' => 'pro', 'billing_cycle' => 'yearly', 'units_count' => 3, 'amount' => 50000, 'status' => 'active', 'expires_at' => now()->addYear()]);
 
         // Comptes d'encaissement de démo (passerelle simulée en local, PAYMENTS_FAKE=true).
         PaymentAccount::create(['owner_id' => $owner->id, 'provider' => 'momo_direct', 'momo_number' => '+2290190000001']);

@@ -19,6 +19,7 @@
             @if (auth()->user()?->isOwner())
                 <a href="{{ route('settings.payments') }}" wire:navigate class="{{ request()->routeIs('settings.payments') ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}">Encaissement</a>
                 <a href="{{ route('settings.managers') }}" wire:navigate class="{{ request()->routeIs('settings.managers') ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}">Gestionnaires</a>
+                <a href="{{ route('billing') }}" wire:navigate class="{{ request()->routeIs('billing') ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}">Abonnement</a>
             @endif
             <div class="ml-auto flex items-center gap-3">
                 <span class="hidden text-gray-500 sm:inline">{{ auth()->user()?->name }}</span>

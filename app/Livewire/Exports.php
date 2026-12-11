@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Services\Billing\Plans;
 use App\Services\Exports\CollectionsExport;
 use Carbon\CarbonImmutable;
 use Livewire\Attributes\Title;
@@ -27,6 +28,7 @@ class Exports extends Component
                 now()->startOfMonth()->subMonths($i)->format('Y-m') => ucfirst(now()->startOfMonth()->subMonths($i)->translatedFormat('F Y')),
             ])->all(),
             'count' => $rows->count(),
+            'locked' => ! Plans::userHas(auth()->user(), 'exports'),
             'total' => (int) $rows->sum(7),
         ]);
     }

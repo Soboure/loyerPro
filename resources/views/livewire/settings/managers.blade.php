@@ -8,6 +8,10 @@
         </div>
     @endif
 
+    @if ($locked)
+        <x-ui.plan-lock plan="Pro" />
+    @endif
+
     <form wire:submit="add" class="grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200 sm:grid-cols-2">
         <x-ui.input label="Nom" name="name" />
         <x-ui.input label="Téléphone" name="phone" type="tel" placeholder="01 97 00 00 00" />

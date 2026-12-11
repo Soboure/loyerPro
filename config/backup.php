@@ -164,7 +164,7 @@ return [
              * The disk names on which the backups will be stored.
              */
             // Cahier des charges : stockage HORS du serveur en production (ex. disque « s3 »).
-            'disks' => explode(',', env('BACKUP_DISKS', 'local')),
+            'disks' => explode(',', env('BACKUP_DISKS') ?: 'local'),
 
             /*
              * Determines whether to allow backups to continue when some targets fail instead of failing completely.
@@ -235,7 +235,7 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => env('BACKUP_MAIL_TO', 'admin@example.com'),
+            'to' => env('BACKUP_MAIL_TO') ?: 'admin@example.com',
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
@@ -296,7 +296,7 @@ return [
     'monitor_backups' => [
         [
             'name' => env('APP_NAME', 'laravel-backup'),
-            'disks' => explode(',', env('BACKUP_DISKS', 'local')),
+            'disks' => explode(',', env('BACKUP_DISKS') ?: 'local'),
             'health_checks' => [
                 MaximumAgeInDays::class => 1,
                 MaximumStorageInMegabytes::class => 5000,

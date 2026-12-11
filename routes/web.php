@@ -3,11 +3,13 @@
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\PlatformWebhookController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\WhatsAppWebhookController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
+use App\Livewire\Billing;
 use App\Livewire\Dashboard;
 use App\Livewire\Exports;
 use App\Livewire\Leases;
@@ -27,6 +29,7 @@ Route::get('/q/{receipt}', [ReceiptController::class, 'public'])->middleware(['s
 
 // Webhooks des fournisseurs (CSRF exclu dans bootstrap/app.php).
 Route::post('/webhooks/paiements/{provider}/{account}', PaymentWebhookController::class)->middleware('throttle:120,1')->name('webhooks.payments');
+Route::post('/webhooks/abonnements', PlatformWebhookController::class)->middleware('throttle:120,1')->name('webhooks.platform');
 Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->name('webhooks.whatsapp.verify');
 Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle'])->middleware('throttle:300,1')->name('webhooks.whatsapp');
 
@@ -54,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/parametres/encaissement', Settings\PaymentAccounts::class)->name('settings.payments');
     Route::get('/parametres/gestionnaires', Settings\Managers::class)->name('settings.managers');
     Route::get('/exports', Exports::class)->name('exports');
+    Route::get('/abonnement', Billing::class)->name('billing');
     Route::get('/exports/encaissements/{format}', [ExportController::class, 'collections'])->middleware('throttle:20,1')->name('exports.collections');
 
     Route::post('/deconnexion', function (Request $request) {
