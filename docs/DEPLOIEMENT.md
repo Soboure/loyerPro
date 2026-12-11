@@ -1,94 +1,197 @@
-# Mise en production (VPS 2 vCPU / 4 Go, Ubuntu 24.04)
+# Mettre LoyerPro en ligne
 
-## 1. Serveur
+Guide pas à pas, de zéro à `https://votre-domaine` avec mise à jour automatique à chaque fusion dans `main`.
+Durée : environ 1 heure, plus l'attente du domaine (quelques minutes à quelques heures).
 
-- Paquets : Nginx, PHP 8.3+ FPM (extensions mysql, mbstring, intl, gd, zip, redis, bcmath), MySQL 8, Redis, Supervisor, Certbot, `mysql-client` (pour les sauvegardes).
-- Code : `git clone`, `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`.
-- `php artisan key:generate`, `php artisan migrate --force`, `php artisan storage:link`.
-- Caches : `php artisan config:cache && php artisan route:cache && php artisan view:cache` (à relancer à chaque déploiement).
+Les fichiers serveur sont dans le dossier [`deploy/`](../deploy) :
 
-## 2. `.env` de production (valeurs à changer)
+| Fichier | Rôle |
+|---|---|
+| `deploy/scripts/install-server.sh` | installe tout le serveur en une commande (une seule fois) |
+| `deploy/scripts/deploy.sh` | met à jour l'application (lancé par GitHub Actions) |
+| `deploy/nginx/loyerpro.conf` | site Nginx |
+| `deploy/php/loyerpro-fpm.conf` | PHP-FPM sous l'utilisateur `loyerpro` |
+| `deploy/supervisor/loyerpro.conf` | file d'attente (WhatsApp, PDF…) toujours active |
+| `deploy/cron/loyerpro` | planificateur (échéances, rappels, sauvegardes) |
+| `.github/workflows/ci.yml` | tests à chaque PR, puis déploiement après fusion dans `main` |
 
+---
+
+## 0. Budget
+
+| Poste | Choix conseillé | Prix (déc. 2026) |
+|---|---|---|
+| Serveur | **OVHcloud VPS-1** : 2 vCPU, 4 Go, 40 Go NVMe, datacenter en France | 4,57 € TTC / mois (≈ 3 000 FCFA) |
+| Domaine | `.com` chez OVHcloud (même compte), ou `.bj` chez Afriregister | ≈ 10 à 15 € / an, ou ≈ 19,50 $ / an |
+| Sauvegardes externes | Cloudflare R2 ou Backblaze B2 | gratuit jusqu'à 10 Go |
+| HTTPS | Let's Encrypt | gratuit |
+
+Pourquoi OVHcloud : entreprise française, interface en français, carte Visa/Mastercard ou PayPal acceptés, et la France est la meilleure position pour le Bénin (câbles sous-marins, environ 100 ms). Le cahier des charges demande 2 vCPU / 4 Go : c'est exactement le VPS-1.
+Alternative : **Hetzner CX23** (2 vCPU, 4 Go, ≈ 6 € HT / mois, Allemagne/Finlande), souvent en rupture de stock en 2026.
+
+---
+
+## 1. Créer une clé SSH sur votre PC (Windows)
+
+Dans PowerShell :
+
+```powershell
+ssh-keygen -t ed25519
+# Appuyez sur Entrée 3 fois.
+Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
 ```
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://votre-domaine.bj
-CACHE_STORE=redis
-QUEUE_CONNECTION=redis
-SESSION_DRIVER=redis
-SESSION_SECURE_COOKIE=true
-SESSION_ENCRYPT=true
 
-PAYMENTS_FAKE=false
-PLATFORM_PAYMENT_PROVIDER=fedapay        # compte marchand LoyerPro (abonnements)
-PLATFORM_PAYMENT_SECRET_KEY=...
-PLATFORM_PAYMENT_PUBLIC_KEY=...
-PLATFORM_PAYMENT_WEBHOOK_SECRET=...
-PLATFORM_PAYMENT_SANDBOX=false
+Copiez la ligne affichée (elle commence par `ssh-ed25519`). C'est votre clé publique.
 
-WHATSAPP_DRIVER=cloud
-WHATSAPP_PHONE_NUMBER_ID=...
-WHATSAPP_TOKEN=...                       # jeton permanent (utilisateur système)
-WHATSAPP_APP_SECRET=...
-WHATSAPP_VERIFY_TOKEN=...                # chaîne au choix, recopiée chez Meta
+## 2. Commander le VPS
 
-SMS_DRIVER=...                           # fournisseur SMS à brancher (voir App\Contracts\SmsSender)
+1. Sur ovhcloud.com : **VPS** › **VPS-1**.
+2. Système : **Ubuntu 24.04**.
+3. Localisation : **France** (Gravelines, Strasbourg ou Roubaix).
+4. Collez votre clé SSH publique quand c'est proposé.
+5. Payez. Vous recevez par e-mail **l'adresse IP** du serveur (ex. `51.75.12.34`) et le nom d'utilisateur (`ubuntu`).
 
-RECEIPTS_DISK=s3                         # + AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET, AWS_DEFAULT_REGION
-BACKUP_DISKS=s3
-BACKUP_ARCHIVE_PASSWORD=...              # sauvegardes chiffrées
-BACKUP_MAIL_TO=vous@exemple.com
+## 3. Acheter le domaine et le faire pointer vers le serveur
+
+1. Achetez le domaine (ex. `loyerpro.com`).
+2. Dans la **zone DNS** du domaine, créez 2 enregistrements de type **A** :
+
+| Type | Sous-domaine | Cible |
+|---|---|---|
+| A | *(vide, ou `@`)* | IP du VPS |
+| A | `www` | IP du VPS |
+
+3. Supprimez les anciens enregistrements A ou AAAA qui pointent ailleurs.
+4. Vérifiez depuis PowerShell : `nslookup loyerpro.com` doit afficher l'IP du VPS. Cela peut prendre jusqu'à quelques heures.
+
+## 4. Installer le serveur (une seule commande)
+
+```powershell
+ssh ubuntu@51.75.12.34
 ```
 
-Le disque `s3` demande `composer require league/flysystem-aws-s3-v3`. Tout stockage compatible S3 convient (AWS, Backblaze B2, Cloudflare R2…).
+Puis, sur le serveur :
 
-## 3. Webhooks à déclarer
+```bash
+sudo -i
+curl -fsSL https://raw.githubusercontent.com/Soboure/loyerPro/main/deploy/scripts/install-server.sh -o install.sh
+bash install.sh loyerpro.com vous@exemple.com
+```
+
+Remplacez le domaine et l'e-mail par les vôtres. Comptez 10 à 15 minutes.
+Le script installe Nginx, PHP 8.3, MySQL, Redis, Node 22, Composer, Supervisor, le pare-feu, crée la base de données et le `.env`, puis demande le certificat HTTPS si le domaine pointe déjà vers le serveur.
+
+**À la fin, il affiche 3 choses à garder :**
+
+- le **mot de passe des sauvegardes** : notez-le en lieu sûr, sans lui les sauvegardes sont illisibles ;
+- les 3 **secrets GitHub** (étape 6) ;
+- la commande HTTPS à relancer si le domaine n'était pas encore prêt :
+  `certbot --nginx --redirect -m vous@exemple.com -d loyerpro.com -d www.loyerpro.com`
+
+Le script peut être relancé sans danger s'il s'est arrêté en route.
+
+## 5. Vérifier
+
+1. Ouvrez `https://loyerpro.com` : la page de connexion s'affiche avec le cadenas.
+2. Inscrivez-vous avec votre numéro. Tant qu'aucun fournisseur SMS n'est branché, le code OTP est écrit dans le journal :
+   ```bash
+   tail -n 50 /var/www/loyerpro/storage/logs/laravel-$(date +%F).log
+   ```
+3. Créez votre compte super-admin (back-office `/admin`) :
+   ```bash
+   sudo -u loyerpro php /var/www/loyerpro/artisan loyerpro:admin 01XXXXXXXX
+   ```
+
+> **Mode test** : à l'installation, l'OTP et WhatsApp sont écrits dans le journal et les paiements sont simulés (`SMS_DRIVER=log`, `WHATSAPP_DRIVER=log`, `PAYMENTS_FAKE=true`). Vous seul pouvez donc vous connecter. Passez en réel service par service (étape 7) avant d'inviter les propriétaires de la bêta.
+
+## 6. Activer le déploiement automatique
+
+Sur GitHub, dépôt **loyerPro** › **Settings** › **Secrets and variables** › **Actions** › **New repository secret**, créez :
+
+| Nom | Valeur |
+|---|---|
+| `DEPLOY_HOST` | IP du VPS |
+| `DEPLOY_USER` | `loyerpro` |
+| `DEPLOY_SSH_KEY` | le bloc affiché par le script, de `-----BEGIN OPENSSH PRIVATE KEY-----` à `-----END OPENSSH PRIVATE KEY-----` inclus |
+
+Ensuite, à chaque fusion dans `main` : GitHub lance les tests, puis, s'ils passent, exécute `deploy.sh` sur le serveur (maintenance de quelques secondes, migrations, caches, redémarrage de la file). Suivi dans l'onglet **Actions** du dépôt.
+
+Mise à jour à la main si besoin :
+
+```bash
+sudo -u loyerpro bash /var/www/loyerpro/deploy/scripts/deploy.sh
+```
+
+## 7. Passer en réel, service par service
+
+Modifiez le `.env` sur le serveur, puis rechargez les caches :
+
+```bash
+sudo -u loyerpro nano /var/www/loyerpro/.env
+sudo -u loyerpro php /var/www/loyerpro/artisan optimize
+sudo -u loyerpro php /var/www/loyerpro/artisan queue:restart
+```
+
+| Service | Variables | Où les obtenir |
+|---|---|---|
+| Sauvegardes externes (**à faire avant la bêta**) | `BACKUP_DISKS=s3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET`, `AWS_DEFAULT_REGION=auto`, `AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT=true` | Cloudflare R2 (« API token » du bucket, endpoint `https://<compte>.r2.cloudflarestorage.com`) ou Backblaze B2 |
+| Quittances PDF hors serveur | `RECEIPTS_DISK=s3` (même bucket) | idem |
+| Paiements des propriétaires | `PAYMENTS_FAKE=false` (chaque propriétaire saisit ses clés dans **Encaissement**) | FedaPay / KKiaPay |
+| Abonnements LoyerPro | `PLATFORM_PAYMENT_PROVIDER`, `PLATFORM_PAYMENT_SECRET_KEY`, `PLATFORM_PAYMENT_PUBLIC_KEY`, `PLATFORM_PAYMENT_WEBHOOK_SECRET`, `PLATFORM_PAYMENT_SANDBOX=false` | votre compte marchand FedaPay ou KKiaPay |
+| WhatsApp | `WHATSAPP_DRIVER=cloud`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN` (jeton permanent d'utilisateur système), `WHATSAPP_APP_SECRET`. `WHATSAPP_VERIFY_TOKEN` est déjà généré : recopiez-le chez Meta | Meta Business, 8 modèles à faire valider |
+| SMS (OTP) | `SMS_DRIVER=...` | fournisseur à choisir, pilote à coder (`App\Contracts\SmsSender`) |
+| E-mails d'alerte des sauvegardes | `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Brevo, Mailjet… (offres gratuites) |
+
+Testez une sauvegarde après avoir branché le stockage :
+
+```bash
+sudo -u loyerpro php /var/www/loyerpro/artisan backup:run --only-db
+sudo -u loyerpro php /var/www/loyerpro/artisan backup:list
+```
+
+### Webhooks à déclarer
 
 | Où | URL |
 |---|---|
-| FedaPay / KKiaPay du compte LoyerPro | `https://votre-domaine.bj/webhooks/abonnements` |
+| FedaPay / KKiaPay du compte LoyerPro | `https://votre-domaine/webhooks/abonnements` |
 | FedaPay / KKiaPay de chaque propriétaire | affichée dans **Encaissement** (`/webhooks/paiements/{fournisseur}/{compte}`) |
-| Meta (WhatsApp › Configuration) | `https://votre-domaine.bj/webhooks/whatsapp`, champs `messages` |
+| Meta (WhatsApp › Configuration) | `https://votre-domaine/webhooks/whatsapp`, champ `messages` |
 
 Les 8 modèles WhatsApp à soumettre sont listés dans le back-office (`/admin/modeles-whatsapp`) et dans `config/whatsapp.php`.
 
-## 4. Processus permanents
+---
 
-Supervisor (`/etc/supervisor/conf.d/loyerpro.conf`) :
+## Ce qui tourne sur le serveur
 
+- **Nginx** sert `/var/www/loyerpro/public`, HTTPS Let's Encrypt renouvelé automatiquement (`certbot renew` via systemd).
+- **PHP-FPM** : pool dédié `loyerpro` (socket `/run/php/loyerpro.sock`).
+- **MySQL** : base et utilisateur `loyerpro` (mot de passe dans `/root/.loyerpro-db-password` et le `.env`).
+- **Redis** : cache, sessions, file d'attente.
+- **Supervisor** : `loyerpro-queue` (`queue:work redis`).
+- **Cron** : `schedule:run` chaque minute. Échéances le 1er à 6 h, rappels à 8 h, résumé le 10, sauvegarde à 2 h, contrôle à 7 h (heure de Porto-Novo).
+- **Sécurité** : pare-feu `ufw` (22, 80, 443), `fail2ban`, mises à jour de sécurité automatiques, 2 Go de swap.
+
+## Dépannage
+
+| Problème | Commande |
+|---|---|
+| Erreur 500 | `tail -n 100 /var/www/loyerpro/storage/logs/laravel-$(date +%F).log` |
+| Messages qui ne partent pas | `sudo supervisorctl status` puis `tail /var/www/loyerpro/storage/logs/queue.log` |
+| Tâches planifiées | `sudo -u loyerpro php /var/www/loyerpro/artisan schedule:list` |
+| Nginx | `sudo nginx -t` et `sudo tail /var/log/nginx/error.log` |
+| Application bloquée en maintenance | `sudo -u loyerpro php /var/www/loyerpro/artisan up` |
+| Santé | `curl -I https://votre-domaine/up` doit répondre `200` |
+
+## Restaurer une sauvegarde (à tester une fois par mois)
+
+```bash
+unzip -P 'MOT_DE_PASSE_DES_SAUVEGARDES' sauvegarde.zip
+mysql -u loyerpro -p loyerpro < db-dumps/mysql-loyerpro.sql
 ```
-[program:loyerpro-queue]
-command=php /var/www/loyerpro/artisan queue:work --sleep=3 --tries=3 --max-time=3600
-user=www-data
-numprocs=1
-autostart=true
-autorestart=true
-stdout_logfile=/var/www/loyerpro/storage/logs/queue.log
-```
 
-Cron (`crontab -u www-data -e`) :
-
-```
-* * * * * cd /var/www/loyerpro && php artisan schedule:run >> /dev/null 2>&1
-```
-
-Après chaque déploiement : `php artisan queue:restart`.
-
-## 5. HTTPS et Nginx
-
-- `certbot --nginx -d votre-domaine.bj` (Let's Encrypt, renouvellement automatique).
-- Racine Nginx : `/var/www/loyerpro/public`, `try_files $uri $uri/ /index.php?$query_string;`, redirection 80 → 443.
-- L'application ajoute déjà les en-têtes de sécurité (HSTS en HTTPS, nosniff, X-Frame-Options, Referrer-Policy) et force les URL en `https` en production.
-
-## 6. Sauvegardes et reprise
-
-- Base sauvegardée chaque nuit à 2 h (`spatie/laravel-backup`), chiffrée, vers `BACKUP_DISKS`. Rétention : 7 jours, 4 semaines, 3 mois.
-- Contrôle chaque matin (`backup:monitor`, alerte par e-mail).
-- Une fois par mois : restaurer la dernière sauvegarde sur un serveur de test (`unzip`, puis `mysql loyerpro < db-dumps/mysql-loyerpro.sql`).
-
-## 7. Avant le lancement
+## Avant le lancement public
 
 - Déclaration du traitement auprès de l'APDP (Bénin).
 - CGU et politique de confidentialité.
 - Grille tarifaire Meta pour le Bénin, à vérifier avant de fixer les prix.
-- Créer le super-admin : `php artisan loyerpro:admin 01XXXXXXXX`.
+- Le dépôt GitHub est **public** : si vous le passez en privé, ajoutez une *Deploy key* (clé publique de `loyerpro` sur le serveur, `ssh-keygen` puis GitHub › Settings › Deploy keys) et remplacez l'URL du dépôt par `git@github.com:Soboure/loyerPro.git` (`git -C /var/www/loyerpro remote set-url origin ...`).

@@ -1,0 +1,6 @@
+# Planificateur Laravel : échéances du 1er, rappels, résumés, sauvegardes (routes/console.php).
+# Copié par install-server.sh vers /etc/cron.d/loyerpro
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+* * * * * loyerpro cd /var/www/loyerpro && php artisan schedule:run >> /dev/null 2>&1
