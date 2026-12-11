@@ -7,8 +7,8 @@ Stack : Laravel 13, Blade + Livewire 4, Tailwind CSS 4, MySQL, Redis (files d'at
 
 ## Installation en local
 
-Prérequis : PHP 8.3+ (extensions pdo_mysql, mbstring, intl, redis ou predis), Composer 2, Node.js 20+,
-MySQL 8 et Redis.
+Prérequis : PHP 8.3+ (extensions pdo_mysql, mbstring, intl), Composer 2, Node.js 20+ et MySQL 8.
+Redis n'est utile qu'en production.
 
 ```bash
 git clone https://github.com/Soboure/loyerPro.git
@@ -32,4 +32,8 @@ Compte de démo (après `migrate --seed`) : **01 90 00 00 01** / **password**.
 En développement, les SMS ne partent pas : avec `SMS_DRIVER=log`, le code OTP est écrit dans
 `storage/logs/laravel.log` (et s'affiche dans le terminal de `composer run dev`).
 
-Sans Redis en local, mettre `QUEUE_CONNECTION=database` et `CACHE_STORE=database` dans `.env`.
+En local, le cache et les files d'attente utilisent la base de données (`CACHE_STORE=database`,
+`QUEUE_CONNECTION=database`) : Redis n'est pas nécessaire. En production, passer ces deux valeurs à
+`redis` (extension PHP phpredis et serveur Redis requis).
+
+Après toute modification de `.env` : `php artisan config:clear`, puis relancer `composer run dev`.
