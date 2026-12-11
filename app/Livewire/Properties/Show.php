@@ -3,7 +3,6 @@
 namespace App\Livewire\Properties;
 
 use App\Enums\PropertyType;
-use App\Enums\UnitStatus;
 use App\Enums\UnitType;
 use App\Models\AuditLog;
 use App\Models\Property;
@@ -37,8 +36,6 @@ class Show extends Component
     public string $unitType = '';
 
     public string $defaultRent = '';
-
-    public string $status = 'free';
 
     public function mount(Property $property): void
     {
@@ -93,7 +90,6 @@ class Show extends Component
     {
         $this->authorize('update', $this->property);
         $this->reset(['editingUnitId', 'label', 'unitType', 'defaultRent']);
-        $this->status = UnitStatus::Free->value;
         $this->resetValidation();
         $this->showUnitForm = true;
     }
@@ -107,7 +103,6 @@ class Show extends Component
         $this->label = $unit->label;
         $this->unitType = $unit->type->value;
         $this->defaultRent = (string) $unit->default_rent;
-        $this->status = $unit->status->value;
         $this->resetValidation();
         $this->showUnitForm = true;
     }
@@ -123,7 +118,6 @@ class Show extends Component
             ],
             'unitType' => ['required', Rule::enum(UnitType::class)],
             'defaultRent' => ['required', 'integer', 'min:0', 'max:100000000'],
-            'status' => ['required', Rule::enum(UnitStatus::class)],
         ], [], [
             'label' => 'nom du logement',
             'unitType' => 'type',
@@ -134,8 +128,8 @@ class Show extends Component
             'label' => $data['label'],
             'type' => $data['unitType'],
             'default_rent' => (int) $data['defaultRent'],
-            'status' => $data['status'],
         ];
+        // Le statut libre / occupé suit les baux (LeaseManager), il ne se saisit plus à la main.
 
         if ($this->editingUnitId) {
             $this->property->units()->findOrFail($this->editingUnitId)->update($attributes);
@@ -165,10 +159,9 @@ class Show extends Component
     public function render()
     {
         return view('livewire.properties.show', [
-            'units' => $this->property->units()->orderBy('label')->get(),
+            'units' => $this->property->units()->with('activeLease.tenant')->orderBy('label')->get(),
             'propertyTypes' => collect(PropertyType::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()]),
             'unitTypes' => collect(UnitType::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()]),
-            'statuses' => collect(UnitStatus::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()]),
         ])->title($this->property->name);
     }
 }

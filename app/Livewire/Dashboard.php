@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\UnitStatus;
+use App\Models\Due;
 use App\Models\Property;
 use App\Models\Unit;
 use Livewire\Attributes\Title;
@@ -13,11 +14,28 @@ class Dashboard extends Component
 {
     public function render()
     {
-        // Les montants (attendu, encaissé, arriérés) arriveront avec la phase « Cœur du loyer ».
+        $period = now()->format('Y-m');
+        $monthDues = Due::where('period', $period)->get(['amount', 'amount_paid']);
+        $expected = (int) $monthDues->sum('amount');
+        $collected = (int) $monthDues->sum('amount_paid');
+
+        $late = Due::with('lease.tenant', 'lease.unit')
+            // Le passage en « en retard » est fait chaque matin par la tâche planifiée (phase 3) ;
+            // ici on se fie aux montants pour ne rien rater entre deux passages.
+            ->whereColumn('amount_paid', '<', 'amount')
+            ->whereDate('due_date', '<', today())
+            ->orderBy('due_date')
+            ->get();
+
         return view('livewire.dashboard', [
             'propertiesCount' => Property::count(),
             'unitsCount' => Unit::count(),
             'occupiedCount' => Unit::where('status', UnitStatus::Occupied)->count(),
+            'expected' => $expected,
+            'collected' => $collected,
+            'rate' => $expected > 0 ? (int) round($collected * 100 / $expected) : null,
+            'arrears' => (int) $late->sum(fn ($d) => $d->remaining()),
+            'late' => $late->take(10),
         ]);
     }
 }

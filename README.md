@@ -36,4 +36,16 @@ En local, le cache et les files d'attente utilisent la base de données (`CACHE_
 `QUEUE_CONNECTION=database`) : Redis n'est pas nécessaire. En production, passer ces deux valeurs à
 `redis` (extension PHP phpredis et serveur Redis requis).
 
+## Échéances mensuelles
+
+Les échéances du mois sont créées le 1er à 6 h par le planificateur Laravel. En local :
+
+```bash
+php artisan loyers:echeances               # mois en cours
+php artisan loyers:echeances --mois=2027-01
+php artisan schedule:work                  # lance le planificateur en continu
+```
+
+En production, une seule entrée cron : `* * * * * cd /chemin/du/projet && php artisan schedule:run >> /dev/null 2>&1`.
+
 Après toute modification de `.env` : `php artisan config:clear`, puis relancer `composer run dev`.

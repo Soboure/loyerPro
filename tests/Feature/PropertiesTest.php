@@ -87,7 +87,7 @@ class PropertiesTest extends TestCase
             ->call('saveUnit')->assertHasErrors('label');
 
         // Modification
-        $component->call('editUnit', $unit->id)->set('defaultRent', '40000')->set('status', 'occupied')
+        $component->call('editUnit', $unit->id)->set('defaultRent', '40000')
             ->call('saveUnit')->assertHasNoErrors();
         $this->assertSame(40000, $unit->fresh()->default_rent);
 

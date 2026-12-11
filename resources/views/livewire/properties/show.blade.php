@@ -51,7 +51,6 @@
             <x-ui.input label="Nom du logement" name="label" placeholder="Chambre 1, Boutique A…" />
             <x-ui.select label="Type" name="unitType" :options="$unitTypes" />
             <x-ui.input label="Loyer mensuel (FCFA)" name="defaultRent" type="number" min="0" step="500" />
-            <x-ui.select label="Statut" name="status" :options="$statuses" />
             <div class="flex gap-2 sm:col-span-2">
                 <x-ui.button>{{ $editingUnitId ? 'Enregistrer' : 'Ajouter' }}</x-ui.button>
                 <x-ui.button type="button" variant="secondary" wire:click="$set('showUnitForm', false)">Annuler</x-ui.button>
@@ -67,6 +66,7 @@
                     <th class="px-4 py-3 font-medium">Type</th>
                     <th class="px-4 py-3 text-right font-medium">Loyer</th>
                     <th class="px-4 py-3 font-medium">Statut</th>
+                    <th class="px-4 py-3 font-medium">Locataire</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
@@ -83,6 +83,15 @@
                                 'bg-amber-50 text-amber-700' => $unit->status === App\Enums\UnitStatus::Occupied,
                             ])>{{ $unit->status->label() }}</span>
                         </td>
+                        <td class="px-4 py-3">
+                            @if ($unit->activeLease)
+                                <a href="{{ route('leases.show', $unit->activeLease) }}" wire:navigate class="text-gray-700 hover:underline">{{ $unit->activeLease->tenant->name }}</a>
+                            @elseif (auth()->user()->can('create', App\Models\Lease::class))
+                                <a href="{{ route('leases.create', ['logement' => $unit->id]) }}" wire:navigate class="font-medium text-emerald-700 hover:underline">Louer</a>
+                            @else
+                                <span class="text-gray-400">—</span>
+                            @endif
+                        </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             @can('update', $unit)
                                 <button wire:click="editUnit({{ $unit->id }})" class="text-emerald-700 hover:underline">Modifier</button>
@@ -91,7 +100,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">Aucun logement. Ajoutez la première chambre ou boutique.</td></tr>
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Aucun logement. Ajoutez la première chambre ou boutique.</td></tr>
                 @endforelse
             </tbody>
         </table>

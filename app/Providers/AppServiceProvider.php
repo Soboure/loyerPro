@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\SmsSender;
 use App\Services\Sms\LogSmsSender;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Noms des mois en français (« décembre 2026 »).
+        Carbon::setLocale(config('app.locale'));
     }
 }

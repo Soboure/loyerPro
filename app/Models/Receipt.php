@@ -23,6 +23,25 @@ class Receipt extends Model
         return $this->payment?->owner_id;
     }
 
+    /**
+     * Prochain numéro de quittance de l'année : Q-2027-000123.
+     * À appeler dans une transaction ; le verrou évite deux numéros identiques.
+     */
+    public static function nextNumber(?int $year = null): string
+    {
+        $year ??= (int) now()->format('Y');
+        $prefix = "Q-{$year}-";
+
+        $last = static::withoutGlobalScopes()
+            ->where('number', 'like', $prefix.'%')
+            ->lockForUpdate()
+            ->max('number');
+
+        $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
+
+        return $prefix.str_pad((string) $next, 6, '0', STR_PAD_LEFT);
+    }
+
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
