@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['owner_id', 'provider', 'momo_number', 'api_key', 'webhook_secret', 'is_default'])]
+#[Fillable(['owner_id', 'provider', 'momo_number', 'api_key', 'public_key', 'sandbox', 'webhook_secret', 'is_default'])]
 #[Hidden(['api_key', 'webhook_secret'])]
 class PaymentAccount extends Model
 {
@@ -22,6 +22,7 @@ class PaymentAccount extends Model
             'api_key' => 'encrypted',
             'webhook_secret' => 'encrypted',
             'is_default' => 'boolean',
+            'sandbox' => 'boolean',
         ];
     }
 }

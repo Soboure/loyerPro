@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Paiement simulé</title>
+    @vite(['resources/css/app.css'])
+</head>
+<body class="min-h-screen bg-gray-100 p-6">
+    <div class="mx-auto max-w-sm rounded-2xl bg-white p-6 shadow">
+        <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-600">Mode test · aucun argent réel</p>
+        <h1 class="mb-4 text-xl font-semibold">Passerelle Mobile Money simulée</h1>
+        <p class="text-sm text-gray-600">{{ $transaction['description'] }}</p>
+        <p class="my-4 text-3xl font-bold">{{ number_format($transaction['amount'], 0, ',', ' ') }} F</p>
+        <form method="POST" action="{{ route('fake-gateway.complete', $reference) }}" class="space-y-3">
+            @csrf
+            <button name="approve" value="1" class="w-full rounded-xl bg-emerald-700 py-3 text-lg font-semibold text-white">✔ Simuler un paiement réussi</button>
+            <button name="approve" value="0" class="w-full rounded-xl bg-white py-3 font-semibold text-red-700 ring-1 ring-red-300">✖ Simuler un refus</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\PropertyType;
 use App\Enums\UnitType;
+use App\Models\PaymentAccount;
 use App\Models\User;
 use App\Services\Rent\LeaseManager;
 use Illuminate\Database\Seeder;
@@ -21,6 +22,10 @@ class DatabaseSeeder extends Seeder
             'phone' => '+2290190000001',
             'email' => 'demo@loyerpro.test',
         ]);
+
+        // Comptes d'encaissement de démo (passerelle simulée en local, PAYMENTS_FAKE=true).
+        PaymentAccount::create(['owner_id' => $owner->id, 'provider' => 'momo_direct', 'momo_number' => '+2290190000001']);
+        PaymentAccount::create(['owner_id' => $owner->id, 'provider' => 'fedapay', 'api_key' => 'sk_sandbox_demo', 'webhook_secret' => 'wh_demo', 'sandbox' => true, 'is_default' => true]);
 
         $property = $owner->properties()->create([
             'name' => 'Maison Akpakpa',

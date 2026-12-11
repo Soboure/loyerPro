@@ -1,17 +1,35 @@
 <?php
 
+use App\Http\Controllers\FakeGatewayController;
+use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\ReceiptController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Dashboard;
 use App\Livewire\Leases;
+use App\Livewire\Pay\LeasePayment;
 use App\Livewire\Properties;
+use App\Livewire\Settings;
 use App\Livewire\Tenants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => Auth::check() ? redirect()->route('dashboard') : redirect()->route('login'))->name('home');
+
+// Locataire, sans compte : liens signés envoyés sur WhatsApp.
+Route::get('/payer/{lease}', LeasePayment::class)->middleware(['signed', 'throttle:30,1'])->name('pay.show');
+Route::get('/q/{receipt}', [ReceiptController::class, 'public'])->middleware(['signed', 'throttle:30,1'])->name('receipts.public');
+
+// Webhooks des fournisseurs (CSRF exclu dans bootstrap/app.php).
+Route::post('/webhooks/paiements/{provider}/{account}', PaymentWebhookController::class)->middleware('throttle:120,1')->name('webhooks.payments');
+
+// Passerelle simulée (PAYMENTS_FAKE=true uniquement).
+if (config('payments.fake')) {
+    Route::get('/test/passerelle/{reference}', [FakeGatewayController::class, 'show'])->name('fake-gateway.show');
+    Route::post('/test/passerelle/{reference}', [FakeGatewayController::class, 'complete'])->name('fake-gateway.complete');
+}
 
 Route::middleware('guest')->group(function () {
     Route::get('/inscription', Register::class)->name('register');
@@ -27,6 +45,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/locataires/{tenant}', Tenants\Show::class)->name('tenants.show');
     Route::get('/baux/nouveau', Leases\Create::class)->name('leases.create');
     Route::get('/baux/{lease}', Leases\Show::class)->name('leases.show');
+    Route::get('/quittances/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
+    Route::get('/parametres/encaissement', Settings\PaymentAccounts::class)->name('settings.payments');
 
     Route::post('/deconnexion', function (Request $request) {
         Auth::logout();
