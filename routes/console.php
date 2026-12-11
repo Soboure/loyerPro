@@ -6,8 +6,10 @@ use App\Services\Billing\SubscriptionManager;
 use App\Services\Notifications\Messenger;
 use App\Services\Notifications\RentMessages;
 use App\Services\Rent\DueGenerator;
+use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('loyers:echeances {--mois= : Mois à générer au format AAAA-MM (par défaut : mois en cours)}', function (DueGenerator $generator) {
@@ -44,6 +46,33 @@ Artisan::command('loyers:resume {--mois= : Mois résumé au format AAAA-MM (par 
 Artisan::command('notifications:relancer', function (Messenger $messenger) {
     $this->info($messenger->retryFailed().' message(s) relancé(s).');
 })->purpose('Relance les messages WhatsApp échoués (3 tentatives au maximum)');
+
+Artisan::command('loyerpro:admin {telephone : Numéro du super-admin} {--nom=Super admin}', function () {
+    $phone = PhoneNumber::normalize($this->argument('telephone'));
+    if (! $phone) {
+        $this->error('Numéro invalide.');
+
+        return 1;
+    }
+
+    $user = User::firstWhere('phone', $phone);
+    if ($user && ! $this->confirm("{$user->name} existe déjà : le passer super-admin ?", true)) {
+        return 1;
+    }
+
+    $password = $this->secret('Mot de passe (8 caractères minimum)');
+    if (mb_strlen((string) $password) < 8) {
+        $this->error('Mot de passe trop court.');
+
+        return 1;
+    }
+
+    $user ??= new User(['name' => $this->option('nom'), 'phone' => $phone]);
+    $user->forceFill(['role' => UserRole::Admin, 'password' => Hash::make($password), 'phone_verified_at' => now()])->save();
+    $this->info("Super-admin prêt : {$phone}. Back-office : ".route('admin'));
+
+    return 0;
+})->purpose('Crée ou promeut le compte super-admin (back-office /admin)');
 
 Artisan::command('abonnements:expirer', function (SubscriptionManager $subscriptions) {
     $this->info($subscriptions->expire().' abonnement(s) expiré(s).');

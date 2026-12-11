@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\PropertyType;
 use App\Enums\UnitType;
+use App\Enums\UserRole;
 use App\Models\PaymentAccount;
 use App\Models\Subscription;
 use App\Models\User;
@@ -23,6 +24,9 @@ class DatabaseSeeder extends Seeder
             'phone' => '+2290190000001',
             'email' => 'demo@loyerpro.test',
         ]);
+
+        // Super-admin de démo : 01 90 00 00 00 / password (back-office /admin).
+        User::factory()->create(['name' => 'Super admin', 'phone' => '+2290190000000', 'role' => UserRole::Admin]);
 
         // Plan Pro de démo (toutes les fonctions visibles en local).
         Subscription::create(['owner_id' => $owner->id, 'plan' => 'pro', 'billing_cycle' => 'yearly', 'units_count' => 3, 'amount' => 50000, 'status' => 'active', 'expires_at' => now()->addYear()]);

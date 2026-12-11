@@ -8,6 +8,7 @@ use App\Services\Sms\LogSmsSender;
 use App\Services\WhatsApp\CloudWhatsAppSender;
 use App\Services\WhatsApp\LogWhatsAppSender;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 
@@ -37,5 +38,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Noms des mois en français (« décembre 2026 »).
         Carbon::setLocale(config('app.locale'));
+
+        // Production : toutes les URL générées (liens WhatsApp, webhooks) en HTTPS.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }
