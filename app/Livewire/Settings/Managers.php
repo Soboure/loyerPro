@@ -42,7 +42,11 @@ class Managers extends Component
 
     public function add(SmsSender $sms): void
     {
-        $this->authorizeFeature();
+        if (! Plans::ownerHas(auth()->id(), 'managers')) {
+            $this->addError('phone', 'Le gestionnaire délégué est inclus dans le plan Pro.');
+
+            return;
+        }
         $this->validate([
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string'],
@@ -104,19 +108,12 @@ class Managers extends Component
         $this->notice = 'Accès retiré.';
     }
 
-    /** Gestionnaire délégué : réservé au plan Pro (voir App\Services\Billing\Plans). */
-    private function authorizeFeature(): void
-    {
-        if (class_exists(Plans::class) && ! Plans::ownerHas(auth()->id(), 'managers')) {
-            abort(403, 'Le gestionnaire délégué est inclus dans le plan Pro.');
-        }
-    }
-
     public function render()
     {
         return view('livewire.settings.managers', [
             'accesses' => ManagerAccess::with('manager')->latest('id')->get(),
             'labels' => self::PERMISSIONS,
+            'locked' => ! Plans::ownerHas(auth()->id(), 'managers'),
         ]);
     }
 }

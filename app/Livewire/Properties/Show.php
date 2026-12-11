@@ -6,6 +6,7 @@ use App\Enums\PropertyType;
 use App\Enums\UnitType;
 use App\Models\AuditLog;
 use App\Models\Property;
+use App\Services\Billing\Plans;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -134,6 +135,11 @@ class Show extends Component
         if ($this->editingUnitId) {
             $this->property->units()->findOrFail($this->editingUnitId)->update($attributes);
         } else {
+            if (! Plans::canAddUnit($this->property->owner_id)) {
+                $this->addError('label', 'Le plan gratuit est limité à '.Plans::FREE_UNITS.' logements. Passez au plan Essentiel dans « Abonnement ».');
+
+                return;
+            }
             $this->property->units()->create($attributes);
         }
 

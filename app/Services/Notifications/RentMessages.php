@@ -185,10 +185,6 @@ class RentMessages
     /** Fonctions réservées à certains abonnements (voir App\Services\Billing\Plans). */
     private function ownerAllows(int $ownerId, string $feature): bool
     {
-        if (! class_exists(Plans::class)) {
-            return true;
-        }
-
         return Plans::ownerHas($ownerId, $feature);
     }
 }

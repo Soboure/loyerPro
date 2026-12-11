@@ -66,6 +66,7 @@ class WhatsAppTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2027-03-02 08:00'));
 
         $this->owner = User::factory()->create(['name' => 'Mme Adjovi', 'phone' => '+2290190000009']);
+        $this->givePlan($this->owner);
         $property = Property::create(['owner_id' => $this->owner->id, 'name' => 'Maison', 'city' => 'Cotonou', 'type' => PropertyType::Maison]);
         $unit = $property->units()->create(['label' => 'Chambre 1', 'type' => UnitType::ChambreSalon, 'default_rent' => 30000]);
         $this->tenant = Tenant::create(['owner_id' => $this->owner->id, 'name' => 'Koffi', 'phone' => '+2290197000001', 'whatsapp_opt_in' => true]);

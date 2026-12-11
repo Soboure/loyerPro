@@ -9,6 +9,7 @@ use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\PaymentAccount;
 use App\Models\Receipt;
+use App\Services\Billing\Plans;
 use App\Services\Payments\GatewayCredentials;
 use App\Services\Payments\GatewayManager;
 use App\Services\Rent\PaymentRecorder;
@@ -55,7 +56,12 @@ class LeasePayment extends Component
 
     private function accounts()
     {
-        return PaymentAccount::withoutGlobalScopes()->where('owner_id', $this->lease()->owner_id)->get();
+        $ownerId = $this->lease()->owner_id;
+
+        // Le lien connecté FedaPay / KKiaPay est réservé au plan Pro ; MoMo direct reste toujours possible.
+        return PaymentAccount::withoutGlobalScopes()->where('owner_id', $ownerId)->get()
+            ->filter(fn ($a) => $a->provider === PaymentProvider::MomoDirect || Plans::ownerHas($ownerId, 'online_payments'))
+            ->values();
     }
 
     /** Lien connecté FedaPay / KKiaPay du propriétaire (plan Pro). */

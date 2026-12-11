@@ -46,6 +46,7 @@ class OnlinePaymentTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2027-03-10 10:00'));
 
         $this->owner = User::factory()->create(['name' => 'Mme Adjovi']);
+        $this->givePlan($this->owner);
         $property = Property::create(['owner_id' => $this->owner->id, 'name' => 'Maison', 'city' => 'Cotonou', 'type' => PropertyType::Maison]);
         $unit = $property->units()->create(['label' => 'Chambre 1', 'type' => UnitType::ChambreSalon, 'default_rent' => 30000]);
         $tenant = Tenant::create(['owner_id' => $this->owner->id, 'name' => 'Koffi', 'phone' => '+2290197000001']);

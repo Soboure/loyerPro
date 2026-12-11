@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Services\Billing\SubscriptionManager;
 use App\Services\Notifications\Messenger;
 use App\Services\Notifications\RentMessages;
 use App\Services\Rent\DueGenerator;
@@ -44,6 +45,11 @@ Artisan::command('notifications:relancer', function (Messenger $messenger) {
     $this->info($messenger->retryFailed().' message(s) relancé(s).');
 })->purpose('Relance les messages WhatsApp échoués (3 tentatives au maximum)');
 
+Artisan::command('abonnements:expirer', function (SubscriptionManager $subscriptions) {
+    $this->info($subscriptions->expire().' abonnement(s) expiré(s).');
+})->purpose('Repasse au plan Découverte les abonnements arrivés à échéance');
+
+Schedule::command('abonnements:expirer')->dailyAt('00:10');
 Schedule::command('loyers:rappels')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('loyers:resume')->monthlyOn(10, '09:00')->withoutOverlapping();
 Schedule::command('notifications:relancer')->dailyAt('03:00')->withoutOverlapping();
