@@ -5,6 +5,7 @@ use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PlatformWebhookController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\WhatsAppWebhookController;
 use App\Livewire\Admin;
@@ -25,6 +26,9 @@ use Illuminate\Support\Facades\Route;
 
 // Accueil : page de présentation pour les visiteurs, tableau de bord pour les connectés.
 Route::get('/', LandingController::class)->name('home');
+
+// Application installable (PWA) : manifest aux couleurs de la palette. Le service worker est public/sw.js.
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
 
 // Locataire, sans compte : liens signés envoyés sur WhatsApp.
 Route::get('/payer/{lease}', LeasePayment::class)->middleware(['signed', 'throttle:30,1'])->name('pay.show');

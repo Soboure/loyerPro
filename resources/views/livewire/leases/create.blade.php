@@ -13,12 +13,12 @@
             </section>
 
             <section class="space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-semibold">Locataire</h2>
                     @if ($tenants->isNotEmpty())
                         <div class="flex gap-1 rounded-lg bg-gray-100 p-1 text-sm">
-                            <button type="button" wire:click="$set('tenantMode', 'new')" @class(['rounded-md px-3 py-1', 'bg-white shadow-sm font-medium' => $tenantMode === 'new'])>Nouveau</button>
-                            <button type="button" wire:click="$set('tenantMode', 'existing')" @class(['rounded-md px-3 py-1', 'bg-white shadow-sm font-medium' => $tenantMode === 'existing'])>Existant</button>
+                            <button type="button" wire:click="$set('tenantMode', 'new')" @class(['min-h-10 rounded-md px-4 py-1', 'bg-white shadow-sm font-medium' => $tenantMode === 'new'])>Nouveau</button>
+                            <button type="button" wire:click="$set('tenantMode', 'existing')" @class(['min-h-10 rounded-md px-4 py-1', 'bg-white shadow-sm font-medium' => $tenantMode === 'existing'])>Existant</button>
                         </div>
                     @endif
                 </div>
@@ -47,7 +47,7 @@
 
             <div class="flex gap-2">
                 <x-ui.button icon="home-key" class="!px-5 !py-3 !text-base">Créer le bail</x-ui.button>
-                <a href="{{ url()->previous() }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-cream-dark">Annuler</a>
+                <a href="{{ url()->previous() }}" class="inline-flex min-h-11 items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-cream-dark">Annuler</a>
             </div>
         </form>
     @endif

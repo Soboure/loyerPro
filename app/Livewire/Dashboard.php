@@ -37,7 +37,12 @@ class Dashboard extends Component
             'collected' => $collected,
             'rate' => $expected > 0 ? (int) round($collected * 100 / $expected) : null,
             'arrears' => (int) $late->sum(fn ($d) => $d->remaining()),
-            'late' => $late->take(10),
+            // Un retardataire par bail (et non une ligne par mois) : liste courte et lisible sur téléphone.
+            'late' => $late->groupBy('lease_id')->map(fn ($dues) => (object) [
+                'lease' => $dues->first()->lease,
+                'total' => (int) $dues->sum(fn ($d) => $d->remaining()),
+                'periods' => $dues->pluck('period'),
+            ])->values()->take(10),
             'pending' => Payment::with('due.lease.tenant')->where('status', PaymentStatus::Pending)->latest('id')->get(),
         ]);
     }

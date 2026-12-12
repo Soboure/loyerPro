@@ -14,8 +14,8 @@
     </div>
 
     <div class="flex justify-center gap-2">
-        <button wire:click="$set('cycle', 'monthly')" @class(['rounded-full px-5 py-2 text-sm font-semibold', 'bg-forest-700 text-white' => $cycle === 'monthly', 'bg-white ring-1 ring-gray-300' => $cycle !== 'monthly'])>Par mois</button>
-        <button wire:click="$set('cycle', 'yearly')" @class(['rounded-full px-5 py-2 text-sm font-semibold', 'bg-forest-700 text-white' => $cycle === 'yearly', 'bg-white ring-1 ring-gray-300' => $cycle !== 'yearly'])>Par an · 2 mois offerts</button>
+        <button wire:click="$set('cycle', 'monthly')" @class(['min-h-11 rounded-full px-4 py-2 text-sm font-semibold sm:px-5', 'bg-forest-700 text-white' => $cycle === 'monthly', 'bg-white ring-1 ring-gray-300' => $cycle !== 'monthly'])>Par mois</button>
+        <button wire:click="$set('cycle', 'yearly')" @class(['min-h-11 rounded-full px-4 py-2 text-sm font-semibold sm:px-5', 'bg-forest-700 text-white' => $cycle === 'yearly', 'bg-white ring-1 ring-gray-300' => $cycle !== 'yearly'])>Par an · 2 mois offerts</button>
     </div>
 
     <div class="grid gap-4 md:grid-cols-3">
@@ -47,11 +47,11 @@
 
     @if ($history->isNotEmpty())
         <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-            <table class="w-full text-left text-sm">
+            <table class="table-stack w-full text-left text-sm">
                 <thead class="bg-cream text-gray-500"><tr><th class="px-4 py-2">Date</th><th class="px-4 py-2">Plan</th><th class="px-4 py-2 text-right">Montant</th><th class="px-4 py-2">Statut</th></tr></thead>
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($history as $s)
-                        <tr wire:key="sub-{{ $s->id }}"><td class="px-4 py-2">{{ $s->created_at->format('d/m/Y') }}</td><td class="px-4 py-2">{{ $s->plan->label() }} · {{ $s->billing_cycle->label() }}</td><td class="px-4 py-2 text-right">{{ $f($s->amount) }} F</td><td class="px-4 py-2">{{ $s->status->label() }}</td></tr>
+                        <tr wire:key="sub-{{ $s->id }}"><td class="cell-title px-4 py-2">{{ $s->created_at->format('d/m/Y') }}</td><td data-label="Plan" class="px-4 py-2">{{ $s->plan->label() }} · {{ $s->billing_cycle->label() }}</td><td data-label="Montant" class="px-4 py-2 text-right tabular-nums">{{ $f($s->amount) }} F</td><td data-label="Statut" class="px-4 py-2">{{ $s->status->label() }}</td></tr>
                     @endforeach
                 </tbody>
             </table>

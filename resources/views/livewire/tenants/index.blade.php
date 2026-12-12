@@ -1,9 +1,9 @@
 <div>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-semibold">Locataires</h1>
-        <div class="flex gap-2">
-            <input type="search" wire:model.live.debounce.300ms="search" placeholder="Nom ou numéro…"
-                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-forest-600 focus:outline-none">
+        <div class="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+            <input type="search" wire:model.live.debounce.300ms="search" placeholder="🔍 Nom ou numéro…" enterkeyhint="search"
+                class="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-forest-600 focus:outline-none sm:w-56">
             @can('create', App\Models\Tenant::class)
                 <x-ui.button type="button" wire:click="create" icon="user-plus">Ajouter un locataire</x-ui.button>
             @endcan
@@ -29,7 +29,7 @@
     @endif
 
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-        <table class="w-full text-left text-sm">
+        <table class="table-stack w-full text-left text-sm">
             <thead class="bg-cream text-gray-500">
                 <tr>
                     <th class="px-4 py-3 font-medium">Nom</th>
@@ -42,19 +42,19 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse ($tenants as $tenant)
                     <tr wire:key="tenant-{{ $tenant->id }}">
-                        <td class="px-4 py-3 font-medium">
+                        <td class="cell-title px-4 py-3 font-medium">
                             <a href="{{ route('tenants.show', $tenant) }}" wire:navigate class="hover:text-forest-700 hover:underline">{{ $tenant->name }}</a>
                         </td>
-                        <td class="px-4 py-3 text-gray-600">{{ $tenant->phone }}</td>
-                        <td class="px-4 py-3 text-gray-600">
+                        <td data-label="Téléphone" class="px-4 py-3 text-gray-600"><a href="tel:{{ $tenant->phone }}" class="whitespace-nowrap hover:underline">{{ $tenant->phone }}</a></td>
+                        <td data-label="Logement" class="px-4 py-3 text-gray-600">
                             @forelse ($tenant->leases as $lease)
                                 <a href="{{ route('leases.show', $lease) }}" wire:navigate class="hover:underline">{{ $lease->unit->label }} · {{ $lease->unit->property->name }}</a>@if (! $loop->last), @endif
                             @empty
                                 <span class="text-gray-400">Aucun logement</span>
                             @endforelse
                         </td>
-                        <td class="px-4 py-3">{{ $tenant->whatsapp_opt_in ? 'Oui' : 'Non' }}</td>
-                        <td class="px-4 py-3">
+                        <td data-label="WhatsApp" class="px-4 py-3">{{ $tenant->whatsapp_opt_in ? 'Oui' : 'Non' }}</td>
+                        <td class="cell-actions px-4 py-3">
                             <div class="flex flex-wrap justify-end gap-2">
                                 @foreach ($tenant->leases as $lease)
                                     @can('recordPayment', $lease)
@@ -65,7 +65,7 @@
                                     <x-ui.action-link :href="route('leases.create', ['locataire' => $tenant->id])" icon="home-key" size="sm" :variant="$tenant->leases->isEmpty() ? 'primary' : 'secondary'">Attribuer un logement</x-ui.action-link>
                                 @endcan
                                 @can('update', $tenant)
-                                    <button wire:click="edit({{ $tenant->id }})" class="px-2 text-sm text-gray-600 hover:underline">Modifier</button>
+                                    <button wire:click="edit({{ $tenant->id }})" class="min-h-11 rounded-xl px-3 text-sm font-semibold text-gray-600 ring-1 ring-gray-300 hover:bg-cream-dark">Modifier</button>
                                 @endcan
                             </div>
                         </td>

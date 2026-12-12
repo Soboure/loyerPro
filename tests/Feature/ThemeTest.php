@@ -12,13 +12,13 @@ class ThemeTest extends TestCase
 
     public function test_default_palette_comes_from_config(): void
     {
-        $this->get('/')->assertOk()->assertSee('data-theme="ocre"', false)->assertSee('#14203a');
+        $this->get('/')->assertOk()->assertSee('data-theme="ocre"', false)->assertSee('/icons/ocre/apple-touch-icon.png', false);
 
         config(['theme.default' => 'vert']);
-        $this->get('/')->assertSee('data-theme="vert"', false)->assertSee('#143322');
+        $this->get('/')->assertSee('data-theme="vert"', false)->assertSee('/icons/vert/apple-touch-icon.png', false);
 
         config(['theme.default' => 'marine']);
-        $this->get('/')->assertSee('data-theme="marine"', false)->assertSee('#12203a');
+        $this->get('/')->assertSee('data-theme="marine"', false)->assertSee('#faf6f1');
     }
 
     public function test_unknown_config_value_falls_back_to_ocre(): void
