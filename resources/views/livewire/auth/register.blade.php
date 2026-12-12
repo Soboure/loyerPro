@@ -13,6 +13,7 @@
         </form>
     @else
         <p class="mb-5 text-sm text-gray-500">Saisissez le code à 6 chiffres envoyé au <strong>{{ $normalizedPhone }}</strong>.</p>
+        <x-ui.test-sms />
         @if (session('status'))
             <p class="mb-3 text-sm text-forest-700">{{ session('status') }}</p>
         @endif

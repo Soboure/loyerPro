@@ -9,6 +9,9 @@
     @livewireStyles
 </head>
 <body class="min-h-screen bg-cream text-gray-900 antialiased">
+    @if (config('services.sms.driver') === 'screen')
+        <div class="bg-amber-400 px-4 py-1 text-center text-xs font-semibold text-amber-950">Serveur de test : SMS et paiements simulés</div>
+    @endif
     <header class="bg-forest-800 text-white shadow-sm">
         <nav class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm">
             <a href="{{ route('dashboard') }}" wire:navigate class="text-lg font-bold text-white">Loyer<span class="text-lime-300">Pro</span></a>
