@@ -6,6 +6,10 @@
 #   curl -fsSL https://raw.githubusercontent.com/Soboure/loyerPro/main/deploy/scripts/install-server.sh -o install.sh
 #   bash install.sh votre-domaine.com vous@exemple.com
 #
+# Serveur de TEST (ex. Oracle Cloud gratuit) : ajoutez « test » en 3e argument.
+# Le code SMS s'affiche alors à l'écran et un bandeau « Serveur de test » apparaît.
+#   bash install.sh loyerpro-test.duckdns.org vous@exemple.com test
+#
 # Le script installe Nginx, PHP 8.3, MySQL, Redis, Node, Composer, Supervisor,
 # Certbot, configure le pare-feu, crée l'utilisateur « loyerpro », la base de
 # données, le fichier .env, et met l'application en ligne. Il peut être relancé
@@ -15,6 +19,7 @@ set -euo pipefail
 
 DOMAIN="${1:-}"
 EMAIL="${2:-}"
+MODE="${3:-prod}"
 REPO_URL="${REPO_URL:-https://github.com/Soboure/loyerPro.git}"
 BRANCH="${BRANCH:-main}"
 APP_USER="loyerpro"
@@ -26,7 +31,8 @@ step() { echo; echo "==> $*"; }
 fail() { echo "ERREUR : $*" >&2; exit 1; }
 
 [[ $EUID -eq 0 ]] || fail "lancez ce script en root (ou avec sudo)."
-[[ -n "$DOMAIN" && -n "$EMAIL" ]] || fail "usage : bash install.sh votre-domaine.com vous@exemple.com"
+[[ -n "$DOMAIN" && -n "$EMAIL" ]] || fail "usage : bash install.sh votre-domaine.com vous@exemple.com [test]"
+[[ "$MODE" == "prod" || "$MODE" == "test" ]] || fail "3e argument : « test » ou rien."
 grep -q 'VERSION_ID="24.04"' /etc/os-release || echo "Attention : script prévu pour Ubuntu 24.04."
 
 export DEBIAN_FRONTEND=noninteractive
@@ -46,7 +52,7 @@ as_app() { sudo -u "$APP_USER" -H bash -c "cd $APP_DIR && $*"; }
 step "1/12 Mise à jour du système et paquets de base"
 apt-get update -q
 apt-get upgrade -yq
-apt-get install -yq software-properties-common curl git unzip ufw fail2ban \
+apt-get install -yq software-properties-common curl git unzip fail2ban \
     unattended-upgrades ca-certificates gnupg acl dnsutils
 
 # -----------------------------------------------------------------------------
@@ -63,9 +69,23 @@ fi
 
 # -----------------------------------------------------------------------------
 step "3/12 Pare-feu (SSH, HTTP, HTTPS seulement) et mises à jour de sécurité automatiques"
-ufw allow OpenSSH
-ufw allow 'Nginx Full' 2>/dev/null || { ufw allow 80/tcp; ufw allow 443/tcp; }
-ufw --force enable
+if [[ -f /etc/iptables/rules.v4 ]] && grep -q REJECT /etc/iptables/rules.v4; then
+    # Images Ubuntu d'Oracle Cloud : pare-feu iptables déjà actif (tout est refusé sauf SSH).
+    # On garde ce pare-feu et on ouvre 80 et 443 juste avant la règle de refus.
+    for port in 80 443; do
+        if ! iptables -C INPUT -p tcp -m state --state NEW --dport "$port" -j ACCEPT 2>/dev/null; then
+            line="$(iptables -L INPUT --line-numbers -n | awk '/REJECT/ {print $1; exit}')"
+            iptables -I INPUT "${line:-1}" -p tcp -m state --state NEW --dport "$port" -j ACCEPT
+        fi
+    done
+    netfilter-persistent save
+else
+    apt-get install -yq ufw
+    ufw allow OpenSSH
+    ufw allow 80/tcp
+    ufw allow 443/tcp
+    ufw --force enable
+fi
 systemctl enable --now fail2ban
 dpkg-reconfigure -f noninteractive unattended-upgrades
 
@@ -159,7 +179,11 @@ if [[ ! -f "$APP_DIR/.env" ]]; then
     # Tant que les vrais comptes ne sont pas branchés, l'application reste en mode « test » :
     # OTP et WhatsApp écrits dans storage/logs, paiements simulés. Voir docs/DEPLOIEMENT.md.
     set_env PAYMENTS_FAKE true
-    set_env SMS_DRIVER log
+    if [[ "$MODE" == "test" ]]; then
+        set_env SMS_DRIVER screen   # code OTP affiché à l'écran : serveur de test uniquement
+    else
+        set_env SMS_DRIVER log
+    fi
     set_env WHATSAPP_DRIVER log
     set_env WHATSAPP_VERIFY_TOKEN "$(openssl rand -hex 16)"
 fi
@@ -229,8 +253,12 @@ echo
 echo " NOTEZ en lieu sûr le mot de passe des sauvegardes (sans lui, impossible de les ouvrir) :"
 echo "   $(grep '^BACKUP_ARCHIVE_PASSWORD=' "$APP_DIR/.env" | cut -d= -f2)"
 echo
-echo " Mode test : OTP, WhatsApp et paiements sont simulés (voir docs/DEPLOIEMENT.md)."
-echo " Code OTP : tail -f ${APP_DIR}/storage/logs/laravel-\$(date +%F).log"
+if [[ "$MODE" == "test" ]]; then
+    echo " Serveur de test : le code SMS s'affiche à l'écran, WhatsApp et paiements sont simulés."
+else
+    echo " Mode test : OTP, WhatsApp et paiements sont simulés (voir docs/DEPLOIEMENT.md)."
+    echo " Code OTP : tail -f ${APP_DIR}/storage/logs/laravel-\$(date +%F).log"
+fi
 echo
 echo " Déploiement automatique : ajoutez ces 3 secrets dans GitHub"
 echo " (dépôt > Settings > Secrets and variables > Actions > New repository secret) :"

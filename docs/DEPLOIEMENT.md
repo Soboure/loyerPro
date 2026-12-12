@@ -3,6 +3,8 @@
 Guide pas à pas, de zéro à `https://votre-domaine` avec mise à jour automatique à chaque fusion dans `main`.
 Durée : environ 1 heure, plus l'attente du domaine (quelques minutes à quelques heures).
 
+> Pas encore de budget ? Commencez par le [serveur de test gratuit](SERVEUR-TEST-GRATUIT.md) (Oracle Cloud + DuckDNS), avec le même script.
+
 Les fichiers serveur sont dans le dossier [`deploy/`](../deploy) :
 
 | Fichier | Rôle |

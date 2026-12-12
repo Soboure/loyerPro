@@ -9,6 +9,7 @@
         </form>
     @else
         <p class="mb-5 text-sm text-gray-500">Si un compte existe pour le <strong>{{ $normalizedPhone }}</strong>, un code vient d'être envoyé.</p>
+        <x-ui.test-sms />
         <form wire:submit="resetPassword" class="space-y-4">
             <x-ui.input label="Code reçu" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
             <x-ui.input label="Nouveau mot de passe" name="password" type="password" autocomplete="new-password" />
