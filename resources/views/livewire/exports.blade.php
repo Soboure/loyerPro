@@ -13,7 +13,7 @@
             <x-ui.plan-lock plan="Essentiel" />
         @else
         <div class="grid gap-3 sm:grid-cols-2">
-            <a href="{{ route('exports.collections', ['format' => 'excel', 'mois' => $month]) }}" class="flex items-center justify-center gap-2 rounded-2xl bg-forest-700 px-5 py-4 text-lg font-semibold text-white shadow hover:bg-forest-800">📗 Excel</a>
+            <a href="{{ route('exports.collections', ['format' => 'excel', 'mois' => $month]) }}" class="flex items-center justify-center gap-2 rounded-2xl bg-action px-5 py-4 text-lg font-semibold text-on-action shadow hover:bg-action-hover">📗 Excel</a>
             <a href="{{ route('exports.collections', ['format' => 'pdf', 'mois' => $month]) }}" class="flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-lg font-semibold text-forest-800 shadow ring-2 ring-forest-700">📄 PDF</a>
         </div>
         @endif

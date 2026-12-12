@@ -32,7 +32,7 @@
                     </div>
                 @endcan
             </div>
-            @error('property') <p class="mt-3 text-sm text-red-600">{{ $message }}</p> @enderror
+            @error('property') <p class="mt-3 text-sm text-late">{{ $message }}</p> @enderror
         @endif
     </div>
 
@@ -44,7 +44,7 @@
         @endcan
     </div>
 
-    @error('units') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
+    @error('units') <p class="mb-3 text-sm text-late">{{ $message }}</p> @enderror
 
     @if ($showUnitForm)
         <form wire:submit="saveUnit" class="mb-6 grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-forest-600 sm:grid-cols-2">
@@ -100,7 +100,7 @@
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             @can('update', $unit)
                                 <button wire:click="editUnit({{ $unit->id }})" class="text-forest-700 hover:underline">Modifier</button>
-                                <button wire:click="deleteUnit({{ $unit->id }})" wire:confirm="Supprimer « {{ $unit->label }} » ?" class="ml-3 text-red-600 hover:underline">Supprimer</button>
+                                <button wire:click="deleteUnit({{ $unit->id }})" wire:confirm="Supprimer « {{ $unit->label }} » ?" class="ml-3 text-late hover:underline">Supprimer</button>
                             @endcan
                         </td>
                     </tr>

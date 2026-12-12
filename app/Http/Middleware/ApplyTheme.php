@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ?palette=marine|vert : change la palette pour ce navigateur (cookie 1 an) ; ?palette=defaut l'efface.
+ * ?palette=ocre|marine|vert : change la palette pour ce navigateur (cookie 1 an) ; ?palette=defaut l'efface.
  */
 class ApplyTheme
 {

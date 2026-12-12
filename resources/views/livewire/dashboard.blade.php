@@ -10,7 +10,7 @@
         </div>
         <div class="rounded-xl border-l-4 border-lime-400 bg-white p-5 shadow-sm ring-1 ring-gray-200">
             <p class="text-sm text-gray-500">Encaissé</p>
-            <p class="mt-1 text-2xl font-semibold text-forest-700">{{ $f($collected) }}</p>
+            <p class="mt-1 text-2xl font-semibold text-paid-dark">{{ $f($collected) }}</p>
         </div>
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
             <p class="text-sm text-gray-500">Taux de recouvrement</p>
@@ -18,7 +18,7 @@
         </div>
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
             <p class="text-sm text-gray-500">Arriérés (tous mois)</p>
-            <p @class(['mt-1 text-2xl font-semibold', 'text-red-600' => $arrears > 0])>{{ $f($arrears) }}</p>
+            <p @class(['mt-1 text-2xl font-semibold', 'text-late' => $arrears > 0])>{{ $f($arrears) }}</p>
         </div>
     </div>
 
@@ -51,7 +51,7 @@
                             <td class="px-4 py-3 font-medium"><a href="{{ route('leases.show', $due->lease) }}" wire:navigate class="hover:underline">{{ $due->lease->tenant->name }}</a></td>
                             <td class="px-4 py-3 text-gray-600">{{ $due->lease->unit->label }}</td>
                             <td class="px-4 py-3 text-gray-600">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $due->period)->translatedFormat('F Y') }}</td>
-                            <td class="px-4 py-3 text-right font-medium text-red-600">{{ $f($due->remaining()) }}</td>
+                            <td class="px-4 py-3 text-right font-medium text-late">{{ $f($due->remaining()) }}</td>
                             <td class="px-4 py-3 text-right">
                                 @can('recordPayment', $due->lease)
                                     <x-ui.action-link :href="route('leases.show', ['lease' => $due->lease, 'encaisser' => 1])" icon="cash" size="sm">Encaisser</x-ui.action-link>
@@ -67,7 +67,7 @@
     @if ($propertiesCount === 0)
         <div class="mt-8 rounded-xl border-2 border-dashed border-gray-300 p-8 text-center">
             <p class="mb-4 text-gray-600">Commencez par ajouter votre premier bien et ses logements.</p>
-            <a href="{{ route('properties.index') }}" wire:navigate class="rounded-lg bg-forest-700 px-4 py-2 text-sm font-semibold text-white hover:bg-forest-800">Ajouter un bien</a>
+            <a href="{{ route('properties.index') }}" wire:navigate class="rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action hover:bg-action-hover">Ajouter un bien</a>
         </div>
     @endif
 </div>

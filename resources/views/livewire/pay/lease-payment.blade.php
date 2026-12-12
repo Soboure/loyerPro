@@ -15,7 +15,7 @@
             <p class="text-sm text-gray-500">Loyer de {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $due->period)->translatedFormat('F Y') }}</p>
             <p class="mt-1 text-4xl font-bold">{{ $f($due->remaining()) }}</p>
             @if ($totalDue > $due->remaining())
-                <p class="mt-1 text-sm text-red-600">Total en retard : {{ $f($totalDue) }}</p>
+                <p class="mt-1 text-sm text-late">Total en retard : {{ $f($totalDue) }}</p>
             @endif
         </div>
 
@@ -37,7 +37,7 @@
             <div class="space-y-3">
                 @if ($online)
                     <button wire:click="payOnline" wire:loading.attr="disabled"
-                        class="flex w-full items-center justify-center gap-3 rounded-2xl bg-forest-700 px-5 py-4 text-lg font-semibold text-white shadow hover:bg-forest-800">
+                        class="flex w-full items-center justify-center gap-3 rounded-2xl bg-action px-5 py-4 text-lg font-semibold text-on-action shadow hover:bg-action-hover">
                         <x-ui.icon name="cash" class="h-7 w-7" /> Payer avec Mobile Money
                     </button>
                     <p class="text-center text-xs text-gray-500">MTN MoMo · Moov Money</p>
@@ -55,7 +55,7 @@
                 <form wire:submit="declareSent" class="space-y-3">
                     <x-ui.input label="Montant envoyé (F)" name="amount" type="number" min="1" inputmode="numeric" />
                     <x-ui.input label="Référence du SMS MoMo (facultatif)" name="reference" />
-                    <button class="flex w-full items-center justify-center gap-2 rounded-2xl bg-forest-700 px-5 py-4 text-lg font-semibold text-white">
+                    <button class="flex w-full items-center justify-center gap-2 rounded-2xl bg-action px-5 py-4 text-lg font-semibold text-on-action">
                         <x-ui.icon name="check" class="h-6 w-6" /> J'ai envoyé l'argent
                     </button>
                     <button type="button" wire:click="$set('mode', 'choose')" class="w-full py-2 text-sm text-gray-500">Retour</button>

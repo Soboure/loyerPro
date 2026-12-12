@@ -38,7 +38,7 @@
                 <ul class="mb-4 space-y-1 text-sm text-gray-600">
                     @foreach ($features as $feature)<li>✔ {{ $feature }}</li>@endforeach
                 </ul>
-                <button wire:click="subscribe('{{ $key }}')" wire:loading.attr="disabled" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-forest-700 px-5 py-3 text-base font-semibold text-white shadow hover:bg-forest-800">
+                <button wire:click="subscribe('{{ $key }}')" wire:loading.attr="disabled" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-action px-5 py-3 text-base font-semibold text-on-action shadow hover:bg-action-hover">
                     📲 {{ $plan->value === $key ? 'Renouveler' : 'Choisir' }} · Mobile Money
                 </button>
             </div>

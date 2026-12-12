@@ -10,6 +10,6 @@
         @endforeach
     </select>
     @error($name)
-        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+        <p class="mt-1 text-sm text-late">{{ $message }}</p>
     @enderror
 </div>

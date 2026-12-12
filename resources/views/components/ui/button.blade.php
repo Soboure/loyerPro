@@ -4,7 +4,7 @@
     $classes = match ($variant) {
         'secondary' => 'bg-white text-forest-800 border border-forest-200 hover:bg-lime-50',
         'danger' => 'bg-red-600 text-white hover:bg-red-700',
-        default => 'bg-forest-700 text-white hover:bg-forest-800',
+        default => 'bg-action text-on-action hover:bg-action-hover',
     };
 @endphp
 

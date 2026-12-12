@@ -9,7 +9,7 @@
         </div>
         <div class="text-right">
             <p class="text-sm text-gray-500">Reste dû à ce jour</p>
-            <p @class(['text-2xl font-semibold', 'text-red-600' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</p>
+            <p @class(['text-2xl font-semibold', 'text-late' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</p>
         </div>
     </div>
 

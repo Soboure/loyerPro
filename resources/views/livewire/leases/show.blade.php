@@ -29,7 +29,7 @@
 
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
             <p class="text-sm">Reste dû à ce jour :
-                <strong @class(['text-red-600' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</strong>
+                <strong @class(['text-late' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</strong>
             </p>
             <div class="flex flex-wrap gap-2">
             @if ($balance > 0 || $dues->contains(fn ($d) => $d->remaining() > 0))
@@ -76,7 +76,7 @@
     @php($pending = $payments->where('status', App\Enums\PaymentStatus::Pending))
     @if ($pending->isNotEmpty())
         <h2 class="mb-3 text-lg font-semibold">Paiements à confirmer</h2>
-        @error('payments') <p class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
+        @error('payments') <p class="mb-2 text-sm text-late">{{ $message }}</p> @enderror
         <div class="mb-8 space-y-2">
             @foreach ($pending as $payment)
                 <div wire:key="pending-{{ $payment->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
@@ -153,7 +153,7 @@
             @forelse ($messages as $message)
                 <li class="flex items-center justify-between px-4 py-3" wire:key="msg-{{ $message->id }}">
                     <span>{{ $message->kind->label() }} <span class="text-gray-400">· {{ $message->created_at->format('d/m H:i') }}</span></span>
-                    <span @class(['font-medium', 'text-red-600' => $message->status->value === 'failed', 'text-forest-700' => in_array($message->status->value, ['delivered', 'read']), 'text-gray-600' => ! in_array($message->status->value, ['failed', 'delivered', 'read'])])>{{ $message->status->label() }}</span>
+                    <span @class(['font-medium', 'text-late' => $message->status->value === 'failed', 'text-forest-700' => in_array($message->status->value, ['delivered', 'read']), 'text-gray-600' => ! in_array($message->status->value, ['failed', 'delivered', 'read'])])>{{ $message->status->label() }}</span>
                 </li>
             @empty
                 <li class="px-4 py-6 text-center text-gray-500">Aucun message envoyé.</li>

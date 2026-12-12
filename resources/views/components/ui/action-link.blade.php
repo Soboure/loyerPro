@@ -4,7 +4,7 @@
 @php
     $color = $variant === 'secondary'
         ? 'bg-white text-forest-800 ring-1 ring-forest-700 hover:bg-lime-50'
-        : 'bg-forest-700 text-white hover:bg-forest-800';
+        : 'bg-action text-on-action hover:bg-action-hover';
     $sizing = $size === 'sm' ? 'px-3 py-2 text-sm gap-1.5' : 'px-5 py-3 text-base gap-2';
 @endphp
 
