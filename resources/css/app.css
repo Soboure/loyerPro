@@ -33,6 +33,19 @@
     --color-lime-300: #bef264;
     --color-lime-400: #a3e635;
     --color-lime-500: #84cc16;
+
+    /* Boutons d'action (redéfinis par chaque palette). */
+    --color-action: #1f4f34;
+    --color-action-hover: #1a412b;
+    --color-on-action: #ffffff;
+
+    /* Statuts (toutes palettes) : vert = payé, rouge = impayé / en retard. */
+    --color-paid: #2e9e5b;
+    --color-paid-dark: #1e7543;
+    --color-paid-soft: #dcf2e4;
+    --color-late: #d64545;
+    --color-late-dark: #b02f2f;
+    --color-late-soft: #fdecec;
 }
 
 /*
@@ -64,4 +77,42 @@
     --color-lime-300: #eea585;
     --color-lime-400: #e2825c;
     --color-lime-500: #c8623c;
+
+    --color-action: #1f3459;
+    --color-action-hover: #192b4b;
+    --color-on-action: #ffffff;
+}
+
+/*
+ * Palette « ocre » (PAR DÉFAUT) : bleu marine #1B2A4A (en-tête, titres) + jaune ocre #E0A526
+ * (boutons d'action, accents) + sable clair #FAF7F0 (fond).
+ * forest-* → marine, lime-* → ocre. Texte sur l'ocre : toujours marine foncé (forest-900).
+ */
+[data-theme='ocre'] {
+    --color-forest-50: #eef1f6;
+    --color-forest-100: #d8dee9;
+    --color-forest-200: #b1bdd2;
+    --color-forest-300: #8496b5;
+    --color-forest-400: #5a6f94;
+    --color-forest-500: #3f5378;
+    --color-forest-600: #2f4064;
+    --color-forest-700: #233355;
+    --color-forest-800: #1b2a4a;
+    --color-forest-900: #14203a;
+    --color-forest-950: #0c1426;
+
+    --color-cream: #faf7f0;
+    --color-cream-dark: #f1ebdd;
+
+    --color-lime-50: #fdf7e8;
+    --color-lime-100: #faecc8;
+    --color-lime-200: #f0c766;
+    --color-lime-300: #e0a526;
+    --color-lime-400: #c98f17;
+    --color-lime-500: #a8760f;
+
+    /* Boutons d'action en ocre, texte marine foncé (contraste ≈ 8:1). */
+    --color-action: #e0a526;
+    --color-action-hover: #c98f17;
+    --color-on-action: #14203a;
 }

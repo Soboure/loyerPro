@@ -56,7 +56,7 @@
             <ul class="divide-y divide-gray-100 text-sm">
                 @forelse ($failed as $n)
                     <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3" wire:key="failed-{{ $n->id }}">
-                        <span>{{ $n->kind->label() }} → {{ $n->recipient_phone }} <span class="text-xs text-red-600">{{ $n->error }}</span> <span class="text-xs text-gray-400">({{ $n->attempts }} essai(s))</span></span>
+                        <span>{{ $n->kind->label() }} → {{ $n->recipient_phone }} <span class="text-xs text-late">{{ $n->error }}</span> <span class="text-xs text-gray-400">({{ $n->attempts }} essai(s))</span></span>
                         <button wire:click="retry({{ $n->id }})" class="rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300">Renvoyer</button>
                     </li>
                 @empty

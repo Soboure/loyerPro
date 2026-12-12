@@ -33,7 +33,7 @@
             </nav>
             <div class="flex items-center gap-2">
                 <a href="{{ route('login') }}" class="rounded-xl px-3 py-2.5 text-sm font-bold text-forest-800 hover:bg-forest-50">Connexion</a>
-                <a href="{{ route('register') }}" class="hidden rounded-xl bg-forest-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-forest-800 sm:inline-flex">Créer mon compte</a>
+                <a href="{{ route('register') }}" class="hidden rounded-xl bg-action px-4 py-2.5 text-sm font-bold text-on-action shadow-sm hover:bg-action-hover sm:inline-flex">Créer mon compte</a>
             </div>
         </div>
     </header>
@@ -100,7 +100,7 @@
                                     </div>
                                     <div class="rounded-2xl bg-white p-3 ring-1 ring-red-200">
                                         <x-ui.icon name="clock" class="h-5 w-5 text-red-500" />
-                                        <p class="mt-1 text-xl font-extrabold text-red-600">2</p>
+                                        <p class="mt-1 text-xl font-extrabold text-late">2</p>
                                         <p class="text-xs text-forest-700">En retard</p>
                                     </div>
                                 </div>
@@ -305,7 +305,7 @@
                         <p class="mt-1 text-sm text-forest-700">Pour gérer à distance</p>
                         <p class="mt-5 text-4xl font-extrabold text-forest-900">{{ $fcfa($pro['per_unit']) }} F</p>
                         <p class="text-sm text-forest-600">par logement / mois · minimum {{ $fcfa($pro['minimum']) }} F</p>
-                        <a href="{{ route('register') }}" class="mt-6 flex w-full items-center justify-center rounded-2xl bg-forest-700 px-5 py-3.5 font-bold text-white hover:bg-forest-800">Choisir Pro</a>
+                        <a href="{{ route('register') }}" class="mt-6 flex w-full items-center justify-center rounded-2xl bg-action px-5 py-3.5 font-bold text-on-action hover:bg-action-hover">Choisir Pro</a>
                         <ul class="mt-6 space-y-3 text-sm">
                             <li class="flex gap-2 font-bold text-forest-700"><x-ui.icon name="check" class="h-5 w-5" /> Tout Essentiel, plus :</li>
                             @foreach (['Paiement en ligne FedaPay / KKiaPay', 'Paiement reconnu automatiquement', 'Gestionnaire délégué', 'Idéal pour la diaspora'] as $f)

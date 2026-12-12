@@ -8,6 +8,6 @@
         <p class="mt-1 text-xs text-gray-500">{{ $hint }}</p>
     @endif
     @error($name)
-        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+        <p class="mt-1 text-sm text-late">{{ $message }}</p>
     @enderror
 </div>

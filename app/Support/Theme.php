@@ -34,7 +34,7 @@ class Theme
 
         $default = config('theme.default');
 
-        return self::isValid($default) ? $default : 'vert';
+        return self::isValid($default) ? $default : 'ocre';
     }
 
     /** Couleur hexadécimale de la palette active (PDF, meta theme-color). */
