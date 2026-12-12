@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FakeGatewayController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PlatformWebhookController;
 use App\Http\Controllers\ReceiptController;
@@ -22,7 +23,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => Auth::check() ? redirect()->route('dashboard') : redirect()->route('login'))->name('home');
+// Accueil : page de présentation pour les visiteurs, tableau de bord pour les connectés.
+Route::get('/', LandingController::class)->name('home');
 
 // Locataire, sans compte : liens signés envoyés sur WhatsApp.
 Route::get('/payer/{lease}', LeasePayment::class)->middleware(['signed', 'throttle:30,1'])->name('pay.show');
