@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApplyTheme;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
         $middleware->append(SecurityHeaders::class);
+        $middleware->web(append: [ApplyTheme::class]);
         $middleware->alias(['admin' => EnsureAdmin::class]);
         // Derrière Nginx / un load balancer : HTTPS détecté via X-Forwarded-Proto.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1,::1'));
