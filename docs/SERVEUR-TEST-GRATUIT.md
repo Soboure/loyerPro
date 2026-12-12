@@ -126,15 +126,4 @@ Ensuite, chaque correction fusionnée dans `main` arrive toute seule sur le serv
 
 ## Sans carte bancaire : votre PC + un tunnel
 
-Pour une démonstration ponctuelle, vous pouvez exposer votre installation locale avec Cloudflare Tunnel (gratuit, sans compte) :
-
-```powershell
-winget install Cloudflare.cloudflared
-npm run build
-php artisan serve
-# dans un 2e terminal :
-cloudflared tunnel --url http://localhost:8000
-```
-
-Une adresse `https://xxxx.trycloudflare.com` s'affiche : mettez-la dans `APP_URL` du `.env`, puis lancez `php artisan config:clear`. Mettez aussi `SMS_DRIVER=screen` pour voir le code SMS à l'écran.
-Limites : votre PC doit rester allumé, et l'adresse change à chaque lancement.
+Voir [EN-LIGNE-DEPUIS-MON-PC.md](EN-LIGNE-DEPUIS-MON-PC.md) : une seule commande PowerShell (`scripts\en-ligne.ps1`).
