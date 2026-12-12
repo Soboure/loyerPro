@@ -1,0 +1,40 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Support\Theme;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ThemeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_default_palette_comes_from_config(): void
+    {
+        $this->get('/')->assertOk()->assertSee('data-theme="vert"', false)->assertSee('#143322');
+
+        config(['theme.default' => 'marine']);
+        $this->get('/')->assertSee('data-theme="marine"', false)->assertSee('#12203a');
+    }
+
+    public function test_unknown_config_value_falls_back_to_green(): void
+    {
+        config(['theme.default' => 'rose']);
+        $this->get('/')->assertSee('data-theme="vert"', false);
+    }
+
+    public function test_query_parameter_switches_palette_and_is_remembered_in_a_cookie(): void
+    {
+        $this->get('/?palette=marine')
+            ->assertSee('data-theme="marine"', false)
+            ->assertCookie(Theme::COOKIE, 'marine');
+
+        $this->withCookie(Theme::COOKIE, 'marine')->get('/connexion')->assertSee('data-theme="marine"', false);
+        $this->withCookie(Theme::COOKIE, 'rose')->get('/')->assertSee('data-theme="vert"', false);
+
+        $this->withCookie(Theme::COOKIE, 'marine')->get('/?palette=defaut')
+            ->assertSee('data-theme="vert"', false)
+            ->assertCookieExpired(Theme::COOKIE);
+    }
+}

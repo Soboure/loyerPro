@@ -34,3 +34,34 @@
     --color-lime-400: #a3e635;
     --color-lime-500: #84cc16;
 }
+
+/*
+ * Palette « marine » : bleu marine profond (rigueur) + touche de terracotta (chaleur).
+ * Activée par data-theme="marine" sur <html> (APP_THEME=marine ou ?palette=marine).
+ * On garde les mêmes noms de classes (forest-*, lime-*, cream) : seules les couleurs changent.
+ * forest-* → marine, lime-* → terracotta, cream → sable clair chaud.
+ * Texte sur le terracotta clair : toujours marine foncé (forest-900).
+ */
+[data-theme='marine'] {
+    --color-forest-50: #eef2f8;
+    --color-forest-100: #d6deeb;
+    --color-forest-200: #adbdd7;
+    --color-forest-300: #7f95bb;
+    --color-forest-400: #56709d;
+    --color-forest-500: #3b5584;
+    --color-forest-600: #2c446e;
+    --color-forest-700: #1f3459;
+    --color-forest-800: #192b4b;
+    --color-forest-900: #12203a;
+    --color-forest-950: #0a1426;
+
+    --color-cream: #faf6f1;
+    --color-cream-dark: #f2eae0;
+
+    --color-lime-50: #fdf5f0;
+    --color-lime-100: #fbe5d9;
+    --color-lime-200: #f6cbb4;
+    --color-lime-300: #eea585;
+    --color-lime-400: #e2825c;
+    --color-lime-500: #c8623c;
+}

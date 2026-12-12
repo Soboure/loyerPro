@@ -5,6 +5,7 @@
     $month = \Illuminate\Support\Carbon::createFromFormat('!Y-m', $due->period)->locale('fr')->translatedFormat('F Y');
     $f = fn ($n) => number_format($n, 0, ',', ' ').' FCFA';
 @endphp
+@php($tc = config('theme.palettes.'.\App\Support\Theme::current()))
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,13 +13,13 @@
     <title>Quittance {{ $receipt->number }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #111; }
-        h1 { font-size: 18px; margin: 0; color: #1f4f34; }
+        h1 { font-size: 18px; margin: 0; color: {{ $tc['primary'] }}; }
         .muted { color: #666; }
         table { width: 100%; border-collapse: collapse; margin-top: 12px; }
         td { padding: 6px 4px; border-bottom: 1px solid #eee; }
         td.r { text-align: right; font-weight: bold; }
-        .total { font-size: 15px; color: #1f4f34; }
-        .stamp { margin-top: 18px; padding: 8px; background: #ebfccb; border: 2px solid #1f4f34; color: #1f4f34; text-align: center; font-weight: bold; font-size: 14px; }
+        .total { font-size: 15px; color: {{ $tc['primary'] }}; }
+        .stamp { margin-top: 18px; padding: 8px; background: {{ $tc['accent_soft'] }}; border: 2px solid {{ $tc['primary'] }}; color: {{ $tc['primary'] }}; text-align: center; font-weight: bold; font-size: 14px; }
         .foot { margin-top: 24px; font-size: 9px; color: #888; text-align: center; }
     </style>
 </head>
