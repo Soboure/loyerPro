@@ -50,7 +50,12 @@
         @else
             <div class="space-y-4 rounded-2xl bg-white p-5 ring-2 ring-forest-700">
                 <p class="text-center text-sm text-gray-600">1. Envoyez l'argent par MoMo à ce numéro :</p>
-                <p class="text-center text-3xl font-bold tracking-wide">{{ $momoNumber }}</p>
+                <div class="text-center" x-data="{ copied: false }">
+                    <p class="text-3xl font-bold tracking-wide tabular-nums">{{ $momoNumber }}</p>
+                    <button type="button" x-on:click="navigator.clipboard?.writeText(@js($momoNumber)); copied = true; setTimeout(() => copied = false, 2000)"
+                        class="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-forest-800 ring-1 ring-gray-300"
+                        x-text="copied ? 'Numéro copié ✔' : 'Copier le numéro'">Copier le numéro</button>
+                </div>
                 <p class="text-center text-sm text-gray-600">2. Puis confirmez ici :</p>
                 <form wire:submit="declareSent" class="space-y-3">
                     <x-ui.input label="Montant envoyé (F)" name="amount" type="number" min="1" inputmode="numeric" />
@@ -58,7 +63,7 @@
                     <button class="flex w-full items-center justify-center gap-2 rounded-2xl bg-action px-5 py-4 text-lg font-semibold text-on-action">
                         <x-ui.icon name="check" class="h-6 w-6" /> J'ai envoyé l'argent
                     </button>
-                    <button type="button" wire:click="$set('mode', 'choose')" class="w-full py-2 text-sm text-gray-500">Retour</button>
+                    <button type="button" wire:click="$set('mode', 'choose')" class="min-h-11 w-full py-2 text-sm text-gray-500">Retour</button>
                 </form>
             </div>
         @endif
@@ -69,7 +74,7 @@
             <p class="mb-2 text-sm font-semibold text-gray-700">📄 Mes quittances</p>
             <div class="space-y-2">
                 @foreach ($receipts as $r)
-                    <a href="{{ $r['url'] }}" target="_blank" class="block rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-gray-200 hover:ring-forest-600">Quittance {{ $r['number'] }}</a>
+                    <a href="{{ $r['url'] }}" target="_blank" class="flex min-h-12 items-center rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-gray-200 hover:ring-forest-600">Quittance {{ $r['number'] }}</a>
                 @endforeach
             </div>
         </div>

@@ -37,7 +37,7 @@
     </div>
 
     {{-- Logements --}}
-    <div class="mb-4 flex items-center justify-between">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-lg font-semibold">Logements ({{ $units->count() }})</h2>
         @can('update', $property)
             <x-ui.button type="button" wire:click="newUnit" icon="plus">Ajouter un logement</x-ui.button>
@@ -59,7 +59,7 @@
     @endif
 
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-        <table class="w-full text-left text-sm">
+        <table class="table-stack w-full text-left text-sm">
             <thead class="bg-cream text-gray-500">
                 <tr>
                     <th class="px-4 py-3 font-medium">Logement</th>
@@ -73,19 +73,19 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse ($units as $unit)
                     <tr wire:key="unit-{{ $unit->id }}">
-                        <td class="px-4 py-3 font-medium">{{ $unit->label }}</td>
-                        <td class="px-4 py-3 text-gray-600">{{ $unit->type->label() }}</td>
-                        <td class="px-4 py-3 text-right">{{ number_format($unit->default_rent, 0, ',', ' ') }} F</td>
-                        <td class="px-4 py-3">
+                        <td class="cell-title px-4 py-3 font-medium">{{ $unit->label }}</td>
+                        <td data-label="Type" class="px-4 py-3 text-gray-600">{{ $unit->type->label() }}</td>
+                        <td data-label="Loyer" class="px-4 py-3 text-right tabular-nums">{{ number_format($unit->default_rent, 0, ',', ' ') }} F</td>
+                        <td data-label="Statut" class="px-4 py-3">
                             <span @class([
                                 'rounded-full px-2 py-0.5 text-xs font-medium',
                                 'bg-lime-100 text-forest-700' => $unit->status === App\Enums\UnitStatus::Free,
                                 'bg-amber-50 text-amber-700' => $unit->status === App\Enums\UnitStatus::Occupied,
                             ])>{{ $unit->status->label() }}</span>
                         </td>
-                        <td class="px-4 py-3">
+                        <td data-label="Locataire" class="px-4 py-3">
                             @if ($unit->activeLease)
-                                <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex flex-wrap items-center justify-end gap-2 sm:justify-start">
                                     <a href="{{ route('leases.show', $unit->activeLease) }}" wire:navigate class="text-gray-700 hover:underline">{{ $unit->activeLease->tenant->name }}</a>
                                     @can('recordPayment', $unit->activeLease)
                                         <x-ui.action-link :href="route('leases.show', ['lease' => $unit->activeLease, 'encaisser' => 1])" icon="cash" size="sm">Encaisser</x-ui.action-link>
@@ -97,10 +97,12 @@
                                 <span class="text-gray-400">—</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <td class="cell-actions px-4 py-3 text-right whitespace-nowrap">
                             @can('update', $unit)
-                                <button wire:click="editUnit({{ $unit->id }})" class="text-forest-700 hover:underline">Modifier</button>
-                                <button wire:click="deleteUnit({{ $unit->id }})" wire:confirm="Supprimer « {{ $unit->label }} » ?" class="ml-3 text-late hover:underline">Supprimer</button>
+                                <div class="flex justify-end gap-2">
+                                    <button wire:click="editUnit({{ $unit->id }})" class="min-h-11 rounded-xl px-3 font-semibold text-forest-700 ring-1 ring-gray-300 hover:bg-cream-dark">Modifier</button>
+                                    <button wire:click="deleteUnit({{ $unit->id }})" wire:confirm="Supprimer « {{ $unit->label }} » ?" class="min-h-11 rounded-xl px-3 font-semibold text-late ring-1 ring-late/30 hover:bg-late-soft">Supprimer</button>
+                                </div>
                             @endcan
                         </td>
                     </tr>

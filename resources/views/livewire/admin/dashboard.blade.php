@@ -20,9 +20,9 @@
     </div>
 
     <div class="space-y-3">
-        <input type="search" wire:model.live.debounce.300ms="search" placeholder="Rechercher un propriétaire (nom ou téléphone)" class="w-full rounded-lg border border-gray-300 px-3 py-2">
+        <input type="search" wire:model.live.debounce.300ms="search" placeholder="Rechercher un propriétaire (nom ou téléphone)" class="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2">
         <div class="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-            <table class="w-full text-left text-sm">
+            <table class="table-stack w-full text-left text-sm">
                 <thead class="bg-cream text-gray-500">
                     <tr><th class="px-4 py-3">Propriétaire</th><th class="px-4 py-3">Logements</th><th class="px-4 py-3">Plan</th><th class="px-4 py-3">Inscrit le</th><th class="px-4 py-3">Offrir 1 mois</th></tr>
                 </thead>
@@ -30,14 +30,14 @@
                     @forelse ($owners as $owner)
                         @php($sub = $plans[$owner->id])
                         <tr wire:key="owner-{{ $owner->id }}">
-                            <td class="px-4 py-3"><p class="font-medium">{{ $owner->name }}</p><p class="text-xs text-gray-500">{{ $owner->phone }}</p></td>
-                            <td class="px-4 py-3">{{ $unitCounts[$owner->id] ?? 0 }}</td>
-                            <td class="px-4 py-3">{{ $sub?->plan->label() ?? 'Découverte' }} @if ($sub)<span class="text-xs text-gray-500">→ {{ $sub->expires_at->format('d/m/Y') }}</span>@endif</td>
-                            <td class="px-4 py-3 text-gray-600">{{ $owner->created_at->format('d/m/Y') }}</td>
-                            <td class="px-4 py-3">
+                            <td class="cell-title px-4 py-3"><p class="font-medium">{{ $owner->name }}</p><p class="text-xs text-gray-500">{{ $owner->phone }}</p></td>
+                            <td data-label="Logements" class="px-4 py-3">{{ $unitCounts[$owner->id] ?? 0 }}</td>
+                            <td data-label="Plan" class="px-4 py-3">{{ $sub?->plan->label() ?? 'Découverte' }} @if ($sub)<span class="text-xs text-gray-500">→ {{ $sub->expires_at->format('d/m/Y') }}</span>@endif</td>
+                            <td data-label="Inscrit le" class="px-4 py-3 text-gray-600">{{ $owner->created_at->format('d/m/Y') }}</td>
+                            <td data-label="Offrir 1 mois" class="px-4 py-3">
                                 <div class="flex gap-2">
-                                    <button wire:click="offer({{ $owner->id }}, 'essentiel')" wire:confirm="Offrir 1 mois Essentiel à {{ $owner->name }} ?" class="rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Essentiel</button>
-                                    <button wire:click="offer({{ $owner->id }}, 'pro')" wire:confirm="Offrir 1 mois Pro à {{ $owner->name }} ?" class="rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Pro</button>
+                                    <button wire:click="offer({{ $owner->id }}, 'essentiel')" wire:confirm="Offrir 1 mois Essentiel à {{ $owner->name }} ?" class="min-h-10 rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Essentiel</button>
+                                    <button wire:click="offer({{ $owner->id }}, 'pro')" wire:confirm="Offrir 1 mois Pro à {{ $owner->name }} ?" class="min-h-10 rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Pro</button>
                                 </div>
                             </td>
                         </tr>

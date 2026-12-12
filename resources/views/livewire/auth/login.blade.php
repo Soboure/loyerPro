@@ -4,7 +4,7 @@
     <form wire:submit="login" class="space-y-4">
         <x-ui.input label="Numéro de téléphone" name="phone" type="tel" autocomplete="tel" />
         <x-ui.input label="Mot de passe" name="password" type="password" autocomplete="current-password" />
-        <div class="flex items-center justify-between text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
             <label class="flex items-center gap-2 text-gray-600">
                 <input type="checkbox" wire:model="remember" class="rounded border-gray-300"> Rester connecté
             </label>

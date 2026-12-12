@@ -10,10 +10,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name') }} · Vos loyers encaissés par Mobile Money, quittances et rappels WhatsApp</title>
     <meta name="description" content="Encaissez vos loyers par Mobile Money, envoyez les quittances et les rappels WhatsApp automatiquement. Gratuit jusqu'à {{ $freeUnits }} logements. Idéal pour les propriétaires au Bénin et dans la diaspora.">
-    <meta name="theme-color" content="{{ \App\Support\Theme::color('dark') }}">
     <meta property="og:title" content="LoyerPro · Vos loyers, sans courir après">
     <meta property="og:description" content="Mobile Money, quittances PDF et rappels WhatsApp automatiques. Même depuis l'étranger.">
     <meta property="og:type" content="website">
+    @include('layouts.partials.pwa-head', ['bar' => 'background'])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-cream text-forest-950 antialiased">

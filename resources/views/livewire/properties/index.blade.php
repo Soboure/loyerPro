@@ -1,5 +1,5 @@
 <div>
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-semibold">Mes biens</h1>
         @can('create', App\Models\Property::class)
             <x-ui.button type="button" wire:click="$toggle('showForm')">{{ $showForm ? 'Annuler' : 'Ajouter un bien' }}</x-ui.button>
@@ -28,12 +28,12 @@
 
     @forelse ($properties as $property)
         <a href="{{ route('properties.show', $property) }}" wire:navigate wire:key="property-{{ $property->id }}"
-            class="mb-3 flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 hover:ring-forest-600">
-            <div>
+            class="mb-3 flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 hover:ring-forest-600">
+            <div class="min-w-0">
                 <p class="font-semibold">{{ $property->name }}</p>
                 <p class="text-sm text-gray-500">{{ $property->type->label() }} · {{ collect([$property->district, $property->city])->filter()->join(', ') }}</p>
             </div>
-            <div class="text-right text-sm">
+            <div class="shrink-0 text-right text-sm">
                 <p class="font-medium">{{ $property->units_count }} logement{{ $property->units_count > 1 ? 's' : '' }}</p>
                 <p class="text-gray-500">{{ $property->occupied_count }} occupé{{ $property->occupied_count > 1 ? 's' : '' }}</p>
             </div>

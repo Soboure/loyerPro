@@ -82,7 +82,7 @@
                 <div wire:key="pending-{{ $payment->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
                     <p class="text-sm">{{ number_format($payment->amount, 0, ',', ' ') }} F par {{ $payment->method->label() }} pour {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') }}@if ($payment->provider_ref) · réf. {{ $payment->provider_ref }}@endif</p>
                     @can('confirmPayment', $lease)
-                        <div class="flex gap-2">
+                        <div class="flex w-full flex-wrap gap-2 sm:w-auto">
                             <x-ui.button type="button" wire:click="confirmPayment({{ $payment->id }})" icon="check" class="!px-5 !py-3 !text-base">J'ai reçu l'argent</x-ui.button>
                             <x-ui.button type="button" variant="secondary" wire:click="rejectPayment({{ $payment->id }})" wire:confirm="Rejeter ce paiement ?" icon="x">Pas reçu</x-ui.button>
                         </div>
@@ -97,11 +97,11 @@
         <div class="mb-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200" x-data="{ copied: false }">
             <p class="mb-2 text-sm font-semibold">🔗 Lien de paiement du locataire</p>
             <div class="flex flex-wrap gap-2">
-                <input readonly value="{{ $payLink }}" class="min-w-0 grow rounded-lg border border-gray-300 bg-cream px-3 py-2 text-xs text-gray-600" x-ref="link">
+                <input readonly value="{{ $payLink }}" class="min-h-11 w-full min-w-0 grow rounded-lg sm:w-auto border border-gray-300 bg-cream px-3 py-2 text-xs text-gray-600" x-ref="link">
                 <button type="button" x-on:click="navigator.clipboard.writeText($refs.link.value); copied = true; setTimeout(() => copied = false, 2000)"
-                    class="rounded-lg bg-white px-3 py-2 text-sm font-semibold ring-1 ring-gray-300" x-text="copied ? 'Copié ✔' : 'Copier'">Copier</button>
+                    class="min-h-11 flex-1 rounded-lg bg-white px-3 py-2 text-sm font-semibold ring-1 ring-gray-300 sm:flex-none" x-text="copied ? 'Copié ✔' : 'Copier'">Copier</button>
                 <a href="https://wa.me/{{ ltrim($lease->tenant->phone, '+') }}?text={{ rawurlencode($waText) }}" target="_blank"
-                    class="inline-flex items-center gap-1 rounded-lg bg-forest-600 px-3 py-2 text-sm font-semibold text-white">Envoyer sur WhatsApp</a>
+                    class="inline-flex min-h-11 flex-[2] items-center justify-center gap-1 rounded-lg bg-forest-600 px-3 py-2 text-sm font-semibold text-white sm:flex-none"><x-ui.icon name="chat" /> Envoyer sur WhatsApp</a>
             </div>
         </div>
     @endif
@@ -111,7 +111,7 @@
 
     <h2 class="mt-8 mb-3 text-lg font-semibold">Paiements</h2>
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-        <table class="w-full text-left text-sm">
+        <table class="table-stack w-full text-left text-sm">
             <thead class="bg-cream text-gray-500">
                 <tr>
                     <th class="px-4 py-3 font-medium">Date</th>
@@ -125,14 +125,14 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse ($payments as $payment)
                     <tr wire:key="payment-{{ $payment->id }}">
-                        <td class="px-4 py-3 text-gray-600">{{ $payment->paid_at?->format('d/m/Y') ?? '—' }}</td>
-                        <td class="px-4 py-3">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') }}</td>
-                        <td class="px-4 py-3 text-gray-600">{{ $payment->method->label() }}</td>
-                        <td class="px-4 py-3 text-right font-medium">{{ number_format($payment->amount, 0, ',', ' ') }} F</td>
-                        <td class="px-4 py-3">{{ $payment->status->label() }}</td>
-                        <td class="px-4 py-3 font-mono text-xs">
+                        <td data-label="Date" class="px-4 py-3 text-gray-600">{{ $payment->paid_at?->format('d/m/Y') ?? '—' }}</td>
+                        <td data-label="Mois" class="px-4 py-3">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') }}</td>
+                        <td data-label="Mode" class="px-4 py-3 text-gray-600">{{ $payment->method->label() }}</td>
+                        <td data-label="Montant" class="px-4 py-3 text-right font-medium tabular-nums">{{ number_format($payment->amount, 0, ',', ' ') }} F</td>
+                        <td data-label="Statut" class="px-4 py-3">{{ $payment->status->label() }}</td>
+                        <td data-label="Quittance" class="px-4 py-3 font-mono text-xs">
                             @if ($payment->receipt)
-                                <a href="{{ route('receipts.show', $payment->receipt) }}" target="_blank" class="inline-flex items-center gap-1 text-forest-700 hover:underline">📄 {{ $payment->receipt->number }}</a>
+                                <a href="{{ route('receipts.show', $payment->receipt) }}" target="_blank" class="inline-flex min-h-11 items-center gap-1 text-forest-700 hover:underline sm:min-h-0">📄 {{ $payment->receipt->number }}</a>
                             @else
                                 <span class="text-gray-400">—</span>
                             @endif
@@ -151,7 +151,7 @@
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
         <ul class="divide-y divide-gray-100 text-sm">
             @forelse ($messages as $message)
-                <li class="flex items-center justify-between px-4 py-3" wire:key="msg-{{ $message->id }}">
+                <li class="flex flex-wrap items-center justify-between gap-x-3 px-4 py-3" wire:key="msg-{{ $message->id }}">
                     <span>{{ $message->kind->label() }} <span class="text-gray-400">· {{ $message->created_at->format('d/m H:i') }}</span></span>
                     <span @class(['font-medium', 'text-late' => $message->status->value === 'failed', 'text-forest-700' => in_array($message->status->value, ['delivered', 'read']), 'text-gray-600' => ! in_array($message->status->value, ['failed', 'delivered', 'read'])])>{{ $message->status->label() }}</span>
                 </li>

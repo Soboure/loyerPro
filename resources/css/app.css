@@ -116,3 +116,116 @@
     --color-action-hover: #c98f17;
     --color-on-action: #14203a;
 }
+
+/*
+ * ─── Téléphone et application installée (PWA) ───────────────────────────────
+ * Zones sûres iOS (encoche, barre d'accueil) : env(safe-area-inset-*), actives grâce à viewport-fit=cover.
+ */
+@utility pt-safe {
+    padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+/* Marges latérales de 1 rem, élargies en paysage sur les iPhone à encoche. */
+@utility px-safe {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+}
+/* Espace sous le contenu pour ne pas être caché par la barre de navigation du bas. */
+@utility pb-nav {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+    }
+    button,
+    a,
+    summary,
+    label {
+        touch-action: manipulation;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Hors des couches Tailwind : prioritaire sur text-sm. Un champ sous 16 px fait zoomer l'iPhone à la saisie. */
+@media (max-width: 639.98px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+}
+
+/* Application installée : pas de rebond qui tire la page entière au-delà de l'écran. */
+@media (display-mode: standalone) {
+    body {
+        overscroll-behavior-y: none;
+    }
+}
+
+/*
+ * Tableaux lisibles sur téléphone : ajouter la classe « table-stack » au <table> et data-label="…" à chaque <td>.
+ * Sous 640 px, chaque ligne devient une carte : « Libellé ……… valeur ».
+ *   td.cell-title   : titre de la carte (nom), en gros, sans libellé ;
+ *   td.cell-actions : boutons, sur toute la largeur.
+ */
+@media (max-width: 639.98px) {
+    .table-stack thead {
+        display: none;
+    }
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tr,
+    .table-stack td {
+        display: block;
+        width: 100%;
+    }
+    .table-stack tr {
+        padding: 0.875rem 1rem;
+    }
+    .table-stack td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.2rem 0;
+        text-align: right;
+    }
+    .table-stack td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: var(--color-gray-500);
+        font-weight: 400;
+        text-align: left;
+    }
+    .table-stack td.cell-title {
+        justify-content: flex-start;
+        padding-bottom: 0.375rem;
+        font-size: 1rem;
+        font-weight: 600;
+        text-align: left;
+    }
+    .table-stack td.cell-actions {
+        display: block;
+        padding-top: 0.625rem;
+        text-align: left;
+    }
+    .table-stack td.cell-actions > div {
+        justify-content: flex-start;
+    }
+    .table-stack td.cell-actions:empty {
+        display: none;
+    }
+    .table-stack td[colspan] {
+        display: block;
+        padding: 2rem 0;
+        text-align: center;
+    }
+}
