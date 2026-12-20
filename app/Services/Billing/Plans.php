@@ -12,14 +12,14 @@ use App\Models\User;
 
 /**
  * Grille tarifaire (cahier des charges) :
- * - Découverte : gratuit, 3 logements, MoMo direct + confirmation, quittances WhatsApp, tableau de bord ;
+ * - Découverte : gratuit, 2 logements (3 dans la v1 du cahier des charges, réduit le 20/12/2026), MoMo direct + confirmation, quittances WhatsApp, tableau de bord ;
  * - Essentiel : 500 F / logement / mois (min. 2 500 F) + rappels automatiques, résumé mensuel, exports ;
  * - Pro : 800 F / logement / mois (min. 5 000 F) + lien de paiement connecté, gestionnaire délégué.
  * Annuel : 2 mois offerts (10 mois payés).
  */
 class Plans
 {
-    public const FREE_UNITS = 3;
+    public const FREE_UNITS = 2;
 
     public const PRICING = [
         'essentiel' => ['per_unit' => 500, 'minimum' => 2500],
@@ -91,7 +91,10 @@ class Plans
         return Unit::withoutGlobalScopes()->where('owner_id', $ownerId)->count();
     }
 
-    /** Découverte : 3 logements maximum. */
+    /**
+     * Découverte : 2 logements maximum. Les comptes gratuits créés avant la baisse (3 logements)
+     * gardent tous leurs logements : on bloque seulement l'ajout d'un nouveau.
+     */
     public static function canAddUnit(int $ownerId): bool
     {
         return self::planFor($ownerId) !== SubscriptionPlan::Decouverte || self::unitsCount($ownerId) < self::FREE_UNITS;

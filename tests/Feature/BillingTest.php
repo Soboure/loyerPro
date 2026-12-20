@@ -56,9 +56,27 @@ class BillingTest extends TestCase
         $this->assertSame(80000, Plans::price(SubscriptionPlan::Pro, 10, BillingCycle::Yearly));
     }
 
-    public function test_free_plan_is_limited_to_three_units(): void
+    public function test_free_plan_is_limited_to_two_units(): void
     {
-        $this->addUnits(3);
+        $this->assertSame(2, Plans::FREE_UNITS);
+        $this->addUnits(2);
+        $this->actingAs($this->owner);
+
+        Livewire::test(PropertyShow::class, ['property' => $this->property])
+            ->call('newUnit')->set('label', 'Chambre 3')->set('unitType', UnitType::ChambreSalon->value)->set('defaultRent', '30000')
+            ->call('saveUnit')->assertHasErrors('label');
+        $this->assertSame(2, $this->property->units()->count());
+
+        $this->givePlan($this->owner, 'essentiel');
+        Livewire::test(PropertyShow::class, ['property' => $this->property])
+            ->call('newUnit')->set('label', 'Chambre 3')->set('unitType', UnitType::ChambreSalon->value)->set('defaultRent', '30000')
+            ->call('saveUnit')->assertHasNoErrors();
+        $this->assertSame(3, $this->property->units()->count());
+    }
+
+    public function test_free_account_created_with_three_units_keeps_them_but_cannot_add_more(): void
+    {
+        $this->addUnits(3); // ancienne limite du plan gratuit
         $this->actingAs($this->owner);
 
         Livewire::test(PropertyShow::class, ['property' => $this->property])
@@ -66,11 +84,20 @@ class BillingTest extends TestCase
             ->call('saveUnit')->assertHasErrors('label');
         $this->assertSame(3, $this->property->units()->count());
 
-        $this->givePlan($this->owner, 'essentiel');
+        // Les logements existants restent modifiables.
+        $unit = $this->property->units()->first();
         Livewire::test(PropertyShow::class, ['property' => $this->property])
-            ->call('newUnit')->set('label', 'Chambre 4')->set('unitType', UnitType::ChambreSalon->value)->set('defaultRent', '30000')
-            ->call('saveUnit')->assertHasNoErrors();
-        $this->assertSame(4, $this->property->units()->count());
+            ->call('editUnit', $unit->id)->set('defaultRent', '35000')->call('saveUnit')->assertHasNoErrors();
+        $this->assertSame(35000, $unit->fresh()->default_rent);
+
+        Livewire::test(Billing::class)->assertSee('Vos 3 logements sont conservés');
+    }
+
+    public function test_landing_and_billing_show_the_two_units_limit(): void
+    {
+        $this->get('/')->assertOk()->assertSee("jusqu'à 2 logements", false);
+        $this->actingAs($this->owner);
+        Livewire::test(Billing::class)->assertSee('2 logements maximum');
     }
 
     public function test_free_plan_locks_paid_features(): void

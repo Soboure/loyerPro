@@ -11,6 +11,15 @@
             <p class="text-sm text-gray-600">Gratuit · {{ App\Services\Billing\Plans::FREE_UNITS }} logements maximum</p>
         @endif
         <p class="mt-1 text-sm text-gray-500">Vous avez {{ $units }} logement(s).</p>
+        @if (! $current && $units >= App\Services\Billing\Plans::FREE_UNITS)
+            <p class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+                @if ($units > App\Services\Billing\Plans::FREE_UNITS)
+                    Vos {{ $units }} logements sont conservés. Pour en ajouter un autre, passez au plan Essentiel.
+                @else
+                    Limite du plan gratuit atteinte. Pour ajouter un logement, passez au plan Essentiel.
+                @endif
+            </p>
+        @endif
     </div>
 
     <div class="flex justify-center gap-2">
