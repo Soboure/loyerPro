@@ -11,25 +11,71 @@ use App\Models\Unit;
 use App\Models\User;
 
 /**
- * Grille tarifaire (cahier des charges) :
- * - Découverte : gratuit, 2 logements (3 dans la v1 du cahier des charges, réduit le 20/12/2026), MoMo direct + confirmation, quittances WhatsApp, tableau de bord ;
- * - Essentiel : 500 F / logement / mois (min. 2 500 F) + rappels automatiques, résumé mensuel, exports ;
- * - Pro : 800 F / logement / mois (min. 5 000 F) + lien de paiement connecté, gestionnaire délégué.
+ * Grille tarifaire (décidée le 27/12/2026, remplace le prix par logement) : prix fixe par mois.
+ * - Découverte : gratuit, 2 logements, MoMo direct + confirmation, quittances WhatsApp, tableau de bord ;
+ * - Essentiel : 3 000 F, 5 logements + rappels automatiques ;
+ * - Pro : 4 000 F, 20 logements + paiement en ligne, 1 gestionnaire, résumé mensuel, exports.
+ *   C'est l'offre mise en avant : elle doit rester le meilleur choix pour la plupart des propriétaires ;
+ * - Premium : 10 000 F, mêmes fonctions que Pro, logements et gestionnaires illimités (agences, grands parcs).
  * Annuel : 2 mois offerts (10 mois payés).
  */
 class Plans
 {
     public const FREE_UNITS = 2;
 
+    /** Prix fixe par mois, en FCFA. */
     public const PRICING = [
-        'essentiel' => ['per_unit' => 500, 'minimum' => 2500],
-        'pro' => ['per_unit' => 800, 'minimum' => 5000],
+        'essentiel' => 3000,
+        'pro' => 4000,
+        'premium' => 10000,
+    ];
+
+    /** Nombre maximum de logements (null = illimité). */
+    public const MAX_UNITS = [
+        'decouverte' => self::FREE_UNITS,
+        'essentiel' => 5,
+        'pro' => 20,
+        'premium' => null,
+    ];
+
+    /** Nombre maximum de gestionnaires (null = illimité). */
+    public const MAX_MANAGERS = [
+        'decouverte' => 0,
+        'essentiel' => 0,
+        'pro' => 1,
+        'premium' => null,
     ];
 
     public const FEATURES = [
         'decouverte' => [],
-        'essentiel' => ['reminders', 'monthly_summary', 'exports'],
+        'essentiel' => ['reminders'],
         'pro' => ['reminders', 'monthly_summary', 'exports', 'online_payments', 'managers'],
+        'premium' => ['reminders', 'monthly_summary', 'exports', 'online_payments', 'managers'],
+    ];
+
+    /** Offre mise en avant sur la page d'accueil et la page Abonnement. */
+    public const RECOMMENDED = 'pro';
+
+    /**
+     * Textes des offres payantes, communs à la page d'accueil et à la page Abonnement.
+     * Les lignes suivent le même ordre partout pour comparer d'un coup d'œil ; « missing » = non inclus.
+     */
+    public const CARDS = [
+        'essentiel' => [
+            'tagline' => 'Pour ne plus relancer à la main',
+            'points' => ["Jusqu'à 5 logements", 'Quittances sur WhatsApp', 'Rappels automatiques aux locataires'],
+            'missing' => ['Paiement en ligne', 'Gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
+        ],
+        'pro' => [
+            'tagline' => 'Pour tout gérer, même à distance',
+            'points' => ["Jusqu'à 20 logements", 'Quittances sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', '1 gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
+            'missing' => [],
+        ],
+        'premium' => [
+            'tagline' => 'Pour les agences et plus de 20 logements',
+            'points' => ['Logements illimités', 'Quittances sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', 'Gestionnaires illimités', 'Résumé chaque mois', 'Exports PDF et Excel'],
+            'missing' => [],
+        ],
     ];
 
     public const FEATURE_LABELS = [
@@ -40,14 +86,13 @@ class Plans
         'managers' => 'Gestionnaire délégué',
     ];
 
-    public static function price(SubscriptionPlan $plan, int $units, BillingCycle $cycle = BillingCycle::Monthly): int
+    public static function price(SubscriptionPlan $plan, BillingCycle $cycle = BillingCycle::Monthly): int
     {
         if ($plan === SubscriptionPlan::Decouverte) {
             return 0;
         }
 
-        $p = self::PRICING[$plan->value];
-        $monthly = max(max($units, 1) * $p['per_unit'], $p['minimum']);
+        $monthly = self::PRICING[$plan->value];
 
         return $cycle === BillingCycle::Yearly ? $monthly * 10 : $monthly;
     }
@@ -92,11 +137,36 @@ class Plans
     }
 
     /**
-     * Découverte : 2 logements maximum. Les comptes gratuits créés avant la baisse (3 logements)
-     * gardent tous leurs logements : on bloque seulement l'ajout d'un nouveau.
+     * Un compte qui dépasse déjà la limite de son plan garde tous ses logements :
+     * on bloque seulement l'ajout d'un nouveau.
      */
     public static function canAddUnit(int $ownerId): bool
     {
-        return self::planFor($ownerId) !== SubscriptionPlan::Decouverte || self::unitsCount($ownerId) < self::FREE_UNITS;
+        return self::fits(self::planFor($ownerId), self::unitsCount($ownerId) + 1);
+    }
+
+    public static function fits(SubscriptionPlan $plan, int $units): bool
+    {
+        $max = self::MAX_UNITS[$plan->value];
+
+        return $max === null || $units <= $max;
+    }
+
+    /**
+     * Offre à conseiller pour ce nombre de logements : l'offre recommandée, ou Premium au-delà de sa limite.
+     */
+    public static function suggestedFor(int $units): SubscriptionPlan
+    {
+        $recommended = SubscriptionPlan::from(self::RECOMMENDED);
+
+        return self::fits($recommended, $units) ? $recommended : SubscriptionPlan::Premium;
+    }
+
+    public static function canAddManager(int $ownerId): bool
+    {
+        $max = self::MAX_MANAGERS[self::planFor($ownerId)->value];
+
+        return $max === null
+            || ManagerAccess::withoutGlobalScopes()->where('owner_id', $ownerId)->count() < $max;
     }
 }

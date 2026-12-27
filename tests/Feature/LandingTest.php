@@ -16,9 +16,7 @@ class LandingTest extends TestCase
             ->assertOk()
             ->assertSee('Sans courir après.')
             ->assertSee('Découverte')
-            ->assertSee('500 F', false)
-            ->assertSee('minimum 2 500 F', false)
-            ->assertSee('800 F', false)
+            ->assertSeeInOrder(['Essentiel', '3 000 F', 'Le meilleur choix', 'Pro', '4 000 F', 'Premium', '10 000 F'], false)
             ->assertSee(route('register'))
             ->assertSee(route('login'));
     }

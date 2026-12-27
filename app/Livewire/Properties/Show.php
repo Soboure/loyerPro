@@ -136,7 +136,10 @@ class Show extends Component
             $this->property->units()->findOrFail($this->editingUnitId)->update($attributes);
         } else {
             if (! Plans::canAddUnit($this->property->owner_id)) {
-                $this->addError('label', 'Le plan gratuit est limité à '.Plans::FREE_UNITS.' logements. Passez au plan Essentiel dans « Abonnement ».');
+                $ownerId = $this->property->owner_id;
+                $plan = Plans::planFor($ownerId);
+                $next = Plans::suggestedFor(Plans::unitsCount($ownerId) + 1);
+                $this->addError('label', "Le plan {$plan->label()} est limité à ".Plans::MAX_UNITS[$plan->value]." logements. Passez au plan {$next->label()} dans « Abonnement ».");
 
                 return;
             }

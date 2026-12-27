@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('subscriptions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('owner_id')->constrained('users')->cascadeOnDelete();
-            $table->string('plan', 20); // App\Enums\SubscriptionPlan : decouverte, essentiel, pro
+            $table->string('plan', 20); // App\Enums\SubscriptionPlan : decouverte, essentiel, pro, premium
             $table->string('billing_cycle', 10)->default('monthly'); // monthly, yearly (2 mois offerts)
             $table->unsignedSmallInteger('units_count');
             $table->unsignedInteger('amount'); // en FCFA

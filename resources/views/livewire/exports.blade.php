@@ -10,7 +10,7 @@
         </div>
 
         @if ($locked)
-            <x-ui.plan-lock plan="Essentiel" />
+            <x-ui.plan-lock plan="Pro" />
         @else
         <div class="grid gap-3 sm:grid-cols-2">
             <a href="{{ route('exports.collections', ['format' => 'excel', 'mois' => $month]) }}" class="flex items-center justify-center gap-2 rounded-2xl bg-action px-5 py-4 text-lg font-semibold text-on-action shadow hover:bg-action-hover">📗 Excel</a>

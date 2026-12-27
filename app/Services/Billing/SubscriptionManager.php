@@ -28,7 +28,10 @@ class SubscriptionManager
         }
 
         $units = max(Plans::unitsCount($owner->id), 1);
-        $amount = Plans::price($plan, $units, $cycle);
+        if (! Plans::fits($plan, $units)) {
+            throw new InvalidArgumentException("Le plan {$plan->label()} ne couvre pas {$units} logements.");
+        }
+        $amount = Plans::price($plan, $cycle);
 
         $subscription = Subscription::withoutGlobalScopes()->create([
             'owner_id' => $owner->id,
@@ -43,7 +46,7 @@ class SubscriptionManager
         $checkout = $this->gateways->for($credentials->provider)->createCheckout(
             $credentials,
             $amount,
-            "LoyerPro {$plan->label()} · {$cycle->label()} · {$units} logement(s)",
+            "LoyerPro {$plan->label()} · {$cycle->label()}",
             route('billing'),
             ['subscription_id' => $subscription->id],
             $owner->phone,

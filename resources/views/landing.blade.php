@@ -1,7 +1,5 @@
 @php
     $fcfa = fn (int $n) => number_format($n, 0, ',', ' ');
-    $ess = $pricing['essentiel'];
-    $pro = $pricing['pro'];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ \App\Support\Theme::current() }}" class="scroll-smooth">
@@ -265,56 +263,39 @@
                 <div class="mx-auto max-w-2xl text-center">
                     <p class="text-sm font-extrabold uppercase tracking-widest text-forest-500">Tarifs clairs</p>
                     <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-forest-900 sm:text-4xl">Commencez gratuit. Payez seulement si ça vous aide.</h2>
-                    <p class="mt-3 text-forest-800/75">Prix par logement et par mois. Paiement annuel : <strong class="text-forest-900">2 mois offerts</strong>.</p>
+                    <p class="mt-3 text-forest-800/75">Un prix fixe par mois, sans surprise. Paiement annuel : <strong class="text-forest-900">2 mois offerts</strong>.</p>
                 </div>
 
-                <div class="mt-12 grid items-start gap-6 lg:grid-cols-3">
-                    {{-- Découverte --}}
-                    <div class="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-forest-900/5">
-                        <h3 class="text-lg font-extrabold text-forest-900">Découverte</h3>
-                        <p class="mt-1 text-sm text-forest-700">Pour essayer</p>
-                        <p class="mt-5 text-4xl font-extrabold text-forest-900">0 F</p>
-                        <p class="text-sm text-forest-600">jusqu'à {{ $freeUnits }} logements</p>
-                        <a href="{{ route('register') }}" class="mt-6 flex w-full items-center justify-center rounded-2xl bg-forest-50 px-5 py-3.5 font-bold text-forest-800 ring-1 ring-forest-200 hover:bg-forest-100">Commencer</a>
-                        <ul class="mt-6 space-y-3 text-sm">
-                            @foreach (['Paiement Mobile Money direct', 'Quittances PDF sur WhatsApp', 'Tableau de bord des impayés', 'Paiements en espèces'] as $f)
-                                <li class="flex gap-2"><x-ui.icon name="check" class="h-5 w-5 text-forest-500" /> {{ $f }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-
-                    {{-- Essentiel --}}
-                    <div class="relative rounded-3xl bg-forest-800 p-7 text-white shadow-xl ring-4 ring-lime-300 lg:-mt-4">
-                        <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-lime-300 px-3 py-1 text-xs font-extrabold text-forest-900">Le plus choisi</span>
-                        <h3 class="text-lg font-extrabold">Essentiel</h3>
-                        <p class="mt-1 text-sm text-forest-100">Pour ne plus relancer</p>
-                        <p class="mt-5 text-4xl font-extrabold">{{ $fcfa($ess['per_unit']) }} F</p>
-                        <p class="text-sm text-forest-100">par logement / mois · minimum {{ $fcfa($ess['minimum']) }} F</p>
-                        <a href="{{ route('register') }}" class="mt-6 flex w-full items-center justify-center rounded-2xl bg-lime-300 px-5 py-3.5 font-extrabold text-forest-900 hover:bg-lime-200">Choisir Essentiel</a>
-                        <ul class="mt-6 space-y-3 text-sm">
-                            <li class="flex gap-2 font-bold text-lime-200"><x-ui.icon name="check" class="h-5 w-5" /> Tout Découverte, plus :</li>
-                            @foreach (['Rappels WhatsApp automatiques', 'Résumé mensuel', 'Exports PDF et Excel', 'Logements illimités'] as $f)
-                                <li class="flex gap-2"><x-ui.icon name="check" class="h-5 w-5 text-lime-300" /> {{ $f }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-
-                    {{-- Pro --}}
-                    <div class="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-forest-900/5">
-                        <h3 class="text-lg font-extrabold text-forest-900">Pro</h3>
-                        <p class="mt-1 text-sm text-forest-700">Pour gérer à distance</p>
-                        <p class="mt-5 text-4xl font-extrabold text-forest-900">{{ $fcfa($pro['per_unit']) }} F</p>
-                        <p class="text-sm text-forest-600">par logement / mois · minimum {{ $fcfa($pro['minimum']) }} F</p>
-                        <a href="{{ route('register') }}" class="mt-6 flex w-full items-center justify-center rounded-2xl bg-action px-5 py-3.5 font-bold text-on-action hover:bg-action-hover">Choisir Pro</a>
-                        <ul class="mt-6 space-y-3 text-sm">
-                            <li class="flex gap-2 font-bold text-forest-700"><x-ui.icon name="check" class="h-5 w-5" /> Tout Essentiel, plus :</li>
-                            @foreach (['Paiement en ligne FedaPay / KKiaPay', 'Paiement reconnu automatiquement', 'Gestionnaire délégué', 'Idéal pour la diaspora'] as $f)
-                                <li class="flex gap-2"><x-ui.icon name="check" class="h-5 w-5 text-forest-500" /> {{ $f }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
+                <div class="mt-12 grid items-start gap-7 lg:grid-cols-3">
+                    @foreach ($cards as $key => $card)
+                        @php($best = $key === $recommended)
+                        @php($label = \App\Enums\SubscriptionPlan::from($key)->label())
+                        <div @class(['relative rounded-3xl p-7', 'order-first bg-forest-800 text-white shadow-xl ring-4 ring-lime-300 lg:order-none lg:-mt-4 lg:pb-11' => $best, 'bg-white shadow-sm ring-1 ring-forest-900/5' => ! $best])>
+                            @if ($best)<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-lime-300 px-3 py-1 text-xs font-extrabold text-forest-900">Le meilleur choix</span>@endif
+                            <h3 @class(['text-lg font-extrabold', 'text-forest-900' => ! $best])>{{ $label }}</h3>
+                            <p @class(['mt-1 text-sm', 'text-forest-100' => $best, 'text-forest-700' => ! $best])>{{ $card['tagline'] }}</p>
+                            <p @class(['mt-5 text-4xl font-extrabold', 'text-forest-900' => ! $best])>{{ $fcfa($pricing[$key]) }} F <span @class(['text-base font-semibold', 'text-forest-100' => $best, 'text-forest-600' => ! $best])>/ mois</span></p>
+                            <a href="{{ route('register') }}" @class(['mt-6 flex w-full items-center justify-center rounded-2xl px-5 py-3.5', 'bg-lime-300 font-extrabold text-forest-900 hover:bg-lime-200' => $best, 'bg-forest-50 font-bold text-forest-800 ring-1 ring-forest-200 hover:bg-forest-100' => ! $best])>Choisir {{ $label }}</a>
+                            <ul class="mt-6 space-y-3 text-sm">
+                                @foreach ($card['points'] as $point)
+                                    <li class="flex gap-2"><x-ui.icon name="check" @class(['h-5 w-5 shrink-0', 'text-lime-300' => $best, 'text-forest-500' => ! $best]) /> {{ $point }}</li>
+                                @endforeach
+                                @foreach ($card['missing'] as $point)
+                                    <li class="flex gap-2 text-forest-900/45"><x-ui.icon name="x" class="h-5 w-5 shrink-0" /><span class="sr-only">Non inclus :</span> {{ $point }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
                 </div>
-                <p class="mt-8 text-center text-sm text-forest-700">Exemple : 10 logements en Essentiel = {{ $fcfa(max(10 * $ess['per_unit'], $ess['minimum'])) }} F par mois, soit {{ $fcfa($ess['per_unit']) }} F par logement.</p>
+
+                {{-- Découverte --}}
+                <div class="mt-7 flex flex-col gap-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-forest-900/5 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-forest-900">Découverte : 0 F</h3>
+                        <p class="mt-1 text-sm text-forest-700">Pour essayer, jusqu'à {{ $freeUnits }} logements. Mobile Money direct, espèces, quittances WhatsApp et tableau de bord.</p>
+                    </div>
+                    <a href="{{ route('register') }}" class="flex shrink-0 items-center justify-center rounded-2xl px-6 py-3.5 font-bold text-forest-800 ring-1 ring-forest-200 hover:bg-forest-50">Commencer gratuit</a>
+                </div>
             </div>
         </section>
 

@@ -48,12 +48,75 @@ class BillingTest extends TestCase
 
     public function test_pricing_follows_the_spec(): void
     {
-        $this->assertSame(0, Plans::price(SubscriptionPlan::Decouverte, 10));
-        $this->assertSame(2500, Plans::price(SubscriptionPlan::Essentiel, 2));
-        $this->assertSame(6000, Plans::price(SubscriptionPlan::Essentiel, 12));
-        $this->assertSame(5000, Plans::price(SubscriptionPlan::Pro, 4));
-        $this->assertSame(8000, Plans::price(SubscriptionPlan::Pro, 10));
-        $this->assertSame(80000, Plans::price(SubscriptionPlan::Pro, 10, BillingCycle::Yearly));
+        $this->assertSame(0, Plans::price(SubscriptionPlan::Decouverte));
+        $this->assertSame(3000, Plans::price(SubscriptionPlan::Essentiel));
+        $this->assertSame(4000, Plans::price(SubscriptionPlan::Pro));
+        $this->assertSame(10000, Plans::price(SubscriptionPlan::Premium));
+        $this->assertSame(40000, Plans::price(SubscriptionPlan::Pro, BillingCycle::Yearly));
+    }
+
+    public function test_each_plan_enforces_its_unit_limit_and_suggests_the_right_upgrade(): void
+    {
+        $add = fn () => Livewire::test(PropertyShow::class, ['property' => $this->property])
+            ->call('newUnit')->set('label', 'Nouveau')->set('unitType', UnitType::ChambreSalon->value)->set('defaultRent', '30000')
+            ->call('saveUnit');
+        $this->actingAs($this->owner);
+
+        $this->addUnits(5);
+        $sub = $this->givePlan($this->owner, 'essentiel');
+        $add()->assertHasErrors('label')->assertSee('Passez au plan Pro');
+
+        $sub->update(['plan' => 'pro']);
+        $add()->assertHasNoErrors();
+        $this->property->units()->where('label', 'Nouveau')->update(['label' => 'Ancien']);
+        for ($i = 7; $i <= 20; $i++) {
+            $this->property->units()->create(['label' => "Studio $i", 'type' => UnitType::ChambreSalon, 'default_rent' => 30000]);
+        }
+        $add()->assertHasErrors('label')->assertSee('Passez au plan Premium');
+
+        $sub->update(['plan' => 'premium']);
+        $add()->assertHasNoErrors();
+        $this->assertSame(21, $this->property->units()->count());
+    }
+
+    public function test_owner_cannot_buy_a_plan_too_small_for_their_units(): void
+    {
+        $this->addUnits(6);
+        $this->actingAs($this->owner);
+
+        Livewire::test(Billing::class)->assertSee('trop pour ce plan')
+            ->call('subscribe', 'essentiel')->assertHasErrors('plan')->assertNoRedirect();
+        $this->assertSame(0, Subscription::count());
+    }
+
+    public function test_paid_plans_have_the_features_shown_on_the_cards(): void
+    {
+        $sub = $this->givePlan($this->owner, 'essentiel');
+        $this->assertTrue(Plans::ownerHas($this->owner->id, 'reminders'));
+        foreach (['monthly_summary', 'exports', 'online_payments', 'managers'] as $feature) {
+            $sub->update(['plan' => 'essentiel']);
+            $this->assertFalse(Plans::ownerHas($this->owner->id, $feature));
+            $sub->update(['plan' => 'pro']);
+            $this->assertTrue(Plans::ownerHas($this->owner->id, $feature));
+            $sub->update(['plan' => 'premium']);
+            $this->assertTrue(Plans::ownerHas($this->owner->id, $feature));
+        }
+    }
+
+    public function test_pro_allows_one_manager_and_premium_has_no_limit(): void
+    {
+        $sub = $this->givePlan($this->owner, 'pro');
+        $this->actingAs($this->owner);
+        $add = fn (string $phone) => Livewire::test(Managers::class)->set('name', 'Paul')->set('phone', $phone)->call('add');
+
+        $add('0166112233')->assertHasNoErrors();
+        $add('0166112233')->assertHasNoErrors(); // même personne : simple mise à jour
+        $add('0166112244')->assertHasErrors('phone')->assertSee('plan Premium');
+        $this->assertDatabaseMissing('users', ['phone' => '+2290166112244']);
+
+        $sub->update(['plan' => 'premium']);
+        $add('0166112244')->assertHasNoErrors();
+        $this->assertDatabaseCount('manager_access', 2);
     }
 
     public function test_free_plan_is_limited_to_two_units(): void
@@ -103,7 +166,7 @@ class BillingTest extends TestCase
     public function test_free_plan_locks_paid_features(): void
     {
         $this->actingAs($this->owner);
-        $this->get('/exports')->assertOk()->assertSee('Inclus dans le plan Essentiel');
+        $this->get('/exports')->assertOk()->assertSee('Inclus dans le plan Pro');
         $this->get('/exports/encaissements/excel')->assertForbidden();
         Livewire::test(Managers::class)->set('name', 'Paul')->set('phone', '0166112233')->call('add')->assertHasErrors('phone');
         $this->assertFalse(Plans::ownerHas($this->owner->id, 'reminders'));
@@ -114,11 +177,11 @@ class BillingTest extends TestCase
         $this->addUnits(6);
         $this->actingAs($this->owner);
 
-        $component = Livewire::test(Billing::class)->assertSee('Découverte')->assertSee('5 000 F')
+        $component = Livewire::test(Billing::class)->assertSee('Découverte')->assertSee('4 000 F')
             ->call('subscribe', 'pro');
         $subscription = Subscription::firstOrFail();
         $this->assertSame(SubscriptionStatus::Pending, $subscription->status);
-        $this->assertSame(5000, $subscription->amount);
+        $this->assertSame(4000, $subscription->amount);
         $component->assertRedirect(route('fake-gateway.show', $subscription->provider_ref));
 
         $this->post(route('fake-gateway.complete', $subscription->provider_ref), ['approve' => 1])->assertRedirect(route('billing'));
@@ -132,8 +195,8 @@ class BillingTest extends TestCase
 
         // Renouvellement du même plan : prolongé à partir de la fin actuelle.
         [$renewal] = app(SubscriptionManager::class)->checkout($this->owner, SubscriptionPlan::Pro, BillingCycle::Yearly);
-        $this->assertSame(50000, $renewal->amount);
-        app(SubscriptionManager::class)->settle($renewal->provider_ref, new GatewayStatus(GatewayStatus::APPROVED, 50000));
+        $this->assertSame(40000, $renewal->amount);
+        app(SubscriptionManager::class)->settle($renewal->provider_ref, new GatewayStatus(GatewayStatus::APPROVED, 40000));
         $this->assertTrue($renewal->fresh()->expires_at->equalTo(now()->addMonth()->addYear()));
     }
 
@@ -145,8 +208,8 @@ class BillingTest extends TestCase
         $this->assertNull(app(SubscriptionManager::class)->settle($sub->provider_ref, new GatewayStatus(GatewayStatus::APPROVED, 1000)));
         $this->assertSame(SubscriptionStatus::Pending, $sub->fresh()->status);
 
-        $this->assertNotNull(app(SubscriptionManager::class)->settle($sub->provider_ref, new GatewayStatus(GatewayStatus::APPROVED, 2500)));
-        $this->assertNull(app(SubscriptionManager::class)->settle($sub->provider_ref, new GatewayStatus(GatewayStatus::APPROVED, 2500)));
+        $this->assertNotNull(app(SubscriptionManager::class)->settle($sub->provider_ref, new GatewayStatus(GatewayStatus::APPROVED, 3000)));
+        $this->assertNull(app(SubscriptionManager::class)->settle($sub->provider_ref, new GatewayStatus(GatewayStatus::APPROVED, 3000)));
         $this->assertSame(1, Subscription::where('status', 'active')->count());
     }
 

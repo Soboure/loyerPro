@@ -7,6 +7,7 @@ enum SubscriptionPlan: string
     case Decouverte = 'decouverte';
     case Essentiel = 'essentiel';
     case Pro = 'pro';
+    case Premium = 'premium';
 
     public function label(): string
     {
@@ -14,6 +15,7 @@ enum SubscriptionPlan: string
             self::Decouverte => 'Découverte',
             self::Essentiel => 'Essentiel',
             self::Pro => 'Pro',
+            self::Premium => 'Premium',
         };
     }
 }
