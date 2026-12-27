@@ -70,6 +70,13 @@ class Managers extends Component
             return;
         }
 
+        $alreadyAdded = $user && ManagerAccess::where('manager_id', $user->id)->exists();
+        if (! $alreadyAdded && ! Plans::canAddManager($owner->id)) {
+            $this->addError('phone', 'Le plan Pro permet 1 gestionnaire. Pour en ajouter un autre, passez au plan Premium dans « Abonnement ».');
+
+            return;
+        }
+
         $isNew = ! $user;
         $user ??= User::create([
             'name' => $this->name,

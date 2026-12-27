@@ -28,6 +28,12 @@ class Billing extends Component
         $plan = SubscriptionPlan::tryFrom($plan);
         abort_unless($plan && $plan !== SubscriptionPlan::Decouverte, 422);
 
+        if (! Plans::fits($plan, Plans::unitsCount(auth()->id()))) {
+            $this->addError('plan', "Vous avez trop de logements pour le plan {$plan->label()}.");
+
+            return;
+        }
+
         $key = 'billing:'.auth()->id();
         abort_if(RateLimiter::tooManyAttempts($key, 10), 429);
         RateLimiter::hit($key, 600);
@@ -64,10 +70,14 @@ class Billing extends Component
             'current' => Plans::activeSubscription($ownerId),
             'plan' => Plans::planFor($ownerId),
             'units' => $units,
-            'prices' => [
-                'essentiel' => Plans::price(SubscriptionPlan::Essentiel, $units, $cycle),
-                'pro' => Plans::price(SubscriptionPlan::Pro, $units, $cycle),
-            ],
+            'suggested' => Plans::suggestedFor($units + 1),
+            'canAddUnit' => Plans::canAddUnit($ownerId),
+            'maxUnits' => Plans::MAX_UNITS[Plans::planFor($ownerId)->value],
+            'offers' => collect(Plans::CARDS)->map(fn ($card, $key) => $card + [
+                'plan' => SubscriptionPlan::from($key),
+                'price' => Plans::price(SubscriptionPlan::from($key), $cycle),
+                'fits' => Plans::fits(SubscriptionPlan::from($key), $units),
+            ]),
             'history' => Subscription::latest('id')->take(10)->get(),
         ]);
     }

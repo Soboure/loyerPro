@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
         User::factory()->create(['name' => 'Super admin', 'phone' => '+2290190000000', 'role' => UserRole::Admin]);
 
         // Plan Pro de démo (toutes les fonctions visibles en local).
-        Subscription::create(['owner_id' => $owner->id, 'plan' => 'pro', 'billing_cycle' => 'yearly', 'units_count' => 3, 'amount' => 50000, 'status' => 'active', 'expires_at' => now()->addYear()]);
+        Subscription::create(['owner_id' => $owner->id, 'plan' => 'pro', 'billing_cycle' => 'yearly', 'units_count' => 3, 'amount' => 40000, 'status' => 'active', 'expires_at' => now()->addYear()]);
 
         // Comptes d'encaissement de démo (passerelle simulée en local, PAYMENTS_FAKE=true).
         PaymentAccount::create(['owner_id' => $owner->id, 'provider' => 'momo_direct', 'momo_number' => '+2290190000001']);

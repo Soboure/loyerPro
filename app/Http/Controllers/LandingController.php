@@ -17,6 +17,8 @@ class LandingController extends Controller
         return view('landing', [
             'freeUnits' => Plans::FREE_UNITS,
             'pricing' => Plans::PRICING,
+            'cards' => Plans::CARDS,
+            'recommended' => Plans::RECOMMENDED,
         ]);
     }
 }

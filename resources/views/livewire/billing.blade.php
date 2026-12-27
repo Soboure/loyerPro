@@ -11,15 +11,16 @@
             <p class="text-sm text-gray-600">Gratuit · {{ App\Services\Billing\Plans::FREE_UNITS }} logements maximum</p>
         @endif
         <p class="mt-1 text-sm text-gray-500">Vous avez {{ $units }} logement(s).</p>
-        @if (! $current && $units >= App\Services\Billing\Plans::FREE_UNITS)
+        @if (! $canAddUnit)
             <p class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
-                @if ($units > App\Services\Billing\Plans::FREE_UNITS)
-                    Vos {{ $units }} logements sont conservés. Pour en ajouter un autre, passez au plan Essentiel.
+                @if ($units > $maxUnits)
+                    Vos {{ $units }} logements sont conservés. Pour en ajouter un autre, passez au plan {{ $suggested->label() }}.
                 @else
-                    Limite du plan gratuit atteinte. Pour ajouter un logement, passez au plan Essentiel.
+                    Limite de votre plan atteinte. Pour ajouter un logement, passez au plan {{ $suggested->label() }}.
                 @endif
             </p>
         @endif
+        @error('plan')<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{{ $message }}</p>@enderror
     </div>
 
     <div class="flex justify-center gap-2">
@@ -27,29 +28,25 @@
         <button wire:click="$set('cycle', 'yearly')" @class(['min-h-11 rounded-full px-4 py-2 text-sm font-semibold sm:px-5', 'bg-forest-700 text-white' => $cycle === 'yearly', 'bg-white ring-1 ring-gray-300' => $cycle !== 'yearly'])>Par an · 2 mois offerts</button>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
-        <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
-            <p class="text-lg font-semibold">Découverte</p>
-            <p class="my-2 text-3xl font-bold">0 F</p>
-            <ul class="space-y-1 text-sm text-gray-600">
-                <li>✔ {{ App\Services\Billing\Plans::FREE_UNITS }} logements</li>
-                <li>✔ MoMo direct + confirmation</li>
-                <li>✔ Quittances WhatsApp</li>
-                <li>✔ Tableau de bord</li>
-            </ul>
-        </div>
-
-        @foreach (['essentiel' => ['Essentiel', ['Logements illimités', 'Rappels WhatsApp automatiques', 'Résumé mensuel', 'Exports PDF / Excel']], 'pro' => ['Pro', ['Tout Essentiel', 'Paiement en ligne FedaPay / KKiaPay', 'Gestionnaire délégué']]] as $key => [$label, $features])
-            <div @class(['rounded-2xl bg-white p-5 shadow-sm', 'ring-2 ring-forest-600' => $plan->value === $key, 'ring-1 ring-gray-200' => $plan->value !== $key])>
-                <div class="flex items-center justify-between"><p class="text-lg font-semibold">{{ $label }}</p>@if ($plan->value === $key)<span class="rounded-full bg-lime-300 px-2 py-0.5 text-xs font-semibold text-forest-900">Votre plan</span>@endif</div>
-                <p class="my-2 text-3xl font-bold">{{ $f($prices[$key]) }} F <span class="text-sm font-normal text-gray-500">/ {{ $cycle === 'yearly' ? 'an' : 'mois' }}</span></p>
-                <p class="mb-2 text-xs text-gray-500">{{ $f(App\Services\Billing\Plans::PRICING[$key]['per_unit']) }} F / logement / mois · minimum {{ $f(App\Services\Billing\Plans::PRICING[$key]['minimum']) }} F</p>
-                <ul class="mb-4 space-y-1 text-sm text-gray-600">
-                    @foreach ($features as $feature)<li>✔ {{ $feature }}</li>@endforeach
+    <div class="grid items-start gap-5 pt-3 lg:grid-cols-3">
+        @foreach ($offers as $key => $offer)
+            @php($recommended = $key === App\Services\Billing\Plans::RECOMMENDED)
+            <div wire:key="offer-{{ $key }}" @class(['relative rounded-2xl bg-white p-5', 'order-first shadow-lg ring-4 ring-lime-300 lg:order-none lg:-mt-3 lg:pb-8' => $recommended, 'shadow-sm ring-1 ring-gray-200' => ! $recommended])>
+                @if ($recommended)<span class="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-lime-300 px-3 py-1 text-xs font-extrabold text-forest-900">⭐ Le meilleur choix</span>@endif
+                <div class="flex items-center justify-between"><p class="text-lg font-semibold">{{ $offer['plan']->label() }}</p>@if ($plan->value === $key)<span class="rounded-full bg-forest-100 px-2 py-0.5 text-xs font-semibold text-forest-900">Votre plan</span>@endif</div>
+                <p class="text-sm text-gray-500">{{ $offer['tagline'] }}</p>
+                <p class="my-2 text-3xl font-bold">{{ $f($offer['price']) }} F <span class="text-sm font-normal text-gray-500">/ {{ $cycle === 'yearly' ? 'an' : 'mois' }}</span></p>
+                <ul class="mb-4 space-y-1.5 text-sm text-gray-700">
+                    @foreach ($offer['points'] as $point)<li>✔ {{ $point }}</li>@endforeach
+                    @foreach ($offer['missing'] as $point)<li class="text-gray-400"><span aria-hidden="true">✖</span><span class="sr-only">Non inclus :</span> {{ $point }}</li>@endforeach
                 </ul>
-                <button wire:click="subscribe('{{ $key }}')" wire:loading.attr="disabled" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-action px-5 py-3 text-base font-semibold text-on-action shadow hover:bg-action-hover">
-                    📲 {{ $plan->value === $key ? 'Renouveler' : 'Choisir' }} · Mobile Money
-                </button>
+                @if ($offer['fits'])
+                    <button wire:click="subscribe('{{ $key }}')" wire:loading.attr="disabled" @class(['flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-base font-semibold', 'bg-action text-on-action shadow hover:bg-action-hover' => $recommended, 'bg-white text-forest-800 ring-1 ring-forest-300 hover:bg-cream-dark' => ! $recommended])>
+                        📲 {{ $plan->value === $key ? 'Renouveler' : 'Choisir' }} · Mobile Money
+                    </button>
+                @else
+                    <p class="rounded-2xl bg-gray-100 px-5 py-3 text-center text-sm text-gray-600">Vous avez {{ $units }} logements : trop pour ce plan</p>
+                @endif
             </div>
         @endforeach
     </div>

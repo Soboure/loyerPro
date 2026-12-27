@@ -38,6 +38,7 @@
                                 <div class="flex gap-2">
                                     <button wire:click="offer({{ $owner->id }}, 'essentiel')" wire:confirm="Offrir 1 mois Essentiel à {{ $owner->name }} ?" class="min-h-10 rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Essentiel</button>
                                     <button wire:click="offer({{ $owner->id }}, 'pro')" wire:confirm="Offrir 1 mois Pro à {{ $owner->name }} ?" class="min-h-10 rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Pro</button>
+                                    <button wire:click="offer({{ $owner->id }}, 'premium')" wire:confirm="Offrir 1 mois Premium à {{ $owner->name }} ?" class="min-h-10 rounded-lg bg-white px-3 py-1 text-xs font-semibold ring-1 ring-gray-300 hover:bg-cream-dark">Premium</button>
                                 </div>
                             </td>
                         </tr>
