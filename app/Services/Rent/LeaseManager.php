@@ -104,7 +104,7 @@ class LeaseManager
 
         $due->update(['amount_paid' => $due->amount, 'status' => DueStatus::Paid]);
 
-        // La quittance PDF sera générée et envoyée sur WhatsApp en phase 3 (pdf_path vide pour l'instant).
+        // Mois déjà réglés à l'entrée : quittance sans message WhatsApp, PDF généré à la première ouverture.
         Receipt::create([
             'owner_id' => $due->owner_id,
             'payment_id' => $payment->id,

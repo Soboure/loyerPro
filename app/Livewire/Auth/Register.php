@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -29,6 +30,7 @@ class Register extends Component
 
     public string $code = '';
 
+    #[Locked]
     public string $normalizedPhone = '';
 
     public function sendCode(OtpService $otp): void

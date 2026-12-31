@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # Met à jour LoyerPro sur le serveur avec la dernière version de main.
-# Lancé automatiquement par GitHub Actions (.github/workflows/deploy.yml),
+# Lancé automatiquement par GitHub Actions (.github/workflows/ci.yml),
 # ou à la main, connecté en tant que « loyerpro » :
 #   bash /var/www/loyerpro/deploy/scripts/deploy.sh
 # =============================================================================

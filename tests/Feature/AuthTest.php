@@ -9,6 +9,7 @@ use App\Livewire\Auth\Register;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\Fakes\FakeSmsSender;
 use Tests\TestCase;
@@ -158,5 +159,12 @@ class AuthTest extends TestCase
     {
         $this->actingAs(User::factory()->create())->post('/deconnexion')->assertRedirect('/connexion');
         $this->assertGuest();
+    }
+
+    public function test_verified_phone_cannot_be_changed_from_the_browser(): void
+    {
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+
+        Livewire::test(Register::class)->set('normalizedPhone', '+2290199999999');
     }
 }

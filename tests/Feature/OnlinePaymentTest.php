@@ -10,6 +10,7 @@ use App\Enums\UnitType;
 use App\Http\Controllers\ReceiptController;
 use App\Livewire\Pay\LeasePayment;
 use App\Livewire\Settings\PaymentAccounts;
+use App\Models\AuditLog;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\PaymentAccount;
@@ -20,6 +21,7 @@ use App\Models\User;
 use App\Services\Payments\FakeGateway;
 use App\Services\Payments\FedaPayGateway;
 use App\Services\Payments\GatewayCredentials;
+use App\Services\Payments\GatewayStatus;
 use App\Services\Rent\LeaseManager;
 use App\Services\Rent\PaymentRecorder;
 use App\Support\PayLink;
@@ -206,5 +208,62 @@ class OnlinePaymentTest extends TestCase
         $status = $gateway->fetchStatus($creds, '987');
         $this->assertTrue($status->approved());
         $this->assertSame(30000, $status->amount);
+    }
+
+    public function test_webhook_of_one_owner_never_settles_the_payment_of_another(): void
+    {
+        $this->onlineAccount();
+        Livewire::test(LeasePayment::class, ['lease' => $this->lease->id])->call('payOnline');
+        $payment = Payment::sole();
+        $ref = $payment->provider_ref;
+
+        // Un autre propriétaire a, sur son propre compte marchand, une transaction approuvée de même numéro.
+        $other = User::factory()->create();
+        $account = PaymentAccount::create(['owner_id' => $other->id, 'provider' => 'fedapay', 'api_key' => 'sk2', 'webhook_secret' => 'wh2', 'sandbox' => true]);
+        cache()->put("fake-gateway:{$ref}", ['status' => 'approved'] + cache()->get("fake-gateway:{$ref}"));
+
+        $this->postJson(route('webhooks.payments', ['provider' => 'fedapay', 'account' => $account->id]), ['reference' => $ref], ['X-Fake-Signature' => FakeGateway::signature($ref)])
+            ->assertOk()->assertJson(['settled' => false]);
+
+        $this->assertSame(PaymentStatus::Pending, $payment->fresh()->status);
+        $this->assertSame(0, $payment->due->fresh()->amount_paid);
+    }
+
+    public function test_online_payment_on_a_month_already_paid_keeps_the_real_amount(): void
+    {
+        $account = $this->onlineAccount();
+        Livewire::test(LeasePayment::class, ['lease' => $this->lease->id])->call('payOnline');
+        $online = Payment::sole();
+        app(PaymentRecorder::class)->record($this->lease, 30000, PaymentMethod::Cash, now());
+
+        app(PaymentRecorder::class)->settleGatewayPayment($account, $online->provider_ref, new GatewayStatus(GatewayStatus::APPROVED, 30000));
+
+        $this->assertSame(30000, $online->fresh()->amount);
+        $this->assertSame(30000, $online->due->fresh()->amount_paid);
+        $this->assertSame(30000, AuditLog::firstWhere('action', 'payment.overpaid')->changes['excess']);
+    }
+
+    public function test_kkiapay_return_cannot_change_a_confirmed_payment(): void
+    {
+        $account = PaymentAccount::create(['owner_id' => $this->owner->id, 'provider' => 'kkiapay', 'api_key' => 'sk', 'public_key' => 'pk', 'webhook_secret' => 'wh', 'sandbox' => true]);
+        $component = Livewire::test(LeasePayment::class, ['lease' => $this->lease->id])->call('payOnline');
+        $payment = Payment::sole();
+        $ref = $payment->provider_ref;
+        app(PaymentRecorder::class)->settleGatewayPayment($account, $ref, new GatewayStatus(GatewayStatus::APPROVED, 30000));
+
+        $component->call('kkiapayDone', $ref, 'autre-transaction');
+
+        $this->assertSame($ref, $payment->fresh()->provider_ref);
+    }
+
+    public function test_public_links_work_for_a_visitor_logged_in_to_another_account(): void
+    {
+        app(PaymentRecorder::class)->record($this->lease, 30000, PaymentMethod::Cash, now());
+        $receipt = Receipt::sole();
+        $receipt->forceFill(['pdf_path' => null])->save();
+
+        $this->actingAs(User::factory()->create());
+        $this->get(PayLink::for($this->lease))->assertOk()->assertSee('Chambre 1');
+        $this->get(ReceiptController::publicUrl($receipt))->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
 }

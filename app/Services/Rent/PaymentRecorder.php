@@ -10,6 +10,7 @@ use App\Models\AuditLog;
 use App\Models\Due;
 use App\Models\Lease;
 use App\Models\Payment;
+use App\Models\PaymentAccount;
 use App\Models\Receipt;
 use App\Services\Payments\GatewayStatus;
 use Carbon\CarbonInterface;
@@ -154,14 +155,20 @@ class PaymentRecorder
     /**
      * Confirmation automatique (webhook ou retour du widget), APRÈS relecture du statut
      * chez le fournisseur. Idempotent sur provider_ref : un webhook reçu deux fois
-     * ne compte jamais deux fois.
+     * ne compte jamais deux fois. La recherche est limitée au propriétaire et au fournisseur du compte
+     * interrogé : les références (numéros FedaPay) ne sont pas uniques d'un compte marchand à l'autre.
      *
      * @return Payment|null le paiement confirmé, ou null s'il l'était déjà / introuvable
      */
-    public function settleGatewayPayment(string $reference, GatewayStatus $status): ?Payment
+    public function settleGatewayPayment(PaymentAccount $account, string $reference, GatewayStatus $status): ?Payment
     {
-        return DB::transaction(function () use ($reference, $status) {
-            $payment = Payment::withoutGlobalScopes()->where('provider_ref', $reference)->lockForUpdate()->first();
+        return DB::transaction(function () use ($account, $reference, $status) {
+            $payment = Payment::withoutGlobalScopes()
+                ->where('owner_id', $account->owner_id)
+                ->where('provider', $account->provider)
+                ->where('provider_ref', $reference)
+                ->lockForUpdate()
+                ->first();
 
             if (! $payment || $payment->status !== PaymentStatus::Pending) {
                 return null;
@@ -176,8 +183,10 @@ class PaymentRecorder
             }
 
             $due = Due::withoutGlobalScopes()->whereKey($payment->due_id)->lockForUpdate()->firstOrFail();
-            // On encaisse ce que le fournisseur confirme, plafonné au reste dû.
-            $amount = min($status->amount ?: $payment->amount, $due->remaining());
+            // On consigne ce que le fournisseur confirme avoir reçu. Si le mois a été réglé entre-temps
+            // (espèces par exemple), l'échéance reste plafonnée et le trop-perçu est tracé.
+            $amount = $status->amount ?: $payment->amount;
+            $excess = max(0, $amount - $due->remaining());
 
             $payment->update([
                 'amount' => $amount,
@@ -187,6 +196,10 @@ class PaymentRecorder
             ]);
 
             $this->apply($due, $payment);
+
+            if ($excess > 0) {
+                AuditLog::record('payment.overpaid', $payment, ['amount' => $amount, 'excess' => $excess]);
+            }
 
             return $payment;
         });
@@ -210,7 +223,7 @@ class PaymentRecorder
         $due->status = $due->amount_paid >= $due->amount ? DueStatus::Paid : DueStatus::Partial;
         $due->save();
 
-        // Quittance numérotée ; le PDF et l'envoi WhatsApp arrivent en phase 3.
+        // Quittance numérotée ; le PDF et l'envoi WhatsApp suivent PaymentConfirmed.
         $receipt = Receipt::create([
             'owner_id' => $payment->owner_id,
             'payment_id' => $payment->id,

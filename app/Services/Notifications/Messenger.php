@@ -84,7 +84,7 @@ class Messenger
             ->where('status', NotificationStatus::Failed)
             ->where('attempts', '<', config('whatsapp.max_attempts'))
             ->where('created_at', '>=', now()->subDays(3))
-            ->each(function (Notification $n) use (&$count) {
+            ->eachById(function (Notification $n) use (&$count) {
                 $this->deliver($n);
                 $count++;
             });

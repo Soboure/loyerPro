@@ -29,6 +29,6 @@ return [
         'sandbox' => (bool) env('PLATFORM_PAYMENT_SANDBOX', true),
     ],
 
-    // Disque des quittances PDF : « local » en dev, « s3 » en production.
-    'receipts_disk' => env('RECEIPTS_DISK', 'local'),
+    // Disque des quittances PDF. Vide = disque par défaut (local en dev, bucket sur Laravel Cloud).
+    'receipts_disk' => env('RECEIPTS_DISK') ?: null,
 ];

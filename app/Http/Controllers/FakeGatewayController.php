@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PaymentAccount;
 use App\Services\Billing\SubscriptionManager;
 use App\Services\Payments\FakeGateway;
 use App\Services\Payments\GatewayCredentials;
@@ -33,7 +34,8 @@ class FakeGatewayController extends Controller
         if (! empty($t['metadata']['subscription_id'])) {
             app(SubscriptionManager::class)->settle($reference, $status);
         } else {
-            app(PaymentRecorder::class)->settleGatewayPayment($reference, $status);
+            $account = PaymentAccount::withoutGlobalScopes()->findOrFail($t['metadata']['payment_account_id'] ?? null);
+            app(PaymentRecorder::class)->settleGatewayPayment($account, $reference, $status);
         }
 
         return redirect()->away($t['return_url']);

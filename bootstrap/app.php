@@ -19,8 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [ApplyTheme::class]);
         $middleware->alias(['admin' => EnsureAdmin::class]);
-        // Derrière Nginx / un load balancer : HTTPS détecté via X-Forwarded-Proto.
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1,::1'));
+        // Derrière Nginx ou Cloudflare Tunnel : HTTPS détecté via X-Forwarded-Proto.
+        // Sur Laravel Cloud, le framework fait déjà confiance au répartiteur de charge.
+        if (! laravel_cloud()) {
+            $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1,::1'));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
