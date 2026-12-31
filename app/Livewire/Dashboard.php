@@ -22,7 +22,7 @@ class Dashboard extends Component
         $collected = (int) $monthDues->sum('amount_paid');
 
         $late = Due::with('lease.tenant', 'lease.unit')
-            // Le passage en « en retard » est fait chaque matin par la tâche planifiée (phase 3) ;
+            // Le passage en « en retard » est fait chaque matin par la tâche planifiée loyers:rappels ;
             // ici on se fie aux montants pour ne rien rater entre deux passages.
             ->whereColumn('amount_paid', '<', 'amount')
             ->whereDate('due_date', '<', today())

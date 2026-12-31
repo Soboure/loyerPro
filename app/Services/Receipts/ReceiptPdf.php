@@ -20,7 +20,17 @@ class ReceiptPdf
             return $receipt->pdf_path;
         }
 
-        $receipt->loadMissing('payment.due.lease.unit.property', 'payment.due.lease.tenant', 'owner');
+        // Sans filtre par propriétaire : l'accès est déjà vérifié (lien signé ou quittance visible par l'utilisateur).
+        $all = fn ($q) => $q->withoutGlobalScopes();
+        $receipt->loadMissing([
+            'owner',
+            'payment' => $all,
+            'payment.due' => $all,
+            'payment.due.lease' => $all,
+            'payment.due.lease.tenant' => $all,
+            'payment.due.lease.unit' => $all,
+            'payment.due.lease.unit.property' => $all,
+        ]);
 
         $pdf = Pdf::loadView('pdf.receipt', ['receipt' => $receipt])->setPaper('a5');
         $path = "receipts/{$receipt->owner_id}/{$receipt->number}.pdf";

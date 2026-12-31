@@ -4,11 +4,13 @@ namespace App\Livewire;
 
 use App\Enums\BillingCycle;
 use App\Enums\SubscriptionPlan;
+use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use App\Services\Billing\Plans;
 use App\Services\Billing\SubscriptionManager;
 use App\Services\Payments\GatewayCredentials;
 use App\Services\Payments\GatewayManager;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -51,11 +53,16 @@ class Billing extends Component
     /** Retour du widget KKiaPay : statut relu chez KKiaPay avant activation. */
     public function kkiapayDone(string $localReference, string $transactionId, GatewayManager $gateways, SubscriptionManager $manager): void
     {
-        $subscription = Subscription::where('provider_ref', $localReference)->first();
+        $subscription = Subscription::where('provider_ref', $localReference)->where('status', SubscriptionStatus::Pending)->first();
         if (! $subscription) {
             return;
         }
-        $subscription->update(['provider_ref' => $transactionId]);
+        try {
+            $subscription->update(['provider_ref' => $transactionId]);
+        } catch (UniqueConstraintViolationException) {
+            return; // transaction déjà utilisée pour un autre abonnement
+        }
+
         $platform = GatewayCredentials::platform();
         $manager->settle($transactionId, $gateways->for($platform->provider)->fetchStatus($platform, $transactionId));
     }

@@ -84,6 +84,9 @@ Schedule::command('loyers:resume')->monthlyOn(10, '09:00')->withoutOverlapping()
 Schedule::command('notifications:relancer')->dailyAt('03:00')->withoutOverlapping();
 
 // Sauvegarde chiffrée de la base (spatie/laravel-backup, config/backup.php).
-Schedule::command('backup:clean')->dailyAt('01:30');
-Schedule::command('backup:run --only-db')->dailyAt('02:00');
-Schedule::command('backup:monitor')->dailyAt('07:00');
+// Sur Laravel Cloud, la base MySQL gérée est déjà sauvegardée chaque jour et le disque est temporaire.
+if (! laravel_cloud()) {
+    Schedule::command('backup:clean')->dailyAt('01:30');
+    Schedule::command('backup:run --only-db')->dailyAt('02:00');
+    Schedule::command('backup:monitor')->dailyAt('07:00');
+}

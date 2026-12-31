@@ -3,6 +3,7 @@
 namespace App\Livewire\Pay;
 
 use App\Enums\PaymentProvider;
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\ReceiptController;
 use App\Models\Due;
 use App\Models\Lease;
@@ -14,6 +15,7 @@ use App\Services\Payments\GatewayCredentials;
 use App\Services\Payments\GatewayManager;
 use App\Services\Rent\PaymentRecorder;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use InvalidArgumentException;
@@ -45,7 +47,13 @@ class LeasePayment extends Component
 
     private function lease(): Lease
     {
-        return Lease::withoutGlobalScopes()->with(['unit.property', 'tenant', 'owner'])->findOrFail($this->leaseId);
+        // Page publique : sans filtre par propriétaire, y compris si le visiteur est connecté à un autre compte.
+        return Lease::withoutGlobalScopes()->with([
+            'unit' => fn ($q) => $q->withoutGlobalScopes(),
+            'unit.property' => fn ($q) => $q->withoutGlobalScopes(),
+            'tenant' => fn ($q) => $q->withoutGlobalScopes(),
+            'owner',
+        ])->findOrFail($this->leaseId);
     }
 
     private function nextDue(): ?Due
@@ -101,15 +109,21 @@ class LeasePayment extends Component
     public function kkiapayDone(string $localReference, string $transactionId, GatewayManager $gateways, PaymentRecorder $recorder): void
     {
         $payment = Payment::withoutGlobalScopes()->where('provider_ref', $localReference)
+            ->where('status', PaymentStatus::Pending)
             ->whereIn('due_id', Due::withoutGlobalScopes()->where('lease_id', $this->leaseId)->select('id'))->first();
         $account = $this->accounts()->firstWhere('provider', PaymentProvider::Kkiapay);
         if (! $payment || ! $account) {
             return;
         }
 
-        $payment->update(['provider_ref' => $transactionId]);
+        try {
+            $payment->update(['provider_ref' => $transactionId]);
+        } catch (UniqueConstraintViolationException) {
+            return; // transaction déjà utilisée pour un autre paiement
+        }
+
         $status = $gateways->for('kkiapay')->fetchStatus(GatewayCredentials::fromAccount($account), $transactionId);
-        $recorder->settleGatewayPayment($transactionId, $status);
+        $recorder->settleGatewayPayment($account, $transactionId, $status);
     }
 
     /** « J'ai envoyé l'argent » sur le numéro MoMo du propriétaire : en attente de sa confirmation. */

@@ -12,8 +12,11 @@ concurrency:
 
 jobs:
   tests:
-    name: Tests
+    name: Tests (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
     steps:
       # Le dépôt est en SHA-256 : récupération en git simple plutôt qu'avec actions/checkout.
       - name: Récupérer le code
@@ -27,7 +30,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           extensions: mbstring, intl, gd, zip, bcmath, pdo_sqlite
           coverage: none
 
@@ -35,7 +38,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: vendor
-          key: composer-${{ hashFiles('composer.lock') }}
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
 
       - run: composer install --no-interaction --no-progress --prefer-dist
 
@@ -44,11 +47,36 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      - name: Style du code
+        run: vendor/bin/pint --test
+
       - run: php artisan test
+
+  assets:
+    name: CSS et JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Tailwind lit aussi les vues de pagination du framework (vendor/).
+      - run: composer install --no-interaction --no-progress --prefer-dist --no-dev --no-scripts
+      - run: npm ci
+      - run: npm run build
 
   deploy:
     name: Déploiement sur le serveur
-    needs: tests
+    needs: [tests, assets]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:

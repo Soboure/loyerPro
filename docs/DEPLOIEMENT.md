@@ -3,6 +3,8 @@
 Guide pas à pas, de zéro à `https://votre-domaine` avec mise à jour automatique à chaque fusion dans `main`.
 Durée : environ 1 heure, plus l'attente du domaine (quelques minutes à quelques heures).
 
+> Pour éviter d'administrer un serveur : [Laravel Cloud](LARAVEL-CLOUD.md).
+>
 > Pas encore de budget ? Mettez l'appli en ligne [depuis votre PC](EN-LIGNE-DEPUIS-MON-PC.md) (sans carte bancaire), ou sur le [serveur de test gratuit](SERVEUR-TEST-GRATUIT.md) Oracle Cloud (carte demandée).
 
 Les fichiers serveur sont dans le dossier [`deploy/`](../deploy) :

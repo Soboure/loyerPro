@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -26,6 +27,7 @@ class ForgotPassword extends Component
 
     public string $password_confirmation = '';
 
+    #[Locked]
     public string $normalizedPhone = '';
 
     public function sendCode(OtpService $otp): void

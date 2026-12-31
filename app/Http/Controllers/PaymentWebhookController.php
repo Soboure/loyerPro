@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 /**
- * POST /webhooks/{provider}/{account}
+ * POST /webhooks/paiements/{provider}/{account}
  * 1. signature vérifiée avec le secret du compte du propriétaire ;
  * 2. statut relu chez le fournisseur (jamais sur la seule foi du webhook) ;
  * 3. enregistrement idempotent sur provider_ref, puis quittance et notifications.
@@ -36,7 +36,7 @@ class PaymentWebhookController extends Controller
         }
 
         $status = $gateway->fetchStatus($credentials, $reference);
-        $payment = $recorder->settleGatewayPayment($reference, $status);
+        $payment = $recorder->settleGatewayPayment($paymentAccount, $reference, $status);
 
         return response()->json(['ok' => true, 'settled' => (bool) $payment]);
     }

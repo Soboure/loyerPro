@@ -103,6 +103,9 @@ class DataModelTest extends TestCase
         $due->payments()->create(['amount' => 1000, 'method' => PaymentMethod::Cash]);
         $due->payments()->create(['amount' => 1000, 'method' => PaymentMethod::Cash]);
 
+        // Un autre propriétaire peut avoir le même numéro de transaction sur son propre compte.
+        $this->seedOwner(User::factory()->create())->payments()->create($attrs);
+
         $this->expectException(QueryException::class);
         $due->payments()->create($attrs);
     }

@@ -1,12 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "soboure/loyerpro",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "description": "SaaS de gestion des loyers pour les petits propriétaires béninois.",
+    "keywords": ["loyers", "mobile money", "whatsapp", "laravel"],
+    "license": "proprietary",
     "require": {
         "php": "^8.3",
+        "aws/aws-sdk-php": "^3.416",
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
