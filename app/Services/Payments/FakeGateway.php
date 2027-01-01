@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
  */
 class FakeGateway implements PaymentGateway
 {
-    public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null): CheckoutResult
+    public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null, ?string $customerName = null, ?string $customerEmail = null): CheckoutResult
     {
         $reference = 'fake_'.Str::lower(Str::ulid());
 
@@ -41,7 +41,7 @@ class FakeGateway implements PaymentGateway
         return hash_equals(self::signature((string) $request->input('reference')), (string) $request->header('X-Fake-Signature'));
     }
 
-    public function webhookReference(Request $request): ?string
+    public function webhookReference(GatewayCredentials $credentials, Request $request): ?string
     {
         return $request->input('reference');
     }

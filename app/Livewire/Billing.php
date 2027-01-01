@@ -11,18 +11,25 @@ use App\Services\Billing\SubscriptionManager;
 use App\Services\Payments\GatewayCredentials;
 use App\Services\Payments\GatewayManager;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use RuntimeException;
 
 #[Title('Abonnement')]
 class Billing extends Component
 {
     public string $cycle = 'monthly';
 
-    public function mount(): void
+    public bool $justPaid = false;
+
+    public function mount(SubscriptionManager $manager): void
     {
         abort_unless(auth()->user()->isOwner(), 403);
+
+        // Retour de la page de paiement : on n'attend pas le webhook.
+        $this->justPaid = $manager->recheckPending(auth()->id()) > 0;
     }
 
     public function subscribe(string $plan, SubscriptionManager $manager)
@@ -40,7 +47,14 @@ class Billing extends Component
         abort_if(RateLimiter::tooManyAttempts($key, 10), 429);
         RateLimiter::hit($key, 600);
 
-        [$subscription, $checkout] = $manager->checkout(auth()->user(), $plan, BillingCycle::from($this->cycle));
+        try {
+            [$subscription, $checkout] = $manager->checkout(auth()->user(), $plan, BillingCycle::from($this->cycle));
+        } catch (HttpClientException|RuntimeException $e) {
+            report($e);
+            $this->addError('plan', "Le paiement ne s'ouvre pas pour le moment. Réessayez dans quelques minutes.");
+
+            return;
+        }
 
         if ($checkout->url) {
             return $this->redirect($checkout->url);

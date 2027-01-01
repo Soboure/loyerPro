@@ -80,6 +80,11 @@ Artisan::command('abonnements:expirer', function (SubscriptionManager $subscript
     $this->info($subscriptions->expire().' abonnement(s) expiré(s).');
 })->purpose('Repasse au plan Découverte les abonnements arrivés à échéance');
 
+Artisan::command('abonnements:verifier', function (SubscriptionManager $subscriptions) {
+    $this->info($subscriptions->recheckPending().' abonnement(s) activé(s).');
+})->purpose('Relit les paiements SasPay en attente, au cas où un webhook ne serait pas arrivé');
+
+Schedule::command('abonnements:verifier')->hourly()->withoutOverlapping();
 Schedule::command('abonnements:expirer')->dailyAt('00:10');
 Schedule::command('loyers:rappels')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('loyers:resume')->monthlyOn(10, '09:00')->withoutOverlapping();

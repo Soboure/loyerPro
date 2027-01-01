@@ -13,7 +13,7 @@ use RuntimeException;
  */
 class FedaPayGateway implements PaymentGateway
 {
-    public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null): CheckoutResult
+    public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null, ?string $customerName = null, ?string $customerEmail = null): CheckoutResult
     {
         $http = $this->client($credentials);
 
@@ -63,7 +63,7 @@ class FedaPayGateway implements PaymentGateway
         return hash_equals($expected, $m[2]);
     }
 
-    public function webhookReference(Request $request): ?string
+    public function webhookReference(GatewayCredentials $credentials, Request $request): ?string
     {
         $id = $request->input('entity.id');
 

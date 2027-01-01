@@ -2,6 +2,10 @@
 <div class="space-y-6">
     <h1 class="text-2xl font-semibold">⭐ Abonnement</h1>
 
+    @if ($justPaid)
+        <p class="rounded-xl bg-green-50 p-4 font-semibold text-green-800 ring-1 ring-green-200">✅ Paiement reçu. Votre abonnement est actif.</p>
+    @endif
+
     <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
         <p class="text-sm text-gray-500">Votre plan</p>
         <p class="text-2xl font-bold text-forest-700">{{ $plan->label() }}</p>

@@ -103,7 +103,7 @@ Ne lancez pas `db:seed` : il crée des comptes de démonstration dont le mot de 
 |---|---|
 | **SMS** : compte [KYA SMS](https://app.kyasms.com/auth/signup/) rechargé en Mobile Money. Sans lui, personne d'autre que vous ne peut s'inscrire. Après redéploiement, testez dans **Commands** : `php artisan loyerpro:sms 01XXXXXXXX` | `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER=LoyerPro` (tous les pays ; pour restreindre : `SMS_COUNTRIES=229,225`) |
 | Couper les paiements simulés, qui permettent à n'importe qui de valider un loyer ou un abonnement sans payer | `PAYMENTS_FAKE=false` |
-| Compte marchand pour les abonnements | `PLATFORM_PAYMENT_*` |
+| Compte marchand [SasPay](https://app.saspay.me) pour les abonnements. Webhook : `https://votre-domaine/webhooks/abonnements`, événement `transaction.success` | `PLATFORM_PAYMENT_PROVIDER=saspay`, `PLATFORM_PAYMENT_SECRET_KEY` (clé `sk_live_…`, portée PAYIN), `PLATFORM_PAYMENT_WEBHOOK_SECRET`, `PLATFORM_PAYMENT_SANDBOX=false` |
 | WhatsApp (8 modèles à faire valider par Meta) | `WHATSAPP_DRIVER=cloud`, `WHATSAPP_*` |
 | Nom de domaine | **Settings › Domains** (inclus dans Starter, le nom s'achète à part) |
 

@@ -141,7 +141,7 @@ sudo -u loyerpro php /var/www/loyerpro/artisan queue:restart
 | Sauvegardes externes (**à faire avant la bêta**) | `BACKUP_DISKS=s3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET`, `AWS_DEFAULT_REGION=auto`, `AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT=true` | Cloudflare R2 (« API token » du bucket, endpoint `https://<compte>.r2.cloudflarestorage.com`) ou Backblaze B2 |
 | Quittances PDF hors serveur | `RECEIPTS_DISK=s3` (même bucket) | idem |
 | Paiements des propriétaires | `PAYMENTS_FAKE=false` (chaque propriétaire saisit ses clés dans **Encaissement**) | FedaPay / KKiaPay |
-| Abonnements LoyerPro | `PLATFORM_PAYMENT_PROVIDER`, `PLATFORM_PAYMENT_SECRET_KEY`, `PLATFORM_PAYMENT_PUBLIC_KEY`, `PLATFORM_PAYMENT_WEBHOOK_SECRET`, `PLATFORM_PAYMENT_SANDBOX=false` | votre compte marchand FedaPay ou KKiaPay |
+| Abonnements LoyerPro | `PLATFORM_PAYMENT_PROVIDER`, `PLATFORM_PAYMENT_SECRET_KEY`, `PLATFORM_PAYMENT_PUBLIC_KEY`, `PLATFORM_PAYMENT_WEBHOOK_SECRET`, `PLATFORM_PAYMENT_SANDBOX=false` | votre compte marchand [SasPay](https://app.saspay.me) (`saspay`), FedaPay ou KKiaPay |
 | WhatsApp | `WHATSAPP_DRIVER=cloud`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN` (jeton permanent d'utilisateur système), `WHATSAPP_APP_SECRET`. `WHATSAPP_VERIFY_TOKEN` est déjà généré : recopiez-le chez Meta | Meta Business, 8 modèles à faire valider |
 | SMS (OTP) | `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER=LoyerPro` | [KYA SMS](https://app.kyasms.com/auth/signup/), rechargeable en Mobile Money. Test : `php artisan loyerpro:sms 01XXXXXXXX` |
 | E-mails d'alerte des sauvegardes | `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Brevo, Mailjet… (offres gratuites) |
@@ -157,7 +157,7 @@ sudo -u loyerpro php /var/www/loyerpro/artisan backup:list
 
 | Où | URL |
 |---|---|
-| FedaPay / KKiaPay du compte LoyerPro | `https://votre-domaine/webhooks/abonnements` |
+| SasPay (ou FedaPay / KKiaPay) du compte LoyerPro | `https://votre-domaine/webhooks/abonnements` |
 | FedaPay / KKiaPay de chaque propriétaire | affichée dans **Encaissement** (`/webhooks/paiements/{fournisseur}/{compte}`) |
 | Meta (WhatsApp › Configuration) | `https://votre-domaine/webhooks/whatsapp`, champ `messages` |
 

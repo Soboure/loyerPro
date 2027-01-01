@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 class KkiaPayGateway implements PaymentGateway
 {
-    public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null): CheckoutResult
+    public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null, ?string $customerName = null, ?string $customerEmail = null): CheckoutResult
     {
         return new CheckoutResult('kkp_'.Str::ulid(), null);
     }
@@ -46,7 +46,7 @@ class KkiaPayGateway implements PaymentGateway
         return $credentials->webhookSecret !== null && $sent !== '' && hash_equals($credentials->webhookSecret, $sent);
     }
 
-    public function webhookReference(Request $request): ?string
+    public function webhookReference(GatewayCredentials $credentials, Request $request): ?string
     {
         return $request->input('transactionId');
     }
