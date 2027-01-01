@@ -6,7 +6,7 @@
  *    pages de l'application (données privées), Livewire, paiements (/payer), quittances (/q), exports, webhooks.
  * Changer VERSION à chaque modification de ce fichier ou de offline.html.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CORE_CACHE = `loyerpro-core-${VERSION}`;
 const ASSET_CACHE = 'loyerpro-assets';
 const OFFLINE_URL = '/offline.html';

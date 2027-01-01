@@ -10,7 +10,7 @@
                 <th class="px-4 py-3 text-right font-medium">Montant</th>
                 <th class="px-4 py-3 text-right font-medium">Payé</th>
                 <th class="px-4 py-3 font-medium">Statut</th>
-                <th class="px-4 py-3 font-medium">Quittance</th>
+                <th class="px-4 py-3 font-medium">Reçu</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -26,7 +26,7 @@
                     <td class="cell-actions px-4 py-3">@if ($paid->isNotEmpty())<div class="flex flex-wrap gap-2">
                         @foreach ($paid as $payment)
                             {{-- Mois payé en plusieurs fois : une quittance par versement, distinguée par son montant. --}}
-                            <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $paid->count() > 1 ? 'Quittance '.number_format($payment->amount, 0, ',', ' ').' F' : 'Voir la quittance' }}</x-ui.receipt-button>
+                            <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $paid->count() > 1 ? 'Reçu '.number_format($payment->amount, 0, ',', ' ').' F' : 'Voir le reçu' }}</x-ui.receipt-button>
                         @endforeach
                     </div>@endif</td>
                 </tr>

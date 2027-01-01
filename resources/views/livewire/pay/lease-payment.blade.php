@@ -22,14 +22,14 @@
         @if ($justPaid)
             <div class="rounded-2xl bg-lime-100 p-5 text-center ring-1 ring-lime-300">
                 <p class="text-lg font-semibold text-forest-800">✅ Paiement reçu. Merci !</p>
-                <p class="mt-1 text-sm text-forest-800">Votre quittance est plus bas, dans « Mes quittances ».</p>
+                <p class="mt-1 text-sm text-forest-800">Votre reçu est plus bas, dans « Mes reçus ».</p>
             </div>
         @endif
 
         @if ($mode === 'sent' || $hasPending)
             <div class="rounded-2xl bg-amber-50 p-5 text-center ring-1 ring-amber-200">
                 <p class="text-lg font-semibold text-amber-800">⏳ Paiement envoyé</p>
-                <p class="mt-1 text-sm text-amber-800">Le propriétaire va confirmer. Vous recevrez votre quittance sur WhatsApp.</p>
+                <p class="mt-1 text-sm text-amber-800">Le propriétaire va confirmer. Votre reçu arrivera sur WhatsApp.</p>
             </div>
         @endif
 
@@ -71,7 +71,7 @@
 
     @if ($receipts->isNotEmpty())
         <div>
-            <h2 class="mb-2 text-base font-semibold text-gray-800">Mes quittances</h2>
+            <h2 class="mb-2 text-base font-semibold text-gray-800">Mes reçus</h2>
             <ul class="divide-y divide-gray-100 rounded-2xl bg-white ring-1 ring-gray-200">
                 @foreach ($receipts as $r)
                     <li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 p-4">

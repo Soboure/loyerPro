@@ -5,15 +5,15 @@
             @if ($newReceipts->isNotEmpty())
                 @php($many = $newReceipts->count() > 1)
                 @if (! $lease->tenant->whatsapp_opt_in)
-                    <p class="mt-1 text-sm">{{ $lease->tenant->name }} n'a pas accepté WhatsApp : {{ $many ? 'les quittances ne lui sont pas envoyées' : 'la quittance ne lui est pas envoyée' }}.</p>
+                    <p class="mt-1 text-sm">{{ $lease->tenant->name }} n'a pas accepté WhatsApp : {{ $many ? 'les reçus ne lui sont pas envoyés' : 'le reçu ne lui est pas envoyé' }}.</p>
                 @elseif (config('whatsapp.driver') === 'log')
-                    <p class="mt-1 text-sm">Mode test : aucun message WhatsApp ne part vraiment. En service réel, {{ $lease->tenant->name }} reçoit {{ $many ? 'les quittances' : 'la quittance' }} automatiquement.</p>
+                    <p class="mt-1 text-sm">Mode test : aucun message WhatsApp ne part vraiment. En service réel, {{ $many ? 'les reçus partent automatiquement' : 'le reçu part automatiquement' }} à {{ $lease->tenant->name }}.</p>
                 @else
-                    <p class="mt-1 text-sm">{{ $lease->tenant->name }} reçoit {{ $many ? 'les quittances' : 'la quittance' }} automatiquement sur WhatsApp. Vous n'avez rien à envoyer.</p>
+                    <p class="mt-1 text-sm">{{ $many ? 'Les reçus partent automatiquement' : 'Le reçu part automatiquement' }} à {{ $lease->tenant->name }} sur WhatsApp. Vous n'avez rien à envoyer.</p>
                 @endif
                 <div class="mt-3 flex flex-wrap gap-2">
                     @foreach ($newReceipts as $payment)
-                        <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $many ? 'Quittance '.\Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') : 'Voir la quittance' }}</x-ui.receipt-button>
+                        <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $many ? 'Reçu '.\Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') : 'Voir le reçu' }}</x-ui.receipt-button>
                     @endforeach
                 </div>
             @endif
@@ -108,7 +108,7 @@
     @endif
 
     @if ($lease->status === App\Enums\LeaseStatus::Active)
-        @php($waText = "Bonjour {$lease->tenant->name}, voici votre lien pour payer le loyer et recevoir votre quittance : {$payLink}")
+        @php($waText = "Bonjour {$lease->tenant->name}, voici votre lien pour payer le loyer et avoir votre reçu : {$payLink}")
         <div class="mb-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200" x-data="{ copied: false }">
             <p class="mb-2 text-sm font-semibold">🔗 Lien de paiement du locataire</p>
             <div class="flex flex-wrap gap-2">
@@ -134,7 +134,7 @@
                     <th class="px-4 py-3 font-medium">Mode</th>
                     <th class="px-4 py-3 text-right font-medium">Montant</th>
                     <th class="px-4 py-3 font-medium">Statut</th>
-                    <th class="px-4 py-3 font-medium">Quittance</th>
+                    <th class="px-4 py-3 font-medium">Reçu</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -161,7 +161,7 @@
     </div>
     <h2 class="mt-8 mb-3 text-lg font-semibold">💬 Messages WhatsApp</h2>
     @unless ($lease->tenant->whatsapp_opt_in)
-        <p class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 ring-1 ring-amber-200">Le locataire n'a pas accepté WhatsApp : il ne reçoit ni rappels ni quittances. Modifiez sa fiche et cochez l'accord WhatsApp.</p>
+        <p class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 ring-1 ring-amber-200">Le locataire n'a pas accepté WhatsApp : il ne reçoit ni rappels ni reçus. Modifiez sa fiche et cochez l'accord WhatsApp.</p>
     @endunless
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
         <ul class="divide-y divide-gray-100 text-sm">

@@ -31,7 +31,7 @@
                     </div>
                     <label class="flex items-start gap-2 text-sm text-gray-700">
                         <input type="checkbox" wire:model="whatsappOptIn" class="mt-0.5 rounded border-gray-300">
-                        <span>Le locataire accepte de recevoir ses rappels et quittances sur WhatsApp.</span>
+                        <span>Le locataire accepte de recevoir ses rappels et ses reçus sur WhatsApp.</span>
                     </label>
                 @endif
             </section>
@@ -41,7 +41,7 @@
                 <x-ui.input label="Loyer mensuel (FCFA)" name="rentAmount" type="number" min="0" inputmode="numeric" />
                 <x-ui.input label="Jour d'échéance (1 à 28)" name="dueDay" type="number" min="1" inputmode="numeric" max="28" hint="Le loyer est dû ce jour-là chaque mois." />
                 <x-ui.input label="Caution (FCFA)" name="depositAmount" type="number" min="0" inputmode="numeric" />
-                <x-ui.input label="Mois d'avance déjà versés" name="advanceMonths" type="number" min="0" inputmode="numeric" max="24" hint="Ces mois seront marqués payés, avec quittance." />
+                <x-ui.input label="Mois d'avance déjà versés" name="advanceMonths" type="number" min="0" inputmode="numeric" max="24" hint="Ces mois seront marqués payés, avec un reçu." />
                 <x-ui.input label="Date d'entrée" name="startDate" type="date" />
             </section>
 

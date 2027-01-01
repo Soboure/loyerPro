@@ -21,7 +21,7 @@ enum NotificationKind: string
             self::ReminderJ => 'Rappel J',
             self::ReminderJPlus3 => 'Relance J+3',
             self::ReminderJPlus7 => 'Relance J+7',
-            self::Receipt => 'Quittance',
+            self::Receipt => 'Reçu',
             self::PaymentOwner => 'Paiement reçu (propriétaire)',
             self::MonthlySummary => 'Résumé mensuel',
         };

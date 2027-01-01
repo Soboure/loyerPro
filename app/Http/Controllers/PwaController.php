@@ -22,7 +22,7 @@ class PwaController extends Controller
             'id' => '/',
             'name' => config('app.name').' · Gestion des loyers',
             'short_name' => config('app.name'),
-            'description' => 'Encaissez vos loyers par Mobile Money, quittances et rappels WhatsApp.',
+            'description' => 'Encaissez vos loyers par Mobile Money, reçus et rappels WhatsApp.',
             'lang' => 'fr',
             'dir' => 'ltr',
             'start_url' => '/tableau-de-bord?source=app',

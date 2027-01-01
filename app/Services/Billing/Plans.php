@@ -63,17 +63,17 @@ class Plans
     public const CARDS = [
         'essentiel' => [
             'tagline' => 'Pour ne plus relancer à la main',
-            'points' => ["Jusqu'à 5 logements", 'Quittances sur WhatsApp', 'Rappels automatiques aux locataires'],
+            'points' => ["Jusqu'à 5 logements", 'Reçus sur WhatsApp', 'Rappels automatiques aux locataires'],
             'missing' => ['Paiement en ligne', 'Gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
         ],
         'pro' => [
             'tagline' => 'Pour tout gérer, même à distance',
-            'points' => ["Jusqu'à 20 logements", 'Quittances sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', '1 gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
+            'points' => ["Jusqu'à 20 logements", 'Reçus sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', '1 gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
             'missing' => [],
         ],
         'premium' => [
             'tagline' => 'Pour les agences et plus de 20 logements',
-            'points' => ['Logements illimités', 'Quittances sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', 'Gestionnaires illimités', 'Résumé chaque mois', 'Exports PDF et Excel'],
+            'points' => ['Logements illimités', 'Reçus sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', 'Gestionnaires illimités', 'Résumé chaque mois', 'Exports PDF et Excel'],
             'missing' => [],
         ],
     ];
