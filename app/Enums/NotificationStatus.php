@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Suivi d'un message WhatsApp, mis à jour par WhatsAppWebhookController. */
 enum NotificationStatus: string
 {
     case Queued = 'queued';

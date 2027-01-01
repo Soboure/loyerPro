@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Rôle d'un compte. Les locataires n'ont pas de compte : ils utilisent des liens signés. */
 enum UserRole: string
 {
     case Owner = 'owner';

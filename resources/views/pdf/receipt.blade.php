@@ -2,8 +2,8 @@
     $payment = $receipt->payment;
     $due = $payment->due;
     $lease = $due->lease;
-    $month = \Illuminate\Support\Carbon::createFromFormat('!Y-m', $due->period)->locale('fr')->translatedFormat('F Y');
-    $f = fn ($n) => number_format($n, 0, ',', ' ').' FCFA';
+    $month = \App\Support\Format::month($due->period);
+    $f = fn ($n) => \App\Support\Format::amount($n).' FCFA';
 @endphp
 @php($tc = config('theme.palettes.'.\App\Support\Theme::current()))
 <!DOCTYPE html>

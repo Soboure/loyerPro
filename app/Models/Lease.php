@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** Bail : un locataire dans un logement, avec son loyer et son jour d'échéance. */
 #[Fillable(['owner_id', 'unit_id', 'tenant_id', 'rent_amount', 'due_day', 'deposit_amount', 'advance_months', 'start_date', 'end_date', 'status'])]
 class Lease extends Model
 {

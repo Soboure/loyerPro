@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** Reçu numéroté d'un paiement confirmé (le PDF s'intitule « Quittance de loyer »). */
 #[Fillable(['owner_id', 'payment_id', 'number', 'pdf_path', 'sent_at'])]
 class Receipt extends Model
 {

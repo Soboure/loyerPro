@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/** Réserve les pages /admin au super-admin. */
 class EnsureAdmin
 {
     public function handle(Request $request, Closure $next): Response

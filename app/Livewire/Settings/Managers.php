@@ -59,7 +59,7 @@ class Managers extends Component
             'permissions.*' => ['in:'.implode(',', array_keys(self::PERMISSIONS))],
         ]);
 
-        $phone = PhoneNumber::normalize($this->phone, PhoneNumber::localCountry(auth()->user()->phone));
+        $phone = PhoneNumber::normalizeFor(auth()->user(), $this->phone);
         if (! $phone) {
             $this->addError('phone', PhoneNumber::INVALID_MESSAGE);
 

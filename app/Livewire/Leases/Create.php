@@ -14,6 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
+/** Nouveau bail : un logement libre + un locataire (nouveau ou existant). */
 #[Title('Nouveau bail')]
 class Create extends Component
 {
@@ -94,7 +95,7 @@ class Create extends Component
         if ($this->tenantMode === 'existing') {
             $tenant = Tenant::findOrFail($this->tenantId);
         } else {
-            $phone = PhoneNumber::normalize($this->tenantPhone, PhoneNumber::localCountry(auth()->user()->phone));
+            $phone = PhoneNumber::normalizeFor(auth()->user(), $this->tenantPhone);
             if (! $phone) {
                 $this->addError('tenantPhone', PhoneNumber::INVALID_MESSAGE);
 

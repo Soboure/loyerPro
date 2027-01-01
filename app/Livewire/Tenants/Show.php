@@ -6,6 +6,7 @@ use App\Models\Due;
 use App\Models\Tenant;
 use Livewire\Component;
 
+/** Fiche d'un locataire : ses baux, ses échéances et son solde. */
 class Show extends Component
 {
     public Tenant $tenant;

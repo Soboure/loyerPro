@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** Locataire. Il n'a pas de compte ; whatsapp_opt_in = il accepte les messages. */
 #[Fillable(['owner_id', 'name', 'phone', 'whatsapp_opt_in', 'whatsapp_opt_in_at', 'notes'])]
 class Tenant extends Model
 {

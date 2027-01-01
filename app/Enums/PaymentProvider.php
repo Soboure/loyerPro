@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Moyens d'encaissement qu'un propriétaire peut configurer. */
 enum PaymentProvider: string
 {
     case Fedapay = 'fedapay';

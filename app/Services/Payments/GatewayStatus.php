@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+/** État d'un paiement relu chez le fournisseur, ramené à trois valeurs communes. */
 final class GatewayStatus
 {
     public const APPROVED = 'approved';

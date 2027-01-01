@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\User;
+
 /**
  * Normalise un numéro saisi en E.164.
  *
@@ -73,6 +75,12 @@ class PhoneNumber
             ?? (str_starts_with($digits, $country) ? self::national(substr($digits, strlen($country)), $country) : null);
 
         return $national === null ? null : '+'.$country.$national;
+    }
+
+    /** Numéro saisi par un propriétaire connecté (locataire, gestionnaire, MoMo), lu selon son pays. */
+    public static function normalizeFor(User $owner, ?string $input): ?string
+    {
+        return self::normalize($input, self::localCountry($owner->phone));
     }
 
     /** @return array<string, string> Indicatif => libellé, pour la liste « Pays » */

@@ -1,5 +1,5 @@
 @php
-    $fcfa = fn (int $n) => number_format($n, 0, ',', ' ');
+    $fcfa = fn (int $n) => \App\Support\Format::amount($n);
     $month = now()->locale('fr');
     $monthName = $month->translatedFormat('F Y');
     $ofMonth = (in_array($month->month, [4, 8, 10]) ? "d'" : 'de ').$month->translatedFormat('F Y');

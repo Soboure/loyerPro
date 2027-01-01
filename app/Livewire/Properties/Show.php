@@ -10,6 +10,7 @@ use App\Services\Billing\Plans;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
+/** Fiche d'un bien : ses informations et ses logements. */
 class Show extends Component
 {
     public Property $property;

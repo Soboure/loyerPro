@@ -75,7 +75,7 @@
                     <tr wire:key="unit-{{ $unit->id }}">
                         <td class="cell-title px-4 py-3 font-medium">{{ $unit->label }}</td>
                         <td data-label="Type" class="px-4 py-3 text-gray-600">{{ $unit->type->label() }}</td>
-                        <td data-label="Loyer" class="px-4 py-3 text-right tabular-nums">{{ number_format($unit->default_rent, 0, ',', ' ') }} F</td>
+                        <td data-label="Loyer" class="px-4 py-3 text-right tabular-nums">{{ \App\Support\Format::amount($unit->default_rent) }} F</td>
                         <td data-label="Statut" class="px-4 py-3">
                             <span @class([
                                 'rounded-full px-2 py-0.5 text-xs font-medium',

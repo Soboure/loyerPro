@@ -1,4 +1,4 @@
-@php($f = fn ($n) => number_format($n, 0, ',', ' ').' F')
+@php($f = fn ($n) => \App\Support\Format::amount($n).' F')
 <div>
     <h1 class="mb-4 text-2xl font-semibold sm:mb-6">Bonjour {{ auth()->user()->name }}</h1>
 
@@ -55,7 +55,7 @@
                             @if ($months->count() > 1)
                                 <span class="font-medium text-late">{{ $months->count() }} mois</span> ({{ $months->join(', ') }})
                             @else
-                                {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $row->periods->first())->translatedFormat('F Y') }}
+                                {{ \App\Support\Format::month($row->periods->first()) }}
                             @endif
                         </p>
                     </div>

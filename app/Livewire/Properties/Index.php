@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/** Liste des biens et ajout d'un bien. */
 #[Title('Mes biens')]
 class Index extends Component
 {

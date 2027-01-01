@@ -4,6 +4,7 @@ namespace App\Services\Exports;
 
 use App\Enums\PaymentStatus;
 use App\Models\Payment;
+use App\Support\Format;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -32,7 +33,7 @@ class CollectionsExport
                 $p->due->lease->tenant->name,
                 $p->due->lease->unit->label,
                 $p->due->lease->unit->property->name,
-                ucfirst(CarbonImmutable::createFromFormat('!Y-m', $p->due->period)->translatedFormat('F Y')),
+                ucfirst(Format::month($p->due->period)),
                 $p->method->label(),
                 (string) $p->provider_ref,
                 (int) $p->amount,

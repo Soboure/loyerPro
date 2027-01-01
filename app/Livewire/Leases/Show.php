@@ -9,6 +9,7 @@ use App\Models\Notification;
 use App\Models\Payment;
 use App\Services\Rent\LeaseManager;
 use App\Services\Rent\PaymentRecorder;
+use App\Support\Format;
 use App\Support\PayLink;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
@@ -18,6 +19,7 @@ use InvalidArgumentException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
+/** Fiche d'un bail : encaisser, confirmer un paiement MoMo, partager le lien de paiement, terminer le bail. */
 class Show extends Component
 {
     public Lease $lease;
@@ -104,7 +106,7 @@ class Show extends Component
 
         $this->paying = false;
         $this->newPaymentIds = $payments->pluck('id')->all();
-        $this->notice = number_format((int) $this->amount, 0, ',', ' ').' F encaissés. '
+        $this->notice = Format::amount((int) $this->amount).' F encaissés. '
             .($payments->count() > 1 ? $payments->count().' reçus créés.' : 'Reçu créé.');
     }
 

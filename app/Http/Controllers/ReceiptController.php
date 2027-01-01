@@ -7,6 +7,7 @@ use App\Services\Receipts\ReceiptPdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\URL;
 
+/** Affiche le PDF d'un reçu, pour le propriétaire connecté ou pour le locataire (lien signé). */
 class ReceiptController extends Controller
 {
     /** Propriétaire / gestionnaire connecté (global scope = isolation). */

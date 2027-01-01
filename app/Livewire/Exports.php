@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/** Page Exports : choix du mois et aperçu du total. */
 #[Title('Exports')]
 class Exports extends Component
 {

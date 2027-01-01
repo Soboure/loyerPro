@@ -9,6 +9,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
+/** Liste des locataires : recherche, ajout et modification. */
 #[Title('Locataires')]
 class Index extends Component
 {
@@ -65,7 +66,7 @@ class Index extends Component
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $phone = PhoneNumber::normalize($this->phone, PhoneNumber::localCountry(auth()->user()->phone));
+        $phone = PhoneNumber::normalizeFor(auth()->user(), $this->phone);
         if (! $phone) {
             $this->addError('phone', PhoneNumber::INVALID_MESSAGE);
 

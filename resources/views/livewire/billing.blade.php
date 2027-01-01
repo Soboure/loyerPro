@@ -1,4 +1,4 @@
-@php($f = fn ($n) => number_format($n, 0, ',', ' '))
+@php($f = fn ($n) => \App\Support\Format::amount($n))
 <div class="space-y-6">
     <h1 class="text-2xl font-semibold">⭐ Abonnement</h1>
 

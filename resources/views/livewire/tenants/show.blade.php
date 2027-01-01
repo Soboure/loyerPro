@@ -9,7 +9,7 @@
         </div>
         <div class="sm:text-right">
             <p class="text-sm text-gray-500">Reste dû à ce jour</p>
-            <p @class(['text-2xl font-semibold', 'text-late' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</p>
+            <p @class(['text-2xl font-semibold', 'text-late' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ \App\Support\Format::amount($balance) }} F</p>
         </div>
     </div>
 
@@ -27,7 +27,7 @@
                     <p class="text-sm text-gray-500">Depuis le {{ $lease->start_date->format('d/m/Y') }}@if ($lease->end_date) · jusqu'au {{ $lease->end_date->format('d/m/Y') }}@endif</p>
                 </div>
                 <div class="shrink-0 text-right text-sm">
-                    <p class="font-medium whitespace-nowrap">{{ number_format($lease->rent_amount, 0, ',', ' ') }} F / mois</p>
+                    <p class="font-medium whitespace-nowrap">{{ \App\Support\Format::amount($lease->rent_amount) }} F / mois</p>
                     <p class="text-gray-500">{{ $lease->status->label() }}</p>
                 </div>
             </a>

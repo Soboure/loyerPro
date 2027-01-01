@@ -15,6 +15,12 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schedule;
 
+/*
+|--------------------------------------------------------------------------
+| Commandes lancées par le planificateur (horaires en bas du fichier)
+|--------------------------------------------------------------------------
+*/
+
 Artisan::command('loyers:echeances {--mois= : Mois à générer au format AAAA-MM (par défaut : mois en cours)}', function (DueGenerator $generator) {
     $option = $this->option('mois');
 
@@ -32,9 +38,6 @@ Artisan::command('loyers:echeances {--mois= : Mois à générer au format AAAA-M
     return 0;
 })->purpose('Crée les échéances du mois pour chaque bail actif');
 
-// Cahier des charges : le 1er du mois à 6 h (fuseau de l'application, Africa/Porto-Novo).
-Schedule::command('loyers:echeances')->monthlyOn(1, '06:00')->withoutOverlapping();
-
 Artisan::command('loyers:rappels', function (RentMessages $messages) {
     $result = $messages->daily();
     $this->info("{$result['overdue']} échéance(s) passée(s) en retard, {$result['reminders']} rappel(s) envoyé(s).");
@@ -49,6 +52,20 @@ Artisan::command('loyers:resume {--mois= : Mois résumé au format AAAA-MM (par 
 Artisan::command('notifications:relancer', function (Messenger $messenger) {
     $this->info($messenger->retryFailed().' message(s) relancé(s).');
 })->purpose('Relance les messages WhatsApp échoués (3 tentatives au maximum)');
+
+Artisan::command('abonnements:expirer', function (SubscriptionManager $subscriptions) {
+    $this->info($subscriptions->expire().' abonnement(s) expiré(s).');
+})->purpose('Repasse au plan Découverte les abonnements arrivés à échéance');
+
+Artisan::command('abonnements:verifier', function (SubscriptionManager $subscriptions) {
+    $this->info($subscriptions->recheckPending().' abonnement(s) activé(s).');
+})->purpose('Relit les paiements SasPay en attente, au cas où un webhook ne serait pas arrivé');
+
+/*
+|--------------------------------------------------------------------------
+| Commandes à lancer à la main (support, mise en service)
+|--------------------------------------------------------------------------
+*/
 
 Artisan::command('loyerpro:admin {telephone : Numéro du super-admin} {--nom=Super admin}', function () {
     $phone = PhoneNumber::normalize($this->argument('telephone'));
@@ -92,28 +109,6 @@ Artisan::command('loyerpro:mot-de-passe {telephone : Numéro du compte}', functi
     return 0;
 })->purpose('Crée un lien pour choisir un nouveau mot de passe (mot de passe perdu, sans code SMS)');
 
-Artisan::command('abonnements:expirer', function (SubscriptionManager $subscriptions) {
-    $this->info($subscriptions->expire().' abonnement(s) expiré(s).');
-})->purpose('Repasse au plan Découverte les abonnements arrivés à échéance');
-
-Artisan::command('abonnements:verifier', function (SubscriptionManager $subscriptions) {
-    $this->info($subscriptions->recheckPending().' abonnement(s) activé(s).');
-})->purpose('Relit les paiements SasPay en attente, au cas où un webhook ne serait pas arrivé');
-
-Schedule::command('abonnements:verifier')->hourly()->withoutOverlapping();
-Schedule::command('abonnements:expirer')->dailyAt('00:10');
-Schedule::command('loyers:rappels')->dailyAt('08:00')->withoutOverlapping();
-Schedule::command('loyers:resume')->monthlyOn(10, '09:00')->withoutOverlapping();
-Schedule::command('notifications:relancer')->dailyAt('03:00')->withoutOverlapping();
-
-// Sauvegarde chiffrée de la base (spatie/laravel-backup, config/backup.php).
-// Sur Laravel Cloud, la base MySQL gérée est déjà sauvegardée chaque jour et le disque est temporaire.
-if (! laravel_cloud()) {
-    Schedule::command('backup:clean')->dailyAt('01:30');
-    Schedule::command('backup:run --only-db')->dailyAt('02:00');
-    Schedule::command('backup:monitor')->dailyAt('07:00');
-}
-
 Artisan::command('loyerpro:sms {telephone : Numéro qui recevra le SMS de test}', function (SmsSender $sms) {
     $phone = PhoneNumber::normalize($this->argument('telephone'));
     if (! $phone) {
@@ -134,3 +129,24 @@ Artisan::command('loyerpro:sms {telephone : Numéro qui recevra le SMS de test}'
 
     return 0;
 })->purpose('Envoie un vrai SMS de test avec le fournisseur configuré');
+
+/*
+|--------------------------------------------------------------------------
+| Planning (fuseau de l'application : Africa/Porto-Novo)
+|--------------------------------------------------------------------------
+*/
+
+Schedule::command('loyers:echeances')->monthlyOn(1, '06:00')->withoutOverlapping();
+Schedule::command('loyers:rappels')->dailyAt('08:00')->withoutOverlapping();
+Schedule::command('loyers:resume')->monthlyOn(10, '09:00')->withoutOverlapping();
+Schedule::command('notifications:relancer')->dailyAt('03:00')->withoutOverlapping();
+Schedule::command('abonnements:verifier')->hourly()->withoutOverlapping();
+Schedule::command('abonnements:expirer')->dailyAt('00:10');
+
+// Sauvegarde chiffrée de la base (spatie/laravel-backup, config/backup.php).
+// Sur Laravel Cloud, la base MySQL gérée est déjà sauvegardée chaque jour et le disque est temporaire.
+if (! laravel_cloud()) {
+    Schedule::command('backup:clean')->dailyAt('01:30');
+    Schedule::command('backup:run --only-db')->dailyAt('02:00');
+    Schedule::command('backup:monitor')->dailyAt('07:00');
+}

@@ -11,6 +11,7 @@ use App\Models\Unit;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/** Accueil du propriétaire : loyers du mois, retardataires, paiements à confirmer. */
 #[Title('Tableau de bord')]
 class Dashboard extends Component
 {
