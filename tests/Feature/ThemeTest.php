@@ -18,7 +18,7 @@ class ThemeTest extends TestCase
         $this->get('/')->assertSee('data-theme="vert"', false)->assertSee('/icons/vert/apple-touch-icon.png', false);
 
         config(['theme.default' => 'marine']);
-        $this->get('/')->assertSee('data-theme="marine"', false)->assertSee('#faf6f1');
+        $this->get('/')->assertSee('data-theme="marine"', false)->assertSee('#192b4b');
     }
 
     public function test_unknown_config_value_falls_back_to_ocre(): void
