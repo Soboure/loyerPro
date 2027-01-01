@@ -33,7 +33,7 @@ class AuthTest extends TestCase
         $this->get('/inscription')->assertOk();
         $this->get('/mot-de-passe-oublie')->assertOk();
         $this->get('/tableau-de-bord')->assertRedirect('/connexion');
-        $this->get('/')->assertOk()->assertSee('Commencer gratuitement')->assertSee('/inscription')->assertSee('/connexion');
+        $this->get('/')->assertOk()->assertSee('Créer mon compte gratuit')->assertSee('/inscription')->assertSee('/connexion');
     }
 
     public function test_owner_registers_with_phone_and_otp(): void
