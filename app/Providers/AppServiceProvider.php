@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\SmsSender;
 use App\Contracts\WhatsAppSender;
+use App\Services\Sms\BeemSmsSender;
 use App\Services\Sms\KyaSmsSender;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\ScreenSmsSender;
@@ -24,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SmsSender::class, fn () => match (config('services.sms.driver')) {
             'log' => new LogSmsSender,
             'screen' => new ScreenSmsSender,
+            'beem' => new BeemSmsSender,
             'kya' => new KyaSmsSender,
             default => throw new InvalidArgumentException('Driver SMS inconnu : '.config('services.sms.driver')),
         });
