@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\PropertyType;
 use App\Enums\UnitType;
+use App\Events\PaymentConfirmed;
 use App\Livewire\Leases\Create;
 use App\Livewire\Leases\Show;
 use App\Models\AuditLog;
@@ -22,6 +23,7 @@ use App\Services\Rent\LeaseManager;
 use App\Services\Rent\PaymentRecorder;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use InvalidArgumentException;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -193,6 +195,42 @@ class PaymentsTest extends TestCase
         $this->recorder()->record($this->lease, 30000, PaymentMethod::Cash, now());
 
         $this->get("/baux/{$this->lease->id}")->assertOk()->assertSee('Q-2027-000001')->assertSee('Espèces');
+    }
+
+    public function test_receipt_button_follows_the_payment_and_says_who_receives_it(): void
+    {
+        config(['whatsapp.driver' => 'cloud']);
+        Event::fake([PaymentConfirmed::class]);
+        $this->lease->tenant->update(['whatsapp_opt_in' => true]);
+
+        Livewire::test(Show::class, ['lease' => $this->lease])
+            ->call('startPayment')->set('amount', '30000')->call('recordPayment')
+            ->assertSee('Quittance créée.')
+            ->assertSee('Koffi reçoit la quittance automatiquement sur WhatsApp')
+            ->assertSee('Voir la quittance')
+            // Deux mois d'un coup : un bouton par mois.
+            ->call('startPayment')->set('amount', '60000')->call('recordPayment')
+            ->assertSee('2 quittances créées.')
+            ->assertSee('Quittance février 2027')->assertSee('Quittance mars 2027');
+    }
+
+    public function test_notice_tells_when_the_tenant_will_not_receive_the_receipt(): void
+    {
+        Livewire::test(Show::class, ['lease' => $this->lease])
+            ->call('startPayment')->call('recordPayment')
+            ->assertSee("Koffi n'a pas accepté WhatsApp", false)
+            ->assertDontSee('reçoit la quittance automatiquement');
+    }
+
+    public function test_receipt_buttons_on_each_month_of_lease_and_tenant_pages(): void
+    {
+        $this->recorder()->record($this->lease, 10000, PaymentMethod::Cash, now());
+        $this->recorder()->record($this->lease, 20000, PaymentMethod::Cash, now());
+
+        // Janvier payé en deux fois : deux quittances distinguées par leur montant.
+        foreach (["/baux/{$this->lease->id}", "/locataires/{$this->lease->tenant_id}"] as $url) {
+            $this->get($url)->assertOk()->assertSee('Quittance 10 000 F')->assertSee('Quittance 20 000 F');
+        }
     }
 
     public function test_assign_a_unit_from_a_tenant(): void

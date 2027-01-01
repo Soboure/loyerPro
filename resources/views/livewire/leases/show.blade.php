@@ -1,7 +1,22 @@
 <div>
     @if ($notice)
-        <div class="mb-4 flex items-center gap-2 rounded-xl bg-lime-100 px-4 py-3 text-base font-medium text-forest-800 ring-1 ring-lime-300">
-            <x-ui.icon name="check" class="h-6 w-6" /> {{ $notice }}
+        <div class="mb-4 rounded-xl bg-lime-100 px-4 py-3 text-forest-800 ring-1 ring-lime-300" role="status">
+            <p class="flex items-center gap-2 text-base font-medium"><x-ui.icon name="check" class="h-6 w-6" /> {{ $notice }}</p>
+            @if ($newReceipts->isNotEmpty())
+                @php($many = $newReceipts->count() > 1)
+                @if (! $lease->tenant->whatsapp_opt_in)
+                    <p class="mt-1 text-sm">{{ $lease->tenant->name }} n'a pas accepté WhatsApp : {{ $many ? 'les quittances ne lui sont pas envoyées' : 'la quittance ne lui est pas envoyée' }}.</p>
+                @elseif (config('whatsapp.driver') === 'log')
+                    <p class="mt-1 text-sm">Mode test : aucun message WhatsApp ne part vraiment. En service réel, {{ $lease->tenant->name }} reçoit {{ $many ? 'les quittances' : 'la quittance' }} automatiquement.</p>
+                @else
+                    <p class="mt-1 text-sm">{{ $lease->tenant->name }} reçoit {{ $many ? 'les quittances' : 'la quittance' }} automatiquement sur WhatsApp. Vous n'avez rien à envoyer.</p>
+                @endif
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach ($newReceipts as $payment)
+                        <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $many ? 'Quittance '.\Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') : 'Voir la quittance' }}</x-ui.receipt-button>
+                    @endforeach
+                </div>
+            @endif
         </div>
     @endif
     <a href="{{ route('properties.show', $lease->unit->property) }}" wire:navigate class="text-sm text-gray-500 hover:underline">← {{ $lease->unit->property->name }}</a>
@@ -130,11 +145,11 @@
                         <td data-label="Mode" class="px-4 py-3 text-gray-600">{{ $payment->method->label() }}</td>
                         <td data-label="Montant" class="px-4 py-3 text-right font-medium tabular-nums">{{ number_format($payment->amount, 0, ',', ' ') }} F</td>
                         <td data-label="Statut" class="px-4 py-3">{{ $payment->status->label() }}</td>
-                        <td data-label="Quittance" class="px-4 py-3 font-mono text-xs">
+                        <td class="cell-actions px-4 py-3">
                             @if ($payment->receipt)
-                                <a href="{{ route('receipts.show', $payment->receipt) }}" target="_blank" class="inline-flex min-h-11 items-center gap-1 text-forest-700 hover:underline sm:min-h-0">📄 {{ $payment->receipt->number }}</a>
+                                <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto" />
                             @else
-                                <span class="text-gray-400">—</span>
+                                <span class="hidden text-gray-400 sm:inline">—</span>
                             @endif
                         </td>
                     </tr>
