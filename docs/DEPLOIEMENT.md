@@ -143,7 +143,7 @@ sudo -u loyerpro php /var/www/loyerpro/artisan queue:restart
 | Paiements des propriétaires | `PAYMENTS_FAKE=false` (chaque propriétaire saisit ses clés dans **Encaissement**) | FedaPay / KKiaPay |
 | Abonnements LoyerPro | `PLATFORM_PAYMENT_PROVIDER`, `PLATFORM_PAYMENT_SECRET_KEY`, `PLATFORM_PAYMENT_PUBLIC_KEY`, `PLATFORM_PAYMENT_WEBHOOK_SECRET`, `PLATFORM_PAYMENT_SANDBOX=false` | votre compte marchand [SasPay](https://app.saspay.me) (`saspay`), FedaPay ou KKiaPay |
 | WhatsApp | `WHATSAPP_DRIVER=cloud`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN` (jeton permanent d'utilisateur système), `WHATSAPP_APP_SECRET`. `WHATSAPP_VERIFY_TOKEN` est déjà généré : recopiez-le chez Meta | Meta Business, 8 modèles à faire valider |
-| SMS (OTP) | `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER=LoyerPro` | [KYA SMS](https://app.kyasms.com/auth/signup/), rechargeable en Mobile Money. Test : `php artisan loyerpro:sms 01XXXXXXXX` |
+| SMS (OTP) | `SMS_DRIVER=beem`, `BEEM_SMS_USERNAME`, `BEEM_SMS_PASSWORD`, `BEEM_SMS_SENDER=LoyerPro` | [Beem Africa](https://login.beem.africa/), compte « Multicountry SMS » (port sortant 8443). Secours : [KYA SMS](https://app.kyasms.com/auth/signup/) avec `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER`. Test : `php artisan loyerpro:sms 01XXXXXXXX` |
 | E-mails d'alerte des sauvegardes | `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Brevo, Mailjet… (offres gratuites) |
 
 Testez une sauvegarde après avoir branché le stockage :
