@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** Échéance : le loyer d'un bail pour un mois (period = « 2027-03 »). */
 #[Fillable(['owner_id', 'lease_id', 'period', 'amount', 'amount_paid', 'due_date', 'status'])]
 class Due extends Model
 {
@@ -46,10 +47,5 @@ class Due extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
-    }
-
-    public function notifications(): HasMany
-    {
-        return $this->hasMany(Notification::class);
     }
 }

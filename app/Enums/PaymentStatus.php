@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** État d'un paiement de loyer. Seul « confirmé » compte et donne un reçu. */
 enum PaymentStatus: string
 {
     case Pending = 'pending';

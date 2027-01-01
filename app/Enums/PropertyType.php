@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Type de bien. */
 enum PropertyType: string
 {
     case Maison = 'maison';

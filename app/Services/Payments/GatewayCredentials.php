@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Models\PaymentAccount;
 
+/** Clés d'un compte marchand : celui d'un propriétaire (loyers) ou celui de LoyerPro (abonnements). */
 final class GatewayCredentials
 {
     public function __construct(

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** Accès donné par un propriétaire à un gestionnaire, avec ses permissions. */
 #[Fillable(['owner_id', 'manager_id', 'permissions'])]
 class ManagerAccess extends Model
 {

@@ -13,7 +13,7 @@
                 @endif
                 <div class="mt-3 flex flex-wrap gap-2">
                     @foreach ($newReceipts as $payment)
-                        <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $many ? 'Reçu '.\Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') : 'Voir le reçu' }}</x-ui.receipt-button>
+                        <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $many ? 'Reçu '.\App\Support\Format::month($payment->due->period) : 'Voir le reçu' }}</x-ui.receipt-button>
                     @endforeach
                 </div>
             @endif
@@ -35,16 +35,16 @@
         </div>
 
         <dl class="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-5">
-            <div><dt class="text-gray-500">Loyer</dt><dd class="font-semibold">{{ number_format($lease->rent_amount, 0, ',', ' ') }} F</dd></div>
+            <div><dt class="text-gray-500">Loyer</dt><dd class="font-semibold">{{ \App\Support\Format::amount($lease->rent_amount) }} F</dd></div>
             <div><dt class="text-gray-500">Échéance</dt><dd class="font-semibold">le {{ $lease->due_day }} du mois</dd></div>
-            <div><dt class="text-gray-500">Caution</dt><dd class="font-semibold">{{ number_format($lease->deposit_amount, 0, ',', ' ') }} F</dd></div>
+            <div><dt class="text-gray-500">Caution</dt><dd class="font-semibold">{{ \App\Support\Format::amount($lease->deposit_amount) }} F</dd></div>
             <div><dt class="text-gray-500">Mois d'avance</dt><dd class="font-semibold">{{ $lease->advance_months }}</dd></div>
             <div><dt class="text-gray-500">Période</dt><dd class="font-semibold">{{ $lease->start_date->format('d/m/Y') }}@if ($lease->end_date) → {{ $lease->end_date->format('d/m/Y') }}@endif</dd></div>
         </dl>
 
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
             <p class="text-sm">Reste dû à ce jour :
-                <strong @class(['text-late' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ number_format($balance, 0, ',', ' ') }} F</strong>
+                <strong @class(['text-late' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ \App\Support\Format::amount($balance) }} F</strong>
             </p>
             <div class="flex flex-wrap gap-2">
             @if ($balance > 0 || $dues->contains(fn ($d) => $d->remaining() > 0))
@@ -95,7 +95,7 @@
         <div class="mb-8 space-y-2">
             @foreach ($pending as $payment)
                 <div wire:key="pending-{{ $payment->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
-                    <p class="text-sm">{{ number_format($payment->amount, 0, ',', ' ') }} F par {{ $payment->method->label() }} pour {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') }}@if ($payment->provider_ref) · réf. {{ $payment->provider_ref }}@endif</p>
+                    <p class="text-sm">{{ \App\Support\Format::amount($payment->amount) }} F par {{ $payment->method->label() }} pour {{ \App\Support\Format::month($payment->due->period) }}@if ($payment->provider_ref) · réf. {{ $payment->provider_ref }}@endif</p>
                     @can('confirmPayment', $lease)
                         <div class="flex w-full flex-wrap gap-2 sm:w-auto">
                             <x-ui.button type="button" wire:click="confirmPayment({{ $payment->id }})" icon="check" class="!px-5 !py-3 !text-base">J'ai reçu l'argent</x-ui.button>
@@ -135,9 +135,9 @@
                 @forelse ($payments as $payment)
                     <tr wire:key="payment-{{ $payment->id }}">
                         <td data-label="Date" class="px-4 py-3 text-gray-600">{{ $payment->paid_at?->format('d/m/Y') ?? '—' }}</td>
-                        <td data-label="Mois" class="px-4 py-3">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y') }}</td>
+                        <td data-label="Mois" class="px-4 py-3">{{ \App\Support\Format::month($payment->due->period) }}</td>
                         <td data-label="Mode" class="px-4 py-3 text-gray-600">{{ $payment->method->label() }}</td>
-                        <td data-label="Montant" class="px-4 py-3 text-right font-medium tabular-nums">{{ number_format($payment->amount, 0, ',', ' ') }} F</td>
+                        <td data-label="Montant" class="px-4 py-3 text-right font-medium tabular-nums">{{ \App\Support\Format::amount($payment->amount) }} F</td>
                         <td data-label="Statut" class="px-4 py-3">{{ $payment->status->label() }}</td>
                         <td class="cell-actions px-4 py-3">
                             @if ($payment->receipt)

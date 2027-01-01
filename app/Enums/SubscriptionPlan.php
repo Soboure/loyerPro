@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Forfaits LoyerPro. Prix, limites et contenu : App\Services\Billing\Plans. */
 enum SubscriptionPlan: string
 {
     case Decouverte = 'decouverte';

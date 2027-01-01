@@ -12,9 +12,9 @@ use App\Models\Payment;
 use App\Models\Receipt;
 use App\Models\User;
 use App\Services\Billing\Plans;
+use App\Support\Format;
 use App\Support\PayLink;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Carbon;
 
 /**
  * Messages WhatsApp métier : bienvenue, rappels, quittance, paiement reçu, résumé mensuel.
@@ -31,16 +31,6 @@ class RentMessages
     ];
 
     public function __construct(private Messenger $messenger) {}
-
-    public static function money(int $amount): string
-    {
-        return number_format($amount, 0, ',', ' ');
-    }
-
-    public static function month(string $period): string
-    {
-        return Carbon::createFromFormat('!Y-m', $period)->translatedFormat('F Y');
-    }
 
     public function welcome(Lease $lease): void
     {
@@ -84,7 +74,7 @@ class RentMessages
                 if (! $lease || $lease->status !== LeaseStatus::Active || ! $lease->tenant?->whatsapp_opt_in) {
                     return;
                 }
-                if (! $this->ownerAllows($lease->owner_id, 'reminders')) {
+                if (! Plans::ownerHas($lease->owner_id, 'reminders')) {
                     return;
                 }
 
@@ -96,8 +86,8 @@ class RentMessages
 
                 $sent = $this->messenger->send($kind, $lease->tenant->phone, $lease->owner_id, [
                     $lease->tenant->name,
-                    self::month($due->period),
-                    self::money($due->remaining()),
+                    Format::month($due->period),
+                    Format::amount($due->remaining()),
                     $due->due_date->translatedFormat('j F'),
                     PayLink::for($lease),
                 ], "due:{$due->id}:{$kind->value}", $due->id);
@@ -126,8 +116,8 @@ class RentMessages
         if ($lease->tenant->whatsapp_opt_in) {
             $this->messenger->send(NotificationKind::Receipt, $lease->tenant->phone, $lease->owner_id, [
                 $lease->tenant->name,
-                self::money($payment->amount),
-                self::month($due->period),
+                Format::amount($payment->amount),
+                Format::month($due->period),
                 $receipt->number,
             ], "receipt:{$receipt->id}", $due->id, [
                 'link' => ReceiptController::publicUrl($receipt),
@@ -137,17 +127,17 @@ class RentMessages
 
         $this->messenger->send(NotificationKind::PaymentOwner, $lease->owner->phone, $lease->owner_id, [
             $lease->tenant->name,
-            self::money($payment->amount),
-            self::month($due->period),
+            Format::amount($payment->amount),
+            Format::month($due->period),
             $lease->unit->label,
-            self::money($due->remaining()),
+            Format::amount($due->remaining()),
         ], "payment_owner:{$payment->id}", $due->id);
     }
 
     /** Résumé mensuel (le 10 à 9 h) : recouvrement du mois et arriérés par locataire. */
     public function monthlySummary(User $owner, CarbonImmutable $month): bool
     {
-        if (! $this->ownerAllows($owner->id, 'monthly_summary')) {
+        if (! Plans::ownerHas($owner->id, 'monthly_summary')) {
             return false;
         }
 
@@ -170,21 +160,15 @@ class RentMessages
             ->map(fn ($items) => (int) $items->sum(fn ($d) => $d->remaining()))
             ->sortDesc();
 
-        $list = $late->isEmpty() ? 'personne 👍' : $late->take(8)->map(fn ($amount, $name) => "{$name} ".self::money($amount).' F')->implode(' ; ');
+        $list = $late->isEmpty() ? 'personne 👍' : $late->take(8)->map(fn ($amount, $name) => "{$name} ".Format::amount($amount).' F')->implode(' ; ');
 
         return (bool) $this->messenger->send(NotificationKind::MonthlySummary, $owner->phone, $owner->id, [
-            self::month($period),
-            self::money($collected),
-            self::money($expected),
+            Format::month($period),
+            Format::amount($collected),
+            Format::amount($expected),
             (string) ($expected > 0 ? (int) round($collected * 100 / $expected) : 0),
-            self::money((int) $late->sum()),
+            Format::amount((int) $late->sum()),
             $list,
         ], "summary:{$owner->id}:{$period}");
-    }
-
-    /** Fonctions réservées à certains abonnements (voir App\Services\Billing\Plans). */
-    private function ownerAllows(int $ownerId, string $feature): bool
-    {
-        return Plans::ownerHas($ownerId, $feature);
     }
 }

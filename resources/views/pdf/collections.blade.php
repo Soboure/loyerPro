@@ -23,12 +23,12 @@
         <thead><tr>@foreach ($headers as $i => $h)<th class="{{ $i === 7 ? 'r' : '' }}">{{ $h }}</th>@endforeach</tr></thead>
         <tbody>
             @forelse ($rows as $row)
-                <tr>@foreach ($row as $i => $cell)<td class="{{ $i === 7 ? 'r' : '' }}">{{ $i === 7 ? number_format($cell, 0, ',', ' ') : $cell }}</td>@endforeach</tr>
+                <tr>@foreach ($row as $i => $cell)<td class="{{ $i === 7 ? 'r' : '' }}">{{ $i === 7 ? \App\Support\Format::amount($cell) : $cell }}</td>@endforeach</tr>
             @empty
                 <tr><td colspan="9" class="muted">Aucun encaissement ce mois-ci.</td></tr>
             @endforelse
         </tbody>
-        <tfoot><tr><td colspan="7">Total</td><td class="r">{{ number_format($total, 0, ',', ' ') }} F</td><td></td></tr></tfoot>
+        <tfoot><tr><td colspan="7">Total</td><td class="r">{{ \App\Support\Format::amount($total) }} F</td><td></td></tr></tfoot>
     </table>
     <div class="foot">Généré avec LoyerPro</div>
 </body>

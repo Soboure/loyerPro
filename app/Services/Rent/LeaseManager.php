@@ -18,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
+/** Début et fin d'un bail, avec tout ce qui en découle (logement, échéances, mois d'avance). */
 class LeaseManager
 {
     public function __construct(private DueGenerator $dues) {}

@@ -16,17 +16,17 @@
         <tbody class="divide-y divide-gray-100">
             @forelse ($dues as $due)
                 <tr wire:key="due-{{ $due->id }}">
-                    <td class="cell-title px-4 py-3 font-medium">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $due->period)->translatedFormat('F Y') }}</td>
+                    <td class="cell-title px-4 py-3 font-medium">{{ \App\Support\Format::month($due->period) }}</td>
                     @if ($showUnit)<td data-label="Logement" class="px-4 py-3 text-gray-600">{{ $due->lease->unit->label }}</td>@endif
                     <td data-label="Échéance" class="px-4 py-3 text-gray-600">{{ $due->due_date->format('d/m/Y') }}</td>
-                    <td data-label="Montant" class="px-4 py-3 text-right tabular-nums">{{ number_format($due->amount, 0, ',', ' ') }} F</td>
-                    <td data-label="Payé" class="px-4 py-3 text-right tabular-nums">{{ number_format($due->amount_paid, 0, ',', ' ') }} F</td>
+                    <td data-label="Montant" class="px-4 py-3 text-right tabular-nums">{{ \App\Support\Format::amount($due->amount) }} F</td>
+                    <td data-label="Payé" class="px-4 py-3 text-right tabular-nums">{{ \App\Support\Format::amount($due->amount_paid) }} F</td>
                     <td data-label="Statut" class="px-4 py-3"><x-ui.due-status :status="$due->status" /></td>
                     @php($paid = $due->payments->filter(fn ($p) => $p->receipt))
                     <td class="cell-actions px-4 py-3">@if ($paid->isNotEmpty())<div class="flex flex-wrap gap-2">
                         @foreach ($paid as $payment)
                             {{-- Mois payé en plusieurs fois : une quittance par versement, distinguée par son montant. --}}
-                            <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $paid->count() > 1 ? 'Reçu '.number_format($payment->amount, 0, ',', ' ').' F' : 'Voir le reçu' }}</x-ui.receipt-button>
+                            <x-ui.receipt-button :href="route('receipts.show', $payment->receipt)" :number="$payment->receipt->number" class="w-full sm:w-auto">{{ $paid->count() > 1 ? 'Reçu '.\App\Support\Format::amount($payment->amount).' F' : 'Voir le reçu' }}</x-ui.receipt-button>
                         @endforeach
                     </div>@endif</td>
                 </tr>

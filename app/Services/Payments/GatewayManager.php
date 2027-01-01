@@ -5,6 +5,7 @@ namespace App\Services\Payments;
 use App\Contracts\PaymentGateway;
 use InvalidArgumentException;
 
+/** Choisit la passerelle de paiement selon le fournisseur ; PAYMENTS_FAKE=true les remplace toutes par FakeGateway. */
 class GatewayManager
 {
     public function for(string $provider): PaymentGateway

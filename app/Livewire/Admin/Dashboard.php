@@ -15,6 +15,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Services\Billing\Plans;
 use App\Services\Notifications\Messenger;
+use App\Support\Format;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -85,8 +86,8 @@ class Dashboard extends Component
                 'Propriétaires' => User::where('role', UserRole::Owner)->count(),
                 'Logements' => Unit::withoutGlobalScopes()->count(),
                 'Abonnés payants' => $active->where('amount', '>', 0)->count(),
-                'Revenu mensuel (F)' => number_format($mrr, 0, ',', ' '),
-                'Loyers encaissés ce mois (F)' => number_format((int) Payment::withoutGlobalScopes()->where('status', 'confirmed')->where('paid_at', '>=', now()->startOfMonth())->sum('amount'), 0, ',', ' '),
+                'Revenu mensuel (F)' => Format::amount($mrr),
+                'Loyers encaissés ce mois (F)' => Format::amount((int) Payment::withoutGlobalScopes()->where('status', 'confirmed')->where('paid_at', '>=', now()->startOfMonth())->sum('amount')),
                 'Messages WhatsApp ce mois' => Notification::withoutGlobalScopes()->where('created_at', '>=', now()->startOfMonth())->count(),
             ],
             'owners' => $owners,

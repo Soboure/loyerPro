@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Type de logement. */
 enum UnitType: string
 {
     case EntrerCoucher = 'entrer_coucher';

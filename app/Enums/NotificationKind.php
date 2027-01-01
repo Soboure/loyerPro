@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Messages WhatsApp envoyés par LoyerPro. Textes : config/whatsapp.php ; envoi : RentMessages. */
 enum NotificationKind: string
 {
     case Welcome = 'welcome';

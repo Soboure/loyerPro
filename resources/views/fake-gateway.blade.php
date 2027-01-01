@@ -10,7 +10,7 @@
         <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-600">Mode test · aucun argent réel</p>
         <h1 class="mb-4 text-xl font-semibold">Passerelle Mobile Money simulée</h1>
         <p class="text-sm text-gray-600">{{ $transaction['description'] }}</p>
-        <p class="my-4 text-3xl font-bold">{{ number_format($transaction['amount'], 0, ',', ' ') }} F</p>
+        <p class="my-4 text-3xl font-bold">{{ \App\Support\Format::amount($transaction['amount']) }} F</p>
         <form method="POST" action="{{ route('fake-gateway.complete', $reference) }}" class="space-y-3">
             @csrf
             <button name="approve" value="1" class="w-full rounded-xl bg-action py-3 text-lg font-semibold text-on-action">✔ Simuler un paiement réussi</button>

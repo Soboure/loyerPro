@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+/** Réponse d'un fournisseur à l'ouverture d'un paiement. */
 final class CheckoutResult
 {
     public function __construct(

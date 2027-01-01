@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/** Paiement d'une échéance. Toujours créé par PaymentRecorder ou LeaseManager. */
 #[Fillable(['owner_id', 'due_id', 'amount', 'method', 'provider', 'provider_ref', 'status', 'paid_at', 'confirmed_by', 'confirmed_at'])]
 class Payment extends Model
 {

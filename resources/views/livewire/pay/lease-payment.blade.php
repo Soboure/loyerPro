@@ -1,4 +1,4 @@
-@php($f = fn ($n) => number_format($n, 0, ',', ' ').' F')
+@php($f = fn ($n) => \App\Support\Format::amount($n).' F')
 <div class="space-y-5">
     <div class="text-center">
         <p class="text-sm text-gray-500">{{ $lease->tenant->name }} · {{ $lease->unit->label }}, {{ $lease->unit->property->name }}</p>
@@ -12,7 +12,7 @@
         </div>
     @else
         <div class="rounded-2xl bg-cream p-5 text-center ring-1 ring-gray-200">
-            <p class="text-sm text-gray-500">Loyer de {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $due->period)->translatedFormat('F Y') }}</p>
+            <p class="text-sm text-gray-500">Loyer de {{ \App\Support\Format::month($due->period) }}</p>
             <p class="mt-1 text-4xl font-bold">{{ $f($due->remaining()) }}</p>
             @if ($totalDue > $due->remaining())
                 <p class="mt-1 text-sm text-late">Total en retard : {{ $f($totalDue) }}</p>
@@ -76,7 +76,7 @@
                 @foreach ($receipts as $r)
                     <li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 p-4">
                         <div>
-                            <p class="font-semibold">{{ ucfirst(\Illuminate\Support\Carbon::createFromFormat('!Y-m', $r['period'])->translatedFormat('F Y')) }}</p>
+                            <p class="font-semibold">{{ ucfirst(\App\Support\Format::month($r['period'])) }}</p>
                             <p class="text-sm text-gray-500">{{ $f($r['amount']) }} payés</p>
                         </div>
                         <x-ui.receipt-button :href="$r['url']" :number="$r['number']" class="w-full" />

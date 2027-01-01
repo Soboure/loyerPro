@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** État d'un abonnement LoyerPro. */
 enum SubscriptionStatus: string
 {
     case Pending = 'pending';

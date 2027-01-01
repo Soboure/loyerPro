@@ -13,6 +13,7 @@ use App\Models\Payment;
 use App\Models\PaymentAccount;
 use App\Models\Receipt;
 use App\Services\Payments\GatewayStatus;
+use App\Support\Format;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,7 @@ class PaymentRecorder
             $outstanding = (int) $dues->sum(fn (Due $d) => $d->remaining());
 
             if ($amount <= 0 || $amount > $outstanding) {
-                throw new InvalidArgumentException('Le montant doit être compris entre 1 et '.number_format($outstanding, 0, ',', ' ').' F (reste dû).');
+                throw new InvalidArgumentException('Le montant doit être compris entre 1 et '.Format::amount($outstanding).' F (reste dû).');
             }
 
             $payments = collect();
@@ -126,7 +127,7 @@ class PaymentRecorder
     public function declareMomoDirect(Due $due, int $amount, ?string $reference = null): Payment
     {
         if ($amount <= 0 || $amount > $due->remaining()) {
-            throw new InvalidArgumentException('Le montant doit être compris entre 1 et '.number_format($due->remaining(), 0, ',', ' ').' F.');
+            throw new InvalidArgumentException('Le montant doit être compris entre 1 et '.Format::amount($due->remaining()).' F.');
         }
 
         return $due->payments()->create([

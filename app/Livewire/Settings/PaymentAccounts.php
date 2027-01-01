@@ -6,9 +6,11 @@ use App\Enums\PaymentProvider;
 use App\Models\PaymentAccount;
 use App\Services\Billing\Plans;
 use App\Support\PhoneNumber;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/** Réglages d'encaissement : numéro MoMo du propriétaire et compte FedaPay / KKiaPay. */
 #[Title('Encaissement')]
 class PaymentAccounts extends Component
 {
@@ -33,7 +35,7 @@ class PaymentAccounts extends Component
         $momo = PaymentAccount::firstWhere('provider', PaymentProvider::MomoDirect);
         $this->momoNumber = $momo?->momo_number ?? auth()->user()->phone;
 
-        if ($online = PaymentAccount::whereIn('provider', [PaymentProvider::Fedapay, PaymentProvider::Kkiapay])->first()) {
+        if ($online = $this->onlineAccounts()->first()) {
             $this->provider = $online->provider->value;
             $this->publicKey = (string) $online->public_key;
             $this->sandbox = (bool) $online->sandbox;
@@ -42,7 +44,7 @@ class PaymentAccounts extends Component
 
     public function saveMomo(): void
     {
-        $phone = PhoneNumber::normalize($this->momoNumber, PhoneNumber::localCountry(auth()->user()->phone));
+        $phone = PhoneNumber::normalizeFor(auth()->user(), $this->momoNumber);
         if (! $phone) {
             $this->addError('momoNumber', PhoneNumber::INVALID_MESSAGE);
 
@@ -73,7 +75,7 @@ class PaymentAccounts extends Component
         ], [], ['provider' => 'fournisseur', 'secretKey' => 'clé secrète', 'publicKey' => 'clé publique', 'webhookSecret' => 'secret du webhook']);
 
         // Un seul compte connecté à la fois : on remplace l'éventuel autre fournisseur.
-        PaymentAccount::whereIn('provider', ['fedapay', 'kkiapay'])->where('provider', '!=', $this->provider)->delete();
+        $this->onlineAccounts()->where('provider', '!=', $this->provider)->delete();
 
         PaymentAccount::updateOrCreate(
             ['owner_id' => auth()->id(), 'provider' => $this->provider],
@@ -91,14 +93,20 @@ class PaymentAccounts extends Component
 
     public function disconnect(): void
     {
-        PaymentAccount::whereIn('provider', ['fedapay', 'kkiapay'])->delete();
+        $this->onlineAccounts()->delete();
         $this->reset(['provider', 'secretKey', 'publicKey', 'webhookSecret']);
         $this->notice = 'Compte déconnecté.';
     }
 
+    /** Compte marchand connecté (FedaPay ou KKiaPay), par opposition au MoMo direct. */
+    private function onlineAccounts(): Builder
+    {
+        return PaymentAccount::whereIn('provider', [PaymentProvider::Fedapay, PaymentProvider::Kkiapay]);
+    }
+
     public function render()
     {
-        $online = PaymentAccount::whereIn('provider', ['fedapay', 'kkiapay'])->first();
+        $online = $this->onlineAccounts()->first();
 
         return view('livewire.settings.payment-accounts', [
             'online' => $online,

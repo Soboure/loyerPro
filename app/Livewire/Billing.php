@@ -17,6 +17,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use RuntimeException;
 
+/** Page Abonnement : forfait actuel, choix d'une offre et paiement. */
 #[Title('Abonnement')]
 class Billing extends Component
 {

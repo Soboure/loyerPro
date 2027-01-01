@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/** Abonnement d'un propriétaire à LoyerPro. Géré par SubscriptionManager. */
 #[Fillable(['owner_id', 'plan', 'billing_cycle', 'units_count', 'amount', 'provider_ref', 'status', 'expires_at'])]
 class Subscription extends Model
 {

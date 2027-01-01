@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** État d'une échéance (le loyer d'un mois). */
 enum DueStatus: string
 {
     case Upcoming = 'upcoming';

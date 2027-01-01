@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Façon dont le locataire a payé. « Lien » = paiement en ligne FedaPay / KKiaPay ; « direct » = envoi sur le numéro du propriétaire. */
 enum PaymentMethod: string
 {
     case MomoLink = 'momo_link';

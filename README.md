@@ -60,6 +60,8 @@ Les quittances et messages sont envoyés par la file d'attente : `composer run d
 
 Créer le super-admin en production : `php artisan loyerpro:admin 0190000000`.
 
+Se repérer dans le code : [docs/CODE.md](docs/CODE.md).
+
 Mise en production : [Laravel Cloud](docs/LARAVEL-CLOUD.md) (sans serveur à gérer) ou [VPS](docs/DEPLOIEMENT.md).
 
 ## Échéances mensuelles

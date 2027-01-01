@@ -9,6 +9,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/** Connexion par numéro et mot de passe, bloquée une minute après 5 erreurs. */
 #[Layout('layouts::guest')]
 #[Title('Connexion')]
 class Login extends Component

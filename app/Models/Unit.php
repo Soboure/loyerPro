@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/** Logement à louer dans un bien (chambre, appartement…). */
 #[Fillable(['owner_id', 'property_id', 'label', 'type', 'default_rent', 'status'])]
 class Unit extends Model
 {

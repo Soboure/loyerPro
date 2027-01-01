@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Canal d'envoi d'un message. */
 enum NotificationChannel: string
 {
     case Whatsapp = 'whatsapp';

@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Logement libre ou occupé : suit les baux (LeaseManager), ne se saisit pas à la main. */
 enum UnitStatus: string
 {
     case Free = 'free';

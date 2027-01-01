@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/** Téléchargement des encaissements d'un mois, en Excel ou PDF. */
 class ExportController extends Controller
 {
     public function collections(Request $request, string $format, CollectionsExport $export): Response

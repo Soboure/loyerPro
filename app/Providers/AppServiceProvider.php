@@ -15,11 +15,9 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 
+/** Choisit les pilotes SMS et WhatsApp selon .env, et règle la langue et le HTTPS. */
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         $this->app->bind(SmsSender::class, fn () => match (config('services.sms.driver')) {
@@ -37,9 +35,6 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         // Noms des mois en français (« décembre 2026 »).

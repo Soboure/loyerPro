@@ -5,7 +5,7 @@
         <x-ui.select label="Mois" name="month" :options="$months" live />
 
         <div class="rounded-xl bg-cream p-4 text-center">
-            <p class="text-3xl font-bold">{{ number_format($total, 0, ',', ' ') }} F</p>
+            <p class="text-3xl font-bold">{{ \App\Support\Format::amount($total) }} F</p>
             <p class="text-sm text-gray-500">{{ $count }} paiement(s) encaissé(s)</p>
         </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** État d'un bail. */
 enum LeaseStatus: string
 {
     case Active = 'active';

@@ -78,14 +78,6 @@ class Plans
         ],
     ];
 
-    public const FEATURE_LABELS = [
-        'reminders' => 'Rappels WhatsApp automatiques',
-        'monthly_summary' => 'Résumé mensuel',
-        'exports' => 'Exports PDF / Excel',
-        'online_payments' => 'Paiement en ligne (FedaPay / KKiaPay)',
-        'managers' => 'Gestionnaire délégué',
-    ];
-
     public static function price(SubscriptionPlan $plan, BillingCycle $cycle = BillingCycle::Monthly): int
     {
         if ($plan === SubscriptionPlan::Decouverte) {

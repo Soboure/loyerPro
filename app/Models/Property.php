@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** Bien : une maison ou un immeuble, qui contient des logements. */
 #[Fillable(['owner_id', 'name', 'city', 'district', 'address', 'type'])]
 class Property extends Model
 {
