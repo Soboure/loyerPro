@@ -31,8 +31,8 @@ Comptes de démo (après `php artisan migrate:fresh --seed`) :
 - propriétaire (plan Pro) : **01 90 00 00 01** / **password**
 - super-admin (back-office `/admin`) : **01 90 00 00 00** / **password**
 
-En développement, les SMS ne partent pas : avec `SMS_DRIVER=log`, le code OTP est écrit dans
-`storage/logs/laravel.log` (et s'affiche dans le terminal de `composer run dev`).
+On s'inscrit puis on se connecte avec son numéro et son mot de passe, sans code SMS (`AUTH_OTP=false`).
+Mot de passe perdu : `php artisan loyerpro:mot-de-passe 01XXXXXXXX` crée un lien pour en choisir un nouveau.
 
 En local, le cache et les files d'attente utilisent la base de données (`CACHE_STORE=database`,
 `QUEUE_CONNECTION=database`) : Redis n'est pas nécessaire. En production, passer ces deux valeurs à
@@ -44,7 +44,7 @@ Tout fonctionne en local sans clé :
 - **Paiement en ligne** : `PAYMENTS_FAKE=true` remplace FedaPay / KKiaPay par une page « Simuler un paiement réussi / refusé ».
   Ouvrez un bail, copiez le **lien de paiement du locataire** et ouvrez-le dans une fenêtre privée.
 - **WhatsApp** : `WHATSAPP_DRIVER=log`, chaque message (rappel, quittance, résumé) est écrit dans `storage/logs/laravel.log`.
-- **SMS (OTP)** : `SMS_DRIVER=log`, même fichier.
+- **Codes SMS (OTP)** : coupés par défaut. `AUTH_OTP=true` les rallume ; avec `SMS_DRIVER=log`, ils sont écrits dans le même fichier.
 - **Quittances PDF** : stockées dans `storage/app/private/receipts`.
 
 Les quittances et messages sont envoyés par la file d'attente : `composer run dev` lance déjà `queue:listen`.

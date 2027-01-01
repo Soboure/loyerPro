@@ -19,7 +19,7 @@ Durée : environ 1 heure.
 - **Carte bancaire demandée à l'inscription**, pour vérifier votre identité. Oracle bloque une petite somme puis la rend ; rien n'est facturé tant que le compte reste « Free Tier ». **Ne cliquez jamais sur « Upgrade to Pay As You Go »**. Les cartes prépayées ou virtuelles sont souvent refusées : utilisez une carte Visa/Mastercard bancaire.
 - **« Out of host capacity »** : les serveurs gratuits ARM sont parfois épuisés. Réessayez plus tard ou dans un autre « Availability Domain ». Solution de repli : la forme `VM.Standard.E2.1.Micro` (1 Go de mémoire, gratuite aussi), plus lente mais suffisante pour tester.
 - **Serveur inactif 7 jours = arrêté par Oracle.** Il suffit de le redémarrer dans la console (Compute › Instances › Start). Rien n'est perdu.
-- **Serveur de TEST uniquement** : le code SMS s'affiche à l'écran, donc n'y mettez pas de vrais locataires.
+- **Serveur de TEST uniquement** : les paiements sont simulés, donc n'y mettez pas de vrais locataires.
 
 ---
 
@@ -85,7 +85,7 @@ curl -fsSL https://raw.githubusercontent.com/Soboure/loyerPro/main/deploy/script
 bash install.sh loyerpro-test.duckdns.org vous@exemple.com test
 ```
 
-Le mot **`test`** à la fin active le mode serveur de test : un bandeau jaune « Serveur de test » apparaît, et le code SMS d'inscription s'affiche directement à l'écran. Comptez 10 à 15 minutes.
+Le mot **`test`** à la fin active le mode serveur de test : un bandeau jaune « Serveur de test » apparaît. L'inscription se fait sans code SMS. Comptez 10 à 15 minutes.
 
 À la fin, notez le mot de passe des sauvegardes et les 3 secrets GitHub affichés.
 

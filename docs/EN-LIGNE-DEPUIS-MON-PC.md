@@ -24,7 +24,7 @@ powershell -ExecutionPolicy Bypass -File scripts\en-ligne.ps1
 Le script fait tout :
 
 1. il installe `cloudflared` la première fois (avec winget) ;
-2. il passe en mode test (`SMS_DRIVER=screen` dans `.env`) : le code SMS d'inscription s'affiche à l'écran ;
+2. il passe en mode test (`SMS_DRIVER=screen` dans `.env`) : un bandeau « Serveur de test » s'affiche, et les codes SMS aussi si `AUTH_OTP=true` ;
 3. il compile le CSS et le JS (`npm run build`) ;
 4. il démarre l'application et la file d'attente (quittances PDF, messages) ;
 5. il ouvre le tunnel.

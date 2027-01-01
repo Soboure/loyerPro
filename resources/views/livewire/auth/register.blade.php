@@ -2,15 +2,17 @@
     <h1 class="mb-1 text-xl font-semibold">Créer un compte propriétaire</h1>
 
     @if ($step === 'details')
-        <p class="mb-5 text-sm text-gray-500">Un code de vérification vous sera envoyé par SMS.</p>
-        <form wire:submit="sendCode" class="space-y-4">
+        <p class="mb-5 text-sm text-gray-500">
+            {{ config('auth.otp') ? 'Un code de vérification vous sera envoyé par SMS.' : 'Vous vous connecterez ensuite avec votre numéro et votre mot de passe.' }}
+        </p>
+        <form wire:submit="submit" class="space-y-4">
             <x-ui.input label="Nom complet" name="name" autocomplete="name" />
             <x-ui.select label="Pays" name="country" :options="\App\Support\PhoneNumber::countryOptions()" :placeholder="null" autocomplete="off" />
             <x-ui.input label="Numéro de téléphone" name="phone" type="tel" autocomplete="tel"
                 hint="Tapez votre numéro comme d'habitude." />
             <x-ui.input label="Mot de passe" name="password" type="password" autocomplete="new-password" hint="8 caractères minimum." />
             <x-ui.input label="Confirmer le mot de passe" name="password_confirmation" type="password" autocomplete="new-password" />
-            <x-ui.button class="w-full">Recevoir le code</x-ui.button>
+            <x-ui.button class="w-full">{{ config('auth.otp') ? 'Recevoir le code' : 'Créer mon compte' }}</x-ui.button>
         </form>
     @else
         <p class="mb-5 text-sm text-gray-500">Saisissez le code à 6 chiffres envoyé au <strong>{{ $normalizedPhone }}</strong>.</p>

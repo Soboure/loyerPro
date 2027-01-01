@@ -10,19 +10,28 @@ use App\Services\OtpService;
 use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/**
+ * Inscription d'un propriétaire.
+ * AUTH_OTP=false (phase de test) : le compte est créé dès l'envoi du formulaire.
+ * AUTH_OTP=true : un code SMS est demandé avant de créer le compte.
+ */
 #[Layout('layouts::guest')]
 #[Title('Créer un compte')]
 class Register extends Component
 {
+    /** Inscriptions acceptées par heure et par adresse IP, contre les robots (plusieurs abonnés mobiles partagent une IP). */
+    public const MAX_PER_IP = 20;
+
     use ChoosesPhoneCountry;
 
-    public string $step = 'details'; // details -> code
+    public string $step = 'details'; // details -> code (étape « code » seulement avec AUTH_OTP=true)
 
     public string $name = '';
 
@@ -37,7 +46,8 @@ class Register extends Component
     #[Locked]
     public string $normalizedPhone = '';
 
-    public function sendCode(OtpService $otp): void
+    /** Formulaire envoyé : vérifie les informations, puis crée le compte ou envoie le code. */
+    public function submit(OtpService $otp): void
     {
         $this->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -53,14 +63,29 @@ class Register extends Component
             return;
         }
 
-        if (! PhoneNumber::canReceiveSms($phone)) {
-            $this->addError('phone', 'Ce pays n\'est pas encore disponible.');
+        if (User::where('phone', $phone)->exists()) {
+            $this->addError('phone', 'Un compte existe déjà avec ce numéro. Connectez-vous.');
 
             return;
         }
 
-        if (User::where('phone', $phone)->exists()) {
-            $this->addError('phone', 'Un compte existe déjà avec ce numéro. Connectez-vous.');
+        $this->normalizedPhone = $phone;
+
+        if (! config('auth.otp')) {
+            $key = 'register-ip:'.request()->ip();
+            if (RateLimiter::tooManyAttempts($key, self::MAX_PER_IP)) {
+                $this->addError('phone', 'Trop d\'inscriptions depuis cette connexion. Réessayez plus tard.');
+
+                return;
+            }
+            RateLimiter::hit($key, 3600);
+            $this->createAccount();
+
+            return;
+        }
+
+        if (! PhoneNumber::canReceiveSms($phone)) {
+            $this->addError('phone', 'Ce pays n\'est pas encore disponible.');
 
             return;
         }
@@ -78,10 +103,10 @@ class Register extends Component
             return;
         }
 
-        $this->normalizedPhone = $phone;
         $this->step = 'code';
     }
 
+    /** Étape « code » : le compte n'est créé que si le code est bon. */
     public function verify(OtpService $otp): void
     {
         $this->validate(['code' => ['required', 'digits:6']]);
@@ -92,12 +117,17 @@ class Register extends Component
             return;
         }
 
+        $this->createAccount(phoneVerified: true);
+    }
+
+    private function createAccount(bool $phoneVerified = false): void
+    {
         $user = User::create([
             'name' => $this->name,
             'phone' => $this->normalizedPhone,
             'password' => Hash::make($this->password),
             'role' => UserRole::Owner,
-            'phone_verified_at' => now(),
+            'phone_verified_at' => $phoneVerified ? now() : null,
         ]);
 
         Auth::login($user);

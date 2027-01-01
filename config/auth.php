@@ -4,6 +4,11 @@ use App\Models\User;
 
 return [
 
+    // Vérification du numéro par code SMS (OTP), coupée pendant la phase de test : on s'inscrit puis on se
+    // connecte avec numéro + mot de passe. Pour la rallumer : AUTH_OTP=true et un vrai SMS_DRIVER (beem ou kya).
+    // Elle concerne l'inscription, « Mot de passe oublié » et l'invitation d'un gestionnaire.
+    'otp' => (bool) env('AUTH_OTP', false),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

@@ -1,7 +1,10 @@
 <div>
     <h1 class="mb-1 text-xl font-semibold">Mot de passe oublié</h1>
 
-    @if ($step === 'phone')
+    @if (! config('auth.otp'))
+        <p class="text-gray-700">Contactez l'équipe LoyerPro : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+        <p class="mt-3 text-sm text-gray-500">Gestionnaire ? Si vous n'avez pas encore choisi de mot de passe, demandez votre lien au propriétaire.</p>
+    @elseif ($step === 'phone')
         <p class="mb-5 text-sm text-gray-500">Nous vous envoyons un code par SMS pour choisir un nouveau mot de passe.</p>
         <form wire:submit="sendCode" class="space-y-4">
             <x-ui.select label="Pays" name="country" :options="\App\Support\PhoneNumber::countryOptions()" :placeholder="null" autocomplete="off" />

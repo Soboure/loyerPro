@@ -97,16 +97,13 @@ Le script peut être relancé sans danger s'il s'est arrêté en route.
 ## 5. Vérifier
 
 1. Ouvrez `https://loyerpro.com` : la page de connexion s'affiche avec le cadenas.
-2. Inscrivez-vous avec votre numéro. Tant qu'aucun fournisseur SMS n'est branché, le code OTP est écrit dans le journal :
-   ```bash
-   tail -n 50 /var/www/loyerpro/storage/logs/laravel-$(date +%F).log
-   ```
+2. Inscrivez-vous avec votre numéro et un mot de passe.
 3. Créez votre compte super-admin (back-office `/admin`) :
    ```bash
    sudo -u loyerpro php /var/www/loyerpro/artisan loyerpro:admin 01XXXXXXXX
    ```
 
-> **Mode test** : à l'installation, l'OTP et WhatsApp sont écrits dans le journal et les paiements sont simulés (`SMS_DRIVER=log`, `WHATSAPP_DRIVER=log`, `PAYMENTS_FAKE=true`). Vous seul pouvez donc vous connecter. Passez en réel service par service (étape 7) avant d'inviter les propriétaires de la bêta.
+> **Mode test** : à l'installation, on se connecte sans code SMS (`AUTH_OTP=false`), WhatsApp est écrit dans le journal et les paiements sont simulés (`WHATSAPP_DRIVER=log`, `PAYMENTS_FAKE=true`). Passez en réel service par service (étape 7) avant d'inviter les propriétaires de la bêta.
 
 ## 6. Activer le déploiement automatique
 
@@ -143,7 +140,7 @@ sudo -u loyerpro php /var/www/loyerpro/artisan queue:restart
 | Paiements des propriétaires | `PAYMENTS_FAKE=false` (chaque propriétaire saisit ses clés dans **Encaissement**) | FedaPay / KKiaPay |
 | Abonnements LoyerPro | `PLATFORM_PAYMENT_PROVIDER`, `PLATFORM_PAYMENT_SECRET_KEY`, `PLATFORM_PAYMENT_PUBLIC_KEY`, `PLATFORM_PAYMENT_WEBHOOK_SECRET`, `PLATFORM_PAYMENT_SANDBOX=false` | votre compte marchand [SasPay](https://app.saspay.me) (`saspay`), FedaPay ou KKiaPay |
 | WhatsApp | `WHATSAPP_DRIVER=cloud`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN` (jeton permanent d'utilisateur système), `WHATSAPP_APP_SECRET`. `WHATSAPP_VERIFY_TOKEN` est déjà généré : recopiez-le chez Meta | Meta Business, 8 modèles à faire valider |
-| SMS (OTP) | `SMS_DRIVER=beem`, `BEEM_SMS_USERNAME`, `BEEM_SMS_PASSWORD`, `BEEM_SMS_SENDER=LoyerPro` | [Beem Africa](https://login.beem.africa/), compte « Multicountry SMS » (port sortant 8443). Secours : [KYA SMS](https://app.kyasms.com/auth/signup/) avec `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER`. Test : `php artisan loyerpro:sms 01XXXXXXXX` |
+| SMS (OTP) | `AUTH_OTP=true`, `SMS_DRIVER=beem`, `BEEM_SMS_USERNAME`, `BEEM_SMS_PASSWORD`, `BEEM_SMS_SENDER=LoyerPro` | [Beem Africa](https://login.beem.africa/), compte « Multicountry SMS » (port sortant 8443). Secours : [KYA SMS](https://app.kyasms.com/auth/signup/) avec `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER`. Test : `php artisan loyerpro:sms 01XXXXXXXX` |
 | E-mails d'alerte des sauvegardes | `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Brevo, Mailjet… (offres gratuites) |
 
 Testez une sauvegarde après avoir branché le stockage :

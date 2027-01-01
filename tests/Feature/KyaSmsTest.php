@@ -25,6 +25,7 @@ class KyaSmsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['auth.otp' => true]);
         config(['services.sms.driver' => 'kya', 'services.sms.kya.api_key' => 'cle-test', 'services.sms.kya.sender' => 'LoyerPro']);
         Http::preventStrayRequests();
     }
@@ -80,7 +81,7 @@ class KyaSmsTest extends TestCase
         Livewire::test(Register::class)
             ->set('name', 'Awa')->set('phone', '0197112233')
             ->set('password', 'secret123')->set('password_confirmation', 'secret123')
-            ->call('sendCode')
+            ->call('submit')
             ->assertHasErrors('phone')->assertSee(SmsNotSent::USER_MESSAGE)->assertSet('step', 'details');
 
         $owner = User::factory()->create(['phone' => '+2290197445566']);
@@ -128,12 +129,12 @@ class KyaSmsTest extends TestCase
             ->set('password', 'secret123')->set('password_confirmation', 'secret123');
 
         config(['services.sms.countries' => ['229']]);
-        $register->call('sendCode')->assertHasErrors('phone')->assertSee('pas encore disponible');
+        $register->call('submit')->assertHasErrors('phone')->assertSee('pas encore disponible');
         Livewire::test(ForgotPassword::class)->set('phone', '+33612345678')->call('sendCode')->assertHasErrors('phone');
         $this->assertEmpty($sms->sent);
 
         config(['services.sms.countries' => []]); // réglage par défaut : tous les pays
-        $register->call('sendCode')->assertHasNoErrors()->assertSet('step', 'code');
+        $register->call('submit')->assertHasNoErrors()->assertSet('step', 'code');
         $this->assertSame('+33612345678', $sms->sent[0]['phone']);
     }
 
@@ -147,7 +148,7 @@ class KyaSmsTest extends TestCase
             ->assertSet('country', '229')
             ->set('name', 'Aya')->set('country', '225')->set('phone', '01 02 03 04 05')
             ->set('password', 'secret123')->set('password_confirmation', 'secret123')
-            ->call('sendCode')->assertHasNoErrors()->assertSet('normalizedPhone', '+2250102030405');
+            ->call('submit')->assertHasNoErrors()->assertSet('normalizedPhone', '+2250102030405');
         $this->assertSame('+2250102030405', $sms->sent[0]['phone']);
 
         $owner = User::factory()->create(['phone' => '+2250102030405', 'password' => 'secret123']);

@@ -88,7 +88,7 @@ PAYMENTS_FAKE=true
 ## 5. Premier déploiement
 
 1. **Deploy**, puis ouvrez l'adresse en `.laravel.cloud`.
-2. Inscrivez-vous. Le code SMS n'est pas envoyé : il s'affiche dans l'onglet **Logs**.
+2. Inscrivez-vous avec votre numéro et un mot de passe (pas de code SMS tant que `AUTH_OTP` n'est pas à `true`).
 3. Onglet **Commands › Open console** : `php artisan loyerpro:admin 01XXXXXXXX` crée le compte super-admin.
 4. Créez un bien, un locataire et un bail, encaissez un loyer, ouvrez la quittance PDF.
 5. **Settings › Billing** : fixez une limite de dépense (*spending limit*).
@@ -101,11 +101,13 @@ Ne lancez pas `db:seed` : il crée des comptes de démonstration dont le mot de 
 
 | À faire | Variables |
 |---|---|
-| **SMS** : compte [Beem Africa](https://login.beem.africa/) « Multicountry SMS » (envoi dans plusieurs pays), avec le nom « LoyerPro » validé. Secours : [KYA SMS](https://app.kyasms.com/auth/signup/), avec `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER`. Sans fournisseur, personne d'autre que vous ne peut s'inscrire. Après redéploiement, testez dans **Commands** : `php artisan loyerpro:sms 01XXXXXXXX` | `SMS_DRIVER=beem`, `BEEM_SMS_USERNAME`, `BEEM_SMS_PASSWORD`, `BEEM_SMS_SENDER=LoyerPro` (tous les pays ; pour restreindre : `SMS_COUNTRIES=229,225`) |
+| **SMS** : compte [Beem Africa](https://login.beem.africa/) « Multicountry SMS » (envoi dans plusieurs pays), avec le nom « LoyerPro » validé. Secours : [KYA SMS](https://app.kyasms.com/auth/signup/), avec `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER`. Une fois les SMS reçus, `AUTH_OTP=true` demande un code à l'inscription. Après redéploiement, testez dans **Commands** : `php artisan loyerpro:sms 01XXXXXXXX` | `AUTH_OTP=true`, `SMS_DRIVER=beem`, `BEEM_SMS_USERNAME`, `BEEM_SMS_PASSWORD`, `BEEM_SMS_SENDER=LoyerPro` (tous les pays ; pour restreindre : `SMS_COUNTRIES=229,225`) |
 | Couper les paiements simulés, qui permettent à n'importe qui de valider un loyer ou un abonnement sans payer | `PAYMENTS_FAKE=false` |
 | Compte marchand [SasPay](https://app.saspay.me) pour les abonnements. Webhook : `https://votre-domaine/webhooks/abonnements`, événement `transaction.success` | `PLATFORM_PAYMENT_PROVIDER=saspay`, `PLATFORM_PAYMENT_SECRET_KEY` (clé `sk_live_…`, portée PAYIN), `PLATFORM_PAYMENT_WEBHOOK_SECRET`, `PLATFORM_PAYMENT_SANDBOX=false` |
 | WhatsApp (8 modèles à faire valider par Meta) | `WHATSAPP_DRIVER=cloud`, `WHATSAPP_*` |
 | Nom de domaine | **Settings › Domains** (inclus dans Starter, le nom s'achète à part) |
+
+Mot de passe perdu tant que `AUTH_OTP=false` : dans **Commands**, `php artisan loyerpro:mot-de-passe 01XXXXXXXX` affiche un lien à envoyer à la personne (7 jours, une seule utilisation).
 
 Ne mettez jamais `SMS_DRIVER=screen` sur un site accessible au public : le code affiché permet de prendre le contrôle de n'importe quel compte.
 
