@@ -28,7 +28,7 @@ return [
     'templates' => [
         'welcome' => [
             'name' => 'loyerpro_bienvenue',
-            'body' => 'Bonjour {{1}}, votre propriétaire {{2}} utilise LoyerPro pour le loyer de {{3}}. Vous recevrez ici vos rappels et quittances. Payer : {{4}}. Répondez STOP pour ne plus recevoir de messages.',
+            'body' => 'Bonjour {{1}}, votre propriétaire {{2}} utilise LoyerPro pour le loyer de {{3}}. Vous recevrez ici vos rappels et vos reçus. Payer : {{4}}. Répondez STOP pour ne plus recevoir de messages.',
         ],
         'reminder_j_minus_3' => [
             'name' => 'loyerpro_rappel_j_moins_3',
@@ -48,7 +48,7 @@ return [
         ],
         'receipt' => [
             'name' => 'loyerpro_quittance',
-            'body' => 'Merci {{1}} ! Paiement de {{2}} F reçu pour le loyer de {{3}}. Votre quittance n° {{4}} est jointe.',
+            'body' => 'Merci {{1}} ! Votre paiement de {{2}} F pour le loyer de {{3}} est bien arrivé. Votre reçu n° {{4}} est joint.',
             'document' => true,
         ],
         'payment_owner' => [

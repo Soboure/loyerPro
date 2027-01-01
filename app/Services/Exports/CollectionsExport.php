@@ -17,7 +17,7 @@ use OpenSpout\Writer\XLSX\Writer;
  */
 class CollectionsExport
 {
-    public const HEADERS = ['Date', 'Locataire', 'Logement', 'Bien', 'Loyer de', 'Mode', 'Référence', 'Montant (F)', 'Quittance'];
+    public const HEADERS = ['Date', 'Locataire', 'Logement', 'Bien', 'Loyer de', 'Mode', 'Référence', 'Montant (F)', 'Reçu'];
 
     /** @return Collection<int, array<int, string|int>> */
     public function rows(CarbonImmutable $month): Collection

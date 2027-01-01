@@ -18,7 +18,7 @@
 
     <section class="space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
         <h2 class="text-lg font-semibold">💳 Paiement en ligne (FedaPay ou KKiaPay)</h2>
-        <p class="text-sm text-gray-600">L'argent arrive directement sur <strong>votre</strong> compte marchand. Le paiement est confirmé tout seul et la quittance part automatiquement.</p>
+        <p class="text-sm text-gray-600">L'argent arrive directement sur <strong>votre</strong> compte marchand. Le paiement est confirmé tout seul et le reçu part automatiquement.</p>
 
         @if ($locked)
             <x-ui.plan-lock plan="Pro" />

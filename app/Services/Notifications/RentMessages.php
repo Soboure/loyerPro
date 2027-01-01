@@ -131,7 +131,7 @@ class RentMessages
                 $receipt->number,
             ], "receipt:{$receipt->id}", $due->id, [
                 'link' => ReceiptController::publicUrl($receipt),
-                'filename' => "quittance-{$receipt->number}.pdf",
+                'filename' => "recu-{$receipt->number}.pdf",
             ]);
         }
 

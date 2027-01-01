@@ -205,13 +205,13 @@ class PaymentsTest extends TestCase
 
         Livewire::test(Show::class, ['lease' => $this->lease])
             ->call('startPayment')->set('amount', '30000')->call('recordPayment')
-            ->assertSee('Quittance créée.')
-            ->assertSee('Koffi reçoit la quittance automatiquement sur WhatsApp')
-            ->assertSee('Voir la quittance')
+            ->assertSee('Reçu créé.')
+            ->assertSee('Le reçu part automatiquement à Koffi sur WhatsApp')
+            ->assertSee('Voir le reçu')
             // Deux mois d'un coup : un bouton par mois.
             ->call('startPayment')->set('amount', '60000')->call('recordPayment')
-            ->assertSee('2 quittances créées.')
-            ->assertSee('Quittance février 2027')->assertSee('Quittance mars 2027');
+            ->assertSee('2 reçus créés.')
+            ->assertSee('Reçu février 2027')->assertSee('Reçu mars 2027');
     }
 
     public function test_notice_tells_when_the_tenant_will_not_receive_the_receipt(): void
@@ -219,7 +219,7 @@ class PaymentsTest extends TestCase
         Livewire::test(Show::class, ['lease' => $this->lease])
             ->call('startPayment')->call('recordPayment')
             ->assertSee("Koffi n'a pas accepté WhatsApp", false)
-            ->assertDontSee('reçoit la quittance automatiquement');
+            ->assertDontSee('part automatiquement');
     }
 
     public function test_receipt_buttons_on_each_month_of_lease_and_tenant_pages(): void
@@ -229,7 +229,7 @@ class PaymentsTest extends TestCase
 
         // Janvier payé en deux fois : deux quittances distinguées par leur montant.
         foreach (["/baux/{$this->lease->id}", "/locataires/{$this->lease->tenant_id}"] as $url) {
-            $this->get($url)->assertOk()->assertSee('Quittance 10 000 F')->assertSee('Quittance 20 000 F');
+            $this->get($url)->assertOk()->assertSee('Reçu 10 000 F')->assertSee('Reçu 20 000 F');
         }
     }
 

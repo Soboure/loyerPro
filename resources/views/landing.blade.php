@@ -18,7 +18,7 @@
     $offers = [
         'decouverte' => [
             'tagline' => 'Pour essayer avec une petite maison',
-            'points' => ["Jusqu'à {$freeUnits} logements", 'Quittances sur WhatsApp'],
+            'points' => ["Jusqu'à {$freeUnits} logements", 'Reçus sur WhatsApp'],
             'missing' => ['Rappels automatiques aux locataires', 'Paiement en ligne', 'Gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
         ],
     ] + $cards;
@@ -28,10 +28,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }} : encaissez vos loyers par Mobile Money, quittances sur WhatsApp</title>
-    <meta name="description" content="Suivez vos loyers, encaissez par Mobile Money et envoyez les quittances sur WhatsApp. Gratuit jusqu'à {{ $freeUnits }} logements. Pour les propriétaires au Bénin et dans la diaspora.">
+    <title>{{ config('app.name') }} : encaissez vos loyers par Mobile Money, reçus sur WhatsApp</title>
+    <meta name="description" content="Suivez vos loyers, encaissez par Mobile Money et envoyez les reçus sur WhatsApp. Gratuit jusqu'à {{ $freeUnits }} logements. Pour les propriétaires au Bénin et dans la diaspora.">
     <meta property="og:title" content="LoyerPro : encaissez vos loyers sans courir après vos locataires">
-    <meta property="og:description" content="Mobile Money, quittances PDF et rappels WhatsApp. Même depuis l'étranger.">
+    <meta property="og:description" content="Mobile Money, reçus PDF et rappels WhatsApp. Même depuis l'étranger.">
     <meta property="og:type" content="website">
     @include('layouts.partials.pwa-head', ['bar' => 'header'])
     @fonts
@@ -68,7 +68,7 @@
                     </h1>
                     <p class="mt-6 max-w-lg text-lg leading-relaxed text-forest-100">
                         Le locataire paie par Mobile Money, directement sur votre compte.
-                        Il reçoit sa quittance sur WhatsApp. Vous voyez tout de suite qui a payé et qui est en retard.
+                        Son reçu lui arrive sur WhatsApp. Vous voyez tout de suite qui a payé et qui est en retard.
                     </p>
                     <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                         <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-lg bg-lime-300 px-5 py-4 text-lg font-semibold text-forest-900 hover:bg-lime-200">Créer mon compte gratuit</a>
@@ -113,13 +113,13 @@
         <section id="comment" class="scroll-mt-16">
             <div class="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:py-28">
                 <div>
-                    <h2 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Du rappel à la quittance, tout passe par WhatsApp</h2>
+                    <h2 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Du rappel au reçu, tout passe par WhatsApp</h2>
                     <ol class="mt-10 space-y-9">
                         @foreach ([
                             ['Vous ajoutez vos logements', 'Le nom de la maison, les locataires et le montant du loyer. Vous le faites une seule fois.'],
                             ['Le locataire reçoit un rappel', 'Le message arrive 3 jours avant la date, avec un lien pour payer. Il n\'a rien à installer et pas de compte à créer.'],
                             ['L\'argent arrive chez vous', 'Par Mobile Money, sur votre numéro. S\'il paie en espèces, vous le notez vous-même.'],
-                            ['La quittance part toute seule', 'Dès que le paiement est confirmé, le locataire la reçoit en PDF. Vous n\'avez rien à écrire.'],
+                            ['Le reçu part tout seul', 'Dès que le paiement est confirmé, le locataire le reçoit en PDF. Vous n\'avez rien à écrire.'],
                         ] as $i => [$title, $text])
                             <li class="flex gap-5">
                                 <span class="w-7 shrink-0 text-3xl font-semibold leading-none tabular-nums text-lime-400" aria-hidden="true">{{ $i + 1 }}</span>
@@ -146,7 +146,7 @@
                             </div>
                             <p class="pt-2 text-center text-sm text-forest-600">5 {{ $month->translatedFormat('F') }}</p>
                             <div class="max-w-[90%] rounded-lg rounded-tl-none bg-white p-3.5">
-                                <p class="leading-relaxed">Merci Koffi ! Paiement de 35 000 F reçu pour le loyer {{ $ofMonth }}. Votre quittance est jointe.</p>
+                                <p class="leading-relaxed">Merci Koffi ! Votre paiement de 35 000 F pour le loyer {{ $ofMonth }} est bien arrivé. Votre reçu est joint.</p>
                                 {{-- Quittance, mêmes lignes que le PDF envoyé --}}
                                 <div class="mt-3 border border-forest-200 p-4">
                                     <p class="text-lg font-semibold">Quittance de loyer</p>
@@ -247,7 +247,7 @@
                 @foreach ([
                     ['Mon locataire doit-il installer une application ?', 'Non. Il reçoit un message WhatsApp avec un lien. Il ouvre le lien et paie par Mobile Money.'],
                     ['Est-ce que LoyerPro garde mon argent ?', 'Non, jamais. L\'argent va sur votre numéro Mobile Money, ou sur votre compte FedaPay ou KKiaPay.'],
-                    ['Et si mon locataire paie en espèces ?', 'Vous notez le paiement dans LoyerPro, ou votre gestionnaire le fait. Le locataire reçoit quand même sa quittance.'],
+                    ['Et si mon locataire paie en espèces ?', 'Vous notez le paiement dans LoyerPro, ou votre gestionnaire le fait. Le locataire a quand même son reçu.'],
                     ['J\'habite à l\'étranger, est-ce que ça marche ?', 'Oui. Vous vous inscrivez avec votre numéro étranger et vous suivez tout depuis votre téléphone. Avec l\'offre Pro, vous pouvez donner un accès limité à une personne sur place.'],
                     ['Puis-je arrêter quand je veux ?', 'Oui, il n\'y a pas d\'engagement. Vous pouvez revenir à l\'offre gratuite et vos données restent à vous.'],
                 ] as [$q, $a])

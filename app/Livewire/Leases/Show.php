@@ -105,7 +105,7 @@ class Show extends Component
         $this->paying = false;
         $this->newPaymentIds = $payments->pluck('id')->all();
         $this->notice = number_format((int) $this->amount, 0, ',', ' ').' F encaissés. '
-            .($payments->count() > 1 ? $payments->count().' quittances créées.' : 'Quittance créée.');
+            .($payments->count() > 1 ? $payments->count().' reçus créés.' : 'Reçu créé.');
     }
 
     public function confirmPayment(int $paymentId, PaymentRecorder $recorder): void
@@ -116,7 +116,7 @@ class Show extends Component
         try {
             $recorder->confirm($payment);
             $this->newPaymentIds = [$payment->id];
-            $this->notice = 'Paiement confirmé. Quittance créée.';
+            $this->notice = 'Paiement confirmé. Reçu créé.';
         } catch (InvalidArgumentException $e) {
             $this->addError('payments', $e->getMessage());
         }

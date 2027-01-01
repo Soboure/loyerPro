@@ -30,7 +30,7 @@ class ReceiptController extends Controller
     {
         return response($pdf->contents($receipt), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="quittance-'.$receipt->number.'.pdf"',
+            'Content-Disposition' => 'inline; filename="recu-'.$receipt->number.'.pdf"',
         ]);
     }
 }

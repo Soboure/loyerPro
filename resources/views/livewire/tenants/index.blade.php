@@ -19,7 +19,7 @@
             </div>
             <label class="flex items-start gap-2 text-sm text-gray-700 sm:col-span-2">
                 <input type="checkbox" wire:model="whatsapp_opt_in" class="mt-0.5 rounded border-gray-300">
-                <span>Le locataire accepte de recevoir ses rappels et quittances sur WhatsApp. Il pourra répondre STOP à tout moment.</span>
+                <span>Le locataire accepte de recevoir ses rappels et ses reçus sur WhatsApp. Il pourra répondre STOP à tout moment.</span>
             </label>
             <div class="flex gap-2 sm:col-span-2">
                 <x-ui.button>{{ $editingId ? 'Enregistrer' : 'Ajouter' }}</x-ui.button>

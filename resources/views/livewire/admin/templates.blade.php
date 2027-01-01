@@ -13,7 +13,7 @@
                     <p class="font-semibold">{{ $t['label'] }}</p>
                     <code class="rounded bg-gray-100 px-2 py-1 text-xs">{{ $t['name'] }}</code>
                 </div>
-                @if (! empty($t['document']))<p class="mt-1 text-xs text-gray-500">En-tête : document (PDF de la quittance)</p>@endif
+                @if (! empty($t['document']))<p class="mt-1 text-xs text-gray-500">En-tête : document (PDF du reçu)</p>@endif
                 <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ $t['body'] }}</p>
             </div>
         @endforeach
