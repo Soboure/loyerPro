@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\SmsSender;
+use App\Exceptions\SmsNotSent;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\RateLimiter;
  *
  * Le code n'est jamais stocké en clair (HMAC avec APP_KEY), expire après 10 minutes
  * et devient invalide après 5 essais. L'envoi est limité à 3 SMS par numéro
- * et par tranche de 10 minutes.
+ * et par tranche de 10 minutes, et à 20 par heure et par adresse IP (chaque SMS est payant).
  */
 class OtpService
 {
@@ -21,20 +22,29 @@ class OtpService
 
     public const MAX_SENDS = 3;
 
+    // Large, car plusieurs abonnés mobiles peuvent partager une même adresse IP.
+    public const MAX_SENDS_PER_IP = 20;
+
+    public const IP_WINDOW_SECONDS = 3600;
+
     public function __construct(private SmsSender $sms) {}
 
     /**
      * Envoie un code. Retourne false si la limite d'envoi est atteinte.
+     *
+     * @throws SmsNotSent si le fournisseur SMS n'accepte pas le message
      */
     public function send(string $phone, string $purpose): bool
     {
         $limiterKey = $this->limiterKey($phone, $purpose);
 
-        if (RateLimiter::tooManyAttempts($limiterKey, self::MAX_SENDS)) {
+        if (RateLimiter::tooManyAttempts($limiterKey, self::MAX_SENDS)
+            || RateLimiter::tooManyAttempts($this->ipLimiterKey(), self::MAX_SENDS_PER_IP)) {
             return false;
         }
 
         RateLimiter::hit($limiterKey, self::TTL_SECONDS);
+        RateLimiter::hit($this->ipLimiterKey(), self::IP_WINDOW_SECONDS);
 
         $code = (string) random_int(100000, 999999);
 
@@ -72,7 +82,12 @@ class OtpService
     /** Secondes avant de pouvoir redemander un code. */
     public function availableIn(string $phone, string $purpose): int
     {
-        return RateLimiter::availableIn($this->limiterKey($phone, $purpose));
+        return max(
+            RateLimiter::tooManyAttempts($this->limiterKey($phone, $purpose), self::MAX_SENDS)
+                ? RateLimiter::availableIn($this->limiterKey($phone, $purpose)) : 0,
+            RateLimiter::tooManyAttempts($this->ipLimiterKey(), self::MAX_SENDS_PER_IP)
+                ? RateLimiter::availableIn($this->ipLimiterKey()) : 0,
+        );
     }
 
     private function hash(string $code): string
@@ -83,6 +98,11 @@ class OtpService
     private function cacheKey(string $phone, string $purpose): string
     {
         return "otp:{$purpose}:{$phone}";
+    }
+
+    private function ipLimiterKey(): string
+    {
+        return 'otp-send-ip:'.request()->ip();
     }
 
     private function limiterKey(string $phone, string $purpose): string

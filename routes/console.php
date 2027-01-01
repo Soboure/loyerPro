@@ -1,6 +1,8 @@
 <?php
 
+use App\Contracts\SmsSender;
 use App\Enums\UserRole;
+use App\Exceptions\SmsNotSent;
 use App\Models\User;
 use App\Services\Billing\SubscriptionManager;
 use App\Services\Notifications\Messenger;
@@ -90,3 +92,24 @@ if (! laravel_cloud()) {
     Schedule::command('backup:run --only-db')->dailyAt('02:00');
     Schedule::command('backup:monitor')->dailyAt('07:00');
 }
+
+Artisan::command('loyerpro:sms {telephone : Numéro qui recevra le SMS de test}', function (SmsSender $sms) {
+    $phone = PhoneNumber::normalize($this->argument('telephone'));
+    if (! $phone) {
+        $this->error('Numéro invalide.');
+
+        return 1;
+    }
+
+    try {
+        $sms->send($phone, 'LoyerPro : ceci est un SMS de test.');
+    } catch (SmsNotSent $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+
+    $this->info('SMS confié au pilote « '.config('services.sms.driver')." » pour {$phone}.");
+
+    return 0;
+})->purpose('Envoie un vrai SMS de test avec le fournisseur configuré');

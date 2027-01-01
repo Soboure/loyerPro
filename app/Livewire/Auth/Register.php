@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Enums\UserRole;
+use App\Exceptions\SmsNotSent;
 use App\Models\User;
 use App\Services\OtpService;
 use App\Support\PhoneNumber;
@@ -55,8 +56,15 @@ class Register extends Component
             return;
         }
 
-        if (! $otp->send($phone, 'register')) {
-            $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'register') / 60).' min.');
+        try {
+            if (! $otp->send($phone, 'register')) {
+                $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'register') / 60).' min.');
+
+                return;
+            }
+        } catch (SmsNotSent $e) {
+            report($e);
+            $this->addError('phone', SmsNotSent::USER_MESSAGE);
 
             return;
         }
@@ -91,8 +99,15 @@ class Register extends Component
 
     public function resend(OtpService $otp): void
     {
-        if (! $otp->send($this->normalizedPhone, 'register')) {
-            $this->addError('code', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($this->normalizedPhone, 'register') / 60).' min.');
+        try {
+            if (! $otp->send($this->normalizedPhone, 'register')) {
+                $this->addError('code', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($this->normalizedPhone, 'register') / 60).' min.');
+
+                return;
+            }
+        } catch (SmsNotSent $e) {
+            report($e);
+            $this->addError('code', SmsNotSent::USER_MESSAGE);
 
             return;
         }

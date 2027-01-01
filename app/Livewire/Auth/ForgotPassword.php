@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Exceptions\SmsNotSent;
 use App\Models\User;
 use App\Services\OtpService;
 use App\Support\PhoneNumber;
@@ -43,8 +44,15 @@ class ForgotPassword extends Component
         }
 
         // Même réponse que le compte existe ou non, pour ne pas révéler les numéros inscrits.
-        if (User::where('phone', $phone)->exists() && ! $otp->send($phone, 'reset')) {
-            $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'reset') / 60).' min.');
+        try {
+            if (User::where('phone', $phone)->exists() && ! $otp->send($phone, 'reset')) {
+                $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'reset') / 60).' min.');
+
+                return;
+            }
+        } catch (SmsNotSent $e) {
+            report($e);
+            $this->addError('phone', SmsNotSent::USER_MESSAGE);
 
             return;
         }
