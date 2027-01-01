@@ -4,6 +4,7 @@ namespace App\Livewire\Auth;
 
 use App\Enums\UserRole;
 use App\Exceptions\SmsNotSent;
+use App\Livewire\Concerns\ChoosesPhoneCountry;
 use App\Models\User;
 use App\Services\OtpService;
 use App\Support\PhoneNumber;
@@ -19,6 +20,8 @@ use Livewire\Component;
 #[Title('Créer un compte')]
 class Register extends Component
 {
+    use ChoosesPhoneCountry;
+
     public string $step = 'details'; // details -> code
 
     public string $name = '';
@@ -42,16 +45,16 @@ class Register extends Component
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = $this->normalizedInput();
 
         if (! $phone) {
-            $this->addError('phone', 'Numéro invalide. Exemple : 01 97 00 00 00.');
+            $this->addError('phone', PhoneNumber::INVALID_MESSAGE);
 
             return;
         }
 
         if (! PhoneNumber::canReceiveSms($phone)) {
-            $this->addError('phone', PhoneNumber::SMS_COUNTRY_MESSAGE);
+            $this->addError('phone', 'Ce pays n\'est pas encore disponible.');
 
             return;
         }

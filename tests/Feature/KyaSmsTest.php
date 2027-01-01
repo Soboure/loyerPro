@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Contracts\SmsSender;
 use App\Exceptions\SmsNotSent;
 use App\Livewire\Auth\ForgotPassword;
+use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Settings\Managers;
 use App\Models\User;
@@ -126,12 +127,34 @@ class KyaSmsTest extends TestCase
             ->set('name', 'Awa')->set('phone', '+33 6 12 34 56 78')
             ->set('password', 'secret123')->set('password_confirmation', 'secret123');
 
-        $register->call('sendCode')->assertHasErrors('phone')->assertSee('numéro béninois');
+        config(['services.sms.countries' => ['229']]);
+        $register->call('sendCode')->assertHasErrors('phone')->assertSee('pas encore disponible');
         Livewire::test(ForgotPassword::class)->set('phone', '+33612345678')->call('sendCode')->assertHasErrors('phone');
         $this->assertEmpty($sms->sent);
 
-        config(['services.sms.countries' => ['229', '33']]);
+        config(['services.sms.countries' => []]); // réglage par défaut : tous les pays
         $register->call('sendCode')->assertHasNoErrors()->assertSet('step', 'code');
         $this->assertSame('+33612345678', $sms->sent[0]['phone']);
+    }
+
+    public function test_an_ivorian_owner_registers_and_logs_in_with_a_local_number(): void
+    {
+        $this->app->instance(SmsSender::class, $sms = new FakeSmsSender);
+        $this->get('/inscription')->assertOk()->assertSee('Côte d\'Ivoire');
+
+        // 01… existe aussi au Bénin : sans le pays, le code partirait chez quelqu'un d'autre.
+        Livewire::test(Register::class)
+            ->assertSet('country', '229')
+            ->set('name', 'Aya')->set('country', '225')->set('phone', '01 02 03 04 05')
+            ->set('password', 'secret123')->set('password_confirmation', 'secret123')
+            ->call('sendCode')->assertHasNoErrors()->assertSet('normalizedPhone', '+2250102030405');
+        $this->assertSame('+2250102030405', $sms->sent[0]['phone']);
+
+        $owner = User::factory()->create(['phone' => '+2250102030405', 'password' => 'secret123']);
+        Livewire::withCookie('pays', '225')->test(Login::class)
+            ->assertSet('country', '225')
+            ->set('phone', '0102030405')->set('password', 'secret123')
+            ->call('login')->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($owner);
     }
 }

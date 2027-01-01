@@ -4,6 +4,7 @@
     @if ($step === 'phone')
         <p class="mb-5 text-sm text-gray-500">Nous vous envoyons un code par SMS pour choisir un nouveau mot de passe.</p>
         <form wire:submit="sendCode" class="space-y-4">
+            <x-ui.select label="Pays" name="country" :options="\App\Support\PhoneNumber::countryOptions()" :placeholder="null" autocomplete="off" />
             <x-ui.input label="Numéro de téléphone" name="phone" type="tel" autocomplete="tel" />
             <x-ui.button class="w-full">Recevoir le code</x-ui.button>
         </form>

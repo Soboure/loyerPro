@@ -94,9 +94,9 @@ class Create extends Component
         if ($this->tenantMode === 'existing') {
             $tenant = Tenant::findOrFail($this->tenantId);
         } else {
-            $phone = PhoneNumber::normalize($this->tenantPhone);
+            $phone = PhoneNumber::normalize($this->tenantPhone, PhoneNumber::localCountry(auth()->user()->phone));
             if (! $phone) {
-                $this->addError('tenantPhone', 'Numéro invalide. Exemple : 01 97 00 00 00.');
+                $this->addError('tenantPhone', PhoneNumber::INVALID_MESSAGE);
 
                 return;
             }

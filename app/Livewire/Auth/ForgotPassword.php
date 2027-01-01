@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Exceptions\SmsNotSent;
+use App\Livewire\Concerns\ChoosesPhoneCountry;
 use App\Models\User;
 use App\Services\OtpService;
 use App\Support\PhoneNumber;
@@ -18,6 +19,8 @@ use Livewire\Component;
 #[Title('Mot de passe oublié')]
 class ForgotPassword extends Component
 {
+    use ChoosesPhoneCountry;
+
     public string $step = 'phone'; // phone -> reset
 
     public string $phone = '';
@@ -35,16 +38,16 @@ class ForgotPassword extends Component
     {
         $this->validate(['phone' => ['required', 'string', 'max:25']]);
 
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = $this->normalizedInput();
 
         if (! $phone) {
-            $this->addError('phone', 'Numéro invalide.');
+            $this->addError('phone', PhoneNumber::INVALID_MESSAGE);
 
             return;
         }
 
         if (! PhoneNumber::canReceiveSms($phone)) {
-            $this->addError('phone', PhoneNumber::SMS_COUNTRY_MESSAGE);
+            $this->addError('phone', 'Ce pays n\'est pas encore disponible.');
 
             return;
         }

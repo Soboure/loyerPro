@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Auth;
 
-use App\Support\PhoneNumber;
+use App\Livewire\Concerns\ChoosesPhoneCountry;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
@@ -13,6 +13,8 @@ use Livewire\Component;
 #[Title('Connexion')]
 class Login extends Component
 {
+    use ChoosesPhoneCountry;
+
     public string $phone = '';
 
     public string $password = '';
@@ -26,7 +28,7 @@ class Login extends Component
             'password' => ['required', 'string'],
         ]);
 
-        $phone = PhoneNumber::normalize($this->phone) ?? $this->phone;
+        $phone = $this->normalizedInput() ?? $this->phone;
         $key = 'login:'.$phone.'|'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {

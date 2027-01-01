@@ -13,7 +13,7 @@
     @if ($showForm)
         <form wire:submit="save" class="mb-8 grid gap-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-forest-600 sm:grid-cols-2">
             <x-ui.input label="Nom complet" name="name" />
-            <x-ui.input label="Numéro WhatsApp" name="phone" type="tel" hint="Ex. 01 97 00 00 00" />
+            <x-ui.input label="Numéro WhatsApp" name="phone" type="tel" hint="Ex. 01 97 00 00 00. Autre pays : commencez par +." />
             <div class="sm:col-span-2">
                 <x-ui.input label="Notes (facultatif)" name="notes" />
             </div>

@@ -307,7 +307,7 @@
                     ['Mon locataire doit-il installer une application ?', 'Non. Il reçoit un message WhatsApp avec un lien. Il clique, il paie par Mobile Money. C\'est tout.'],
                     ['Est-ce que LoyerPro garde mon argent ?', 'Jamais. L\'argent va directement sur votre numéro Mobile Money ou votre compte marchand FedaPay / KKiaPay.'],
                     ['Et si mon locataire paie en espèces ?', 'Vous (ou votre gestionnaire) notez le paiement en 2 clics. La quittance part quand même.'],
-                    ['J\'habite à l\'étranger, ça marche ?', 'Oui, avec un numéro béninois pour créer votre compte. Vous suivez tout depuis votre téléphone et vous pouvez donner un accès limité à une personne de confiance sur place.'],
+                    ['J\'habite à l\'étranger, ça marche ?', 'Oui, vous pouvez vous inscrire avec votre numéro étranger. Vous suivez tout depuis votre téléphone et vous pouvez donner un accès limité à une personne de confiance sur place.'],
                     ['Puis-je arrêter quand je veux ?', 'Oui. Pas d\'engagement. Vous revenez à l\'offre gratuite quand vous voulez et vos données restent à vous.'],
                 ] as [$q, $a])
                     <details class="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-forest-900/5 open:ring-forest-300">
