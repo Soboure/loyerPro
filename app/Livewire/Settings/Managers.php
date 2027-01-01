@@ -62,6 +62,12 @@ class Managers extends Component
             return;
         }
 
+        if (! PhoneNumber::canReceiveSms($phone)) {
+            $this->addError('phone', PhoneNumber::SMS_COUNTRY_MESSAGE);
+
+            return;
+        }
+
         $owner = auth()->user();
         $user = User::firstWhere('phone', $phone);
 

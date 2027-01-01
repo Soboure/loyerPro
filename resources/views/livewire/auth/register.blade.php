@@ -6,7 +6,7 @@
         <form wire:submit="sendCode" class="space-y-4">
             <x-ui.input label="Nom complet" name="name" autocomplete="name" />
             <x-ui.input label="Numéro de téléphone" name="phone" type="tel" autocomplete="tel"
-                hint="Bénin : 01 97 00 00 00. Diaspora : avec l'indicatif, ex. +33 6 12 34 56 78." />
+                hint="Numéro béninois, ex. 01 97 00 00 00." />
             <x-ui.input label="Mot de passe" name="password" type="password" autocomplete="new-password" hint="8 caractères minimum." />
             <x-ui.input label="Confirmer le mot de passe" name="password_confirmation" type="password" autocomplete="new-password" />
             <x-ui.button class="w-full">Recevoir le code</x-ui.button>

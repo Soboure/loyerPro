@@ -32,6 +32,8 @@ return [
     // affiché à l'écran, serveur de test uniquement) et « kya » (KYA SMS, envoi réel).
     'sms' => [
         'driver' => env('SMS_DRIVER', 'log'),
+        // Indicatifs acceptés pour les codes, séparés par des virgules (ex. 229,33). Bénin seulement au lancement.
+        'countries' => array_filter(array_map('trim', explode(',', env('SMS_COUNTRIES') ?: '229'))),
         'kya' => [
             'api_key' => env('KYA_SMS_API_KEY'),
             'sender' => env('KYA_SMS_SENDER') ?: 'LoyerPro', // 11 caractères maximum

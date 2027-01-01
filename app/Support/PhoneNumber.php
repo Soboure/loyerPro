@@ -45,4 +45,14 @@ class PhoneNumber
 
         return preg_match('/^[1-9]\d{7,14}$/', $digits) ? '+'.$digits : null;
     }
+
+    /** Message affiché quand le pays du numéro n'est pas encore desservi par SMS. */
+    public const SMS_COUNTRY_MESSAGE = 'Ce pays n\'est pas encore disponible. Utilisez un numéro béninois, par exemple 01 97 00 00 00.';
+
+    /** Le pays de ce numéro (E.164) fait-il partie de ceux où LoyerPro envoie des SMS (SMS_COUNTRIES) ? */
+    public static function canReceiveSms(string $phone): bool
+    {
+        return str_starts_with($phone, '+')
+            && in_array(true, array_map(fn (string $code) => str_starts_with($phone, '+'.$code), config('services.sms.countries')), true);
+    }
 }

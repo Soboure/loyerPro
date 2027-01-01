@@ -43,6 +43,12 @@ class ForgotPassword extends Component
             return;
         }
 
+        if (! PhoneNumber::canReceiveSms($phone)) {
+            $this->addError('phone', PhoneNumber::SMS_COUNTRY_MESSAGE);
+
+            return;
+        }
+
         // Même réponse que le compte existe ou non, pour ne pas révéler les numéros inscrits.
         try {
             if (User::where('phone', $phone)->exists() && ! $otp->send($phone, 'reset')) {

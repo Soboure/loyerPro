@@ -45,7 +45,13 @@ class Register extends Component
         $phone = PhoneNumber::normalize($this->phone);
 
         if (! $phone) {
-            $this->addError('phone', 'Numéro invalide. Exemple : 01 97 00 00 00 ou +33 6 12 34 56 78.');
+            $this->addError('phone', 'Numéro invalide. Exemple : 01 97 00 00 00.');
+
+            return;
+        }
+
+        if (! PhoneNumber::canReceiveSms($phone)) {
+            $this->addError('phone', PhoneNumber::SMS_COUNTRY_MESSAGE);
 
             return;
         }

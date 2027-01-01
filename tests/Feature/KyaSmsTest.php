@@ -118,4 +118,20 @@ class KyaSmsTest extends TestCase
         $this->artisan('loyerpro:sms 12')->assertFailed();
         Http::assertSentCount(1);
     }
+
+    public function test_only_configured_countries_can_ask_for_a_code(): void
+    {
+        $this->app->instance(SmsSender::class, $sms = new FakeSmsSender);
+        $register = Livewire::test(Register::class)
+            ->set('name', 'Awa')->set('phone', '+33 6 12 34 56 78')
+            ->set('password', 'secret123')->set('password_confirmation', 'secret123');
+
+        $register->call('sendCode')->assertHasErrors('phone')->assertSee('numéro béninois');
+        Livewire::test(ForgotPassword::class)->set('phone', '+33612345678')->call('sendCode')->assertHasErrors('phone');
+        $this->assertEmpty($sms->sent);
+
+        config(['services.sms.countries' => ['229', '33']]);
+        $register->call('sendCode')->assertHasNoErrors()->assertSet('step', 'code');
+        $this->assertSame('+33612345678', $sms->sent[0]['phone']);
+    }
 }
