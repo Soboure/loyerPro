@@ -9,6 +9,7 @@ use App\Http\Controllers\PwaController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\WhatsAppWebhookController;
 use App\Livewire\Admin;
+use App\Livewire\Auth\ChoosePassword;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -50,6 +51,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/inscription', Register::class)->name('register');
     Route::get('/connexion', Login::class)->name('login');
     Route::get('/mot-de-passe-oublie', ForgotPassword::class)->name('password.forgot');
+    // Lien signé créé par App\Support\PasswordLink (invitation d'un gestionnaire, mot de passe perdu).
+    Route::get('/choisir-mot-de-passe/{user}/{version}', ChoosePassword::class)->middleware(['signed', 'throttle:30,1'])->name('password.choose');
 });
 
 Route::middleware('auth')->group(function () {

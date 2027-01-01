@@ -9,9 +9,8 @@ use App\Models\AuditLog;
 use App\Models\ManagerAccess;
 use App\Models\User;
 use App\Services\Billing\Plans;
+use App\Support\PasswordLink;
 use App\Support\PhoneNumber;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -35,6 +34,11 @@ class Managers extends Component
     public array $permissions = ['payments.cash', 'payments.confirm'];
 
     public ?string $notice = null;
+
+    /** Lien à transmettre au gestionnaire quand aucun SMS ne part (AUTH_OTP=false). */
+    public ?string $inviteLink = null;
+
+    public ?string $invitePhone = null;
 
     public function mount(): void
     {
@@ -62,7 +66,7 @@ class Managers extends Component
             return;
         }
 
-        if (! PhoneNumber::canReceiveSms($phone)) {
+        if (config('auth.otp') && ! PhoneNumber::canReceiveSms($phone)) {
             $this->addError('phone', 'Ce pays n\'est pas encore disponible.');
 
             return;
@@ -84,11 +88,19 @@ class Managers extends Component
             return;
         }
 
+        // Sans code SMS, n'importe qui a pu créer ce compte avec le numéro d'un autre : on n'ouvre nos données
+        // qu'à un gestionnaire au numéro vérifié, ou que ce propriétaire a lui-même déjà invité.
+        if ($user && ! config('auth.otp') && ! $user->phone_verified_at && ! $this->alreadyInvited($user)) {
+            $this->addError('phone', 'Ce numéro a déjà un compte gestionnaire. Il faut un autre numéro.');
+
+            return;
+        }
+
         $isNew = ! $user;
         $user ??= User::create([
             'name' => $this->name,
             'phone' => $phone,
-            'password' => Hash::make(Str::random(32)), // il choisit son mot de passe via « Mot de passe oublié » (OTP)
+            'password' => null, // connexion impossible tant qu'il n'a pas choisi son mot de passe
             'role' => UserRole::Manager,
         ]);
 
@@ -97,6 +109,12 @@ class Managers extends Component
             ['permissions' => array_values($this->permissions)],
         );
         AuditLog::record('manager.granted', $access, ['manager_id' => $user->id, 'permissions' => $access->permissions]);
+
+        if (! config('auth.otp')) {
+            $this->shareLink($user);
+
+            return;
+        }
 
         $url = route($isNew ? 'password.forgot' : 'login');
         try {
@@ -113,6 +131,23 @@ class Managers extends Component
         $this->notice = "{$user->name} peut maintenant gérer vos loyers. {$smsStatus}";
     }
 
+    /** Sans SMS : le propriétaire envoie lui-même le lien (mot de passe à choisir, ou connexion). */
+    private function shareLink(User $user): void
+    {
+        $this->inviteLink = $user->password === null ? PasswordLink::for($user) : route('login');
+        $this->invitePhone = $user->phone;
+        $this->reset(['name', 'phone']);
+        $this->notice = "{$user->name} est ajouté. Envoyez-lui le lien ci-dessous.";
+    }
+
+    private function alreadyInvited(User $manager): bool
+    {
+        return AuditLog::where('action', 'manager.granted')
+            ->where('owner_id', auth()->id())
+            ->where('changes->manager_id', $manager->id)
+            ->exists();
+    }
+
     public function togglePermission(int $accessId, string $permission): void
     {
         abort_unless(array_key_exists($permission, self::PERMISSIONS), 422);
@@ -126,6 +161,7 @@ class Managers extends Component
         $access = ManagerAccess::findOrFail($accessId);
         AuditLog::record('manager.revoked', $access, ['manager_id' => $access->manager_id]);
         $access->delete();
+        $this->reset(['inviteLink', 'invitePhone']);
         $this->notice = 'Accès retiré.';
     }
 

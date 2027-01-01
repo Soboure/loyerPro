@@ -23,6 +23,7 @@ class AuthTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['auth.otp' => true]);
         $this->sms = new FakeSmsSender;
         $this->app->instance(SmsSender::class, $this->sms);
     }
@@ -43,7 +44,7 @@ class AuthTest extends TestCase
             ->set('phone', '01 97 11 22 33')
             ->set('password', 'secret123')
             ->set('password_confirmation', 'secret123')
-            ->call('sendCode')
+            ->call('submit')
             ->assertHasNoErrors()
             ->assertSet('step', 'code')
             ->assertSet('normalizedPhone', '+2290197112233');
@@ -68,8 +69,8 @@ class AuthTest extends TestCase
 
         Livewire::test(Register::class)
             ->set('name', 'X')->set('password', 'secret123')->set('password_confirmation', 'secret123')
-            ->set('phone', '0197112233')->call('sendCode')->assertHasErrors('phone')
-            ->set('phone', '123')->call('sendCode')->assertHasErrors('phone');
+            ->set('phone', '0197112233')->call('submit')->assertHasErrors('phone')
+            ->set('phone', '123')->call('submit')->assertHasErrors('phone');
 
         $this->assertEmpty($this->sms->sent);
     }
@@ -79,7 +80,7 @@ class AuthTest extends TestCase
         $component = Livewire::test(Register::class)
             ->set('name', 'X')->set('phone', '0197112233')
             ->set('password', 'secret123')->set('password_confirmation', 'secret123')
-            ->call('sendCode');
+            ->call('submit');
 
         $component->call('resend')->call('resend')->assertHasNoErrors();
         $component->call('resend')->assertHasErrors('code');
@@ -92,7 +93,7 @@ class AuthTest extends TestCase
         $component = Livewire::test(Register::class)
             ->set('name', 'X')->set('phone', '0197112233')
             ->set('password', 'secret123')->set('password_confirmation', 'secret123')
-            ->call('sendCode');
+            ->call('submit');
         $good = $this->sms->lastCode();
         $bad = $good === '111111' ? '222222' : '111111';
 

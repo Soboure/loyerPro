@@ -13,6 +13,12 @@ class TestServerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['auth.otp' => true]);
+    }
+
     public function test_screen_driver_shows_the_code_and_a_test_banner(): void
     {
         config(['services.sms.driver' => 'screen']);
@@ -25,7 +31,7 @@ class TestServerTest extends TestCase
             ->set('phone', '01 97 11 22 33')
             ->set('password', 'secret123')
             ->set('password_confirmation', 'secret123')
-            ->call('sendCode')
+            ->call('submit')
             ->assertSet('step', 'code')
             ->assertSee('Mode test : SMS non envoyé')
             ->assertSeeHtml('votre code est');
@@ -40,7 +46,7 @@ class TestServerTest extends TestCase
             ->set('phone', '01 97 11 22 33')
             ->set('password', 'secret123')
             ->set('password_confirmation', 'secret123')
-            ->call('sendCode')
+            ->call('submit')
             ->assertSet('step', 'code')
             ->assertDontSee('Mode test');
     }

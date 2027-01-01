@@ -8,6 +8,7 @@ use App\Services\Billing\SubscriptionManager;
 use App\Services\Notifications\Messenger;
 use App\Services\Notifications\RentMessages;
 use App\Services\Rent\DueGenerator;
+use App\Support\PasswordLink;
 use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
@@ -75,6 +76,21 @@ Artisan::command('loyerpro:admin {telephone : Numéro du super-admin} {--nom=Sup
 
     return 0;
 })->purpose('Crée ou promeut le compte super-admin (back-office /admin)');
+
+Artisan::command('loyerpro:mot-de-passe {telephone : Numéro du compte}', function () {
+    $user = User::firstWhere('phone', PhoneNumber::normalize($this->argument('telephone')));
+    if (! $user) {
+        $this->error('Aucun compte avec ce numéro.');
+
+        return 1;
+    }
+
+    $this->info("Lien pour {$user->name} ({$user->phone}), valable 7 jours et une seule fois :");
+    $this->line(PasswordLink::for($user));
+    $this->warn('Vérifiez que la personne est bien la propriétaire du compte avant de lui envoyer ce lien.');
+
+    return 0;
+})->purpose('Crée un lien pour choisir un nouveau mot de passe (mot de passe perdu, sans code SMS)');
 
 Artisan::command('abonnements:expirer', function (SubscriptionManager $subscriptions) {
     $this->info($subscriptions->expire().' abonnement(s) expiré(s).');

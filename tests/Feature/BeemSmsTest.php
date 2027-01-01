@@ -15,6 +15,7 @@ class BeemSmsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['auth.otp' => true]);
         config(['services.sms.driver' => 'beem', 'services.sms.beem.username' => 'loyerpro', 'services.sms.beem.password' => 'secret-beem', 'services.sms.beem.sender' => 'LoyerPro']);
         Http::preventStrayRequests();
     }

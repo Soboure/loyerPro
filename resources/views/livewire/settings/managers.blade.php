@@ -8,6 +8,14 @@
         </div>
     @endif
 
+    @if ($inviteLink)
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200">
+            <p class="mb-2 text-sm font-semibold">🔗 Lien pour votre gestionnaire</p>
+            <x-ui.share-link :link="$inviteLink" :phone="$invitePhone"
+                :text="'Bonjour, vous pouvez gérer mes loyers sur LoyerPro. Ouvrez ce lien pour commencer : '.$inviteLink" />
+        </div>
+    @endif
+
     @if ($locked)
         <x-ui.plan-lock plan="Pro" />
     @endif

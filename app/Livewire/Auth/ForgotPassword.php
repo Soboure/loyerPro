@@ -15,6 +15,11 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/**
+ * Mot de passe oublié, par code SMS (AUTH_OTP=true).
+ * Sans code SMS, rien ne prouve que le visiteur possède le numéro : la page renvoie vers le support,
+ * qui crée un lien avec `php artisan loyerpro:mot-de-passe` (voir App\Support\PasswordLink).
+ */
 #[Layout('layouts::guest')]
 #[Title('Mot de passe oublié')]
 class ForgotPassword extends Component
@@ -36,6 +41,7 @@ class ForgotPassword extends Component
 
     public function sendCode(OtpService $otp): void
     {
+        abort_unless(config('auth.otp'), 403);
         $this->validate(['phone' => ['required', 'string', 'max:25']]);
 
         $phone = $this->normalizedInput();
@@ -72,6 +78,7 @@ class ForgotPassword extends Component
 
     public function resetPassword(OtpService $otp): void
     {
+        abort_unless(config('auth.otp'), 403);
         $this->validate([
             'code' => ['required', 'digits:6'],
             'password' => ['required', 'confirmed', Password::min(8)],
