@@ -27,7 +27,7 @@
                 @else
                     <div class="grid gap-4 sm:grid-cols-2">
                         <x-ui.input label="Nom complet" name="tenantName" />
-                        <x-ui.input label="Numéro WhatsApp" name="tenantPhone" type="tel" hint="Ex. 01 97 00 00 00" />
+                        <x-ui.input label="Numéro WhatsApp" name="tenantPhone" type="tel" hint="Ex. 01 97 00 00 00. Autre pays : commencez par +." />
                     </div>
                     <label class="flex items-start gap-2 text-sm text-gray-700">
                         <input type="checkbox" wire:model="whatsappOptIn" class="mt-0.5 rounded border-gray-300">

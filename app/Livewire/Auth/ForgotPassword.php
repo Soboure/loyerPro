@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Auth;
 
+use App\Exceptions\SmsNotSent;
+use App\Livewire\Concerns\ChoosesPhoneCountry;
 use App\Models\User;
 use App\Services\OtpService;
 use App\Support\PhoneNumber;
@@ -17,6 +19,8 @@ use Livewire\Component;
 #[Title('Mot de passe oublié')]
 class ForgotPassword extends Component
 {
+    use ChoosesPhoneCountry;
+
     public string $step = 'phone'; // phone -> reset
 
     public string $phone = '';
@@ -34,17 +38,30 @@ class ForgotPassword extends Component
     {
         $this->validate(['phone' => ['required', 'string', 'max:25']]);
 
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = $this->normalizedInput();
 
         if (! $phone) {
-            $this->addError('phone', 'Numéro invalide.');
+            $this->addError('phone', PhoneNumber::INVALID_MESSAGE);
+
+            return;
+        }
+
+        if (! PhoneNumber::canReceiveSms($phone)) {
+            $this->addError('phone', 'Ce pays n\'est pas encore disponible.');
 
             return;
         }
 
         // Même réponse que le compte existe ou non, pour ne pas révéler les numéros inscrits.
-        if (User::where('phone', $phone)->exists() && ! $otp->send($phone, 'reset')) {
-            $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'reset') / 60).' min.');
+        try {
+            if (User::where('phone', $phone)->exists() && ! $otp->send($phone, 'reset')) {
+                $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'reset') / 60).' min.');
+
+                return;
+            }
+        } catch (SmsNotSent $e) {
+            report($e);
+            $this->addError('phone', SmsNotSent::USER_MESSAGE);
 
             return;
         }

@@ -4,6 +4,7 @@ namespace App\Livewire\Settings;
 
 use App\Contracts\SmsSender;
 use App\Enums\UserRole;
+use App\Exceptions\SmsNotSent;
 use App\Models\AuditLog;
 use App\Models\ManagerAccess;
 use App\Models\User;
@@ -54,9 +55,15 @@ class Managers extends Component
             'permissions.*' => ['in:'.implode(',', array_keys(self::PERMISSIONS))],
         ]);
 
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = PhoneNumber::normalize($this->phone, PhoneNumber::localCountry(auth()->user()->phone));
         if (! $phone) {
-            $this->addError('phone', 'Numéro invalide. Exemple : 01 97 00 00 00.');
+            $this->addError('phone', PhoneNumber::INVALID_MESSAGE);
+
+            return;
+        }
+
+        if (! PhoneNumber::canReceiveSms($phone)) {
+            $this->addError('phone', 'Ce pays n\'est pas encore disponible.');
 
             return;
         }
@@ -92,11 +99,18 @@ class Managers extends Component
         AuditLog::record('manager.granted', $access, ['manager_id' => $user->id, 'permissions' => $access->permissions]);
 
         $url = route($isNew ? 'password.forgot' : 'login');
-        $sms->send($phone, "{$owner->name} vous a ajouté comme gestionnaire sur LoyerPro. "
-            .($isNew ? "Créez votre mot de passe ici : {$url}" : "Connectez-vous : {$url}"));
+        try {
+            $sms->send($phone, "{$owner->name} vous a ajouté comme gestionnaire sur LoyerPro. "
+                .($isNew ? "Créez votre mot de passe ici : {$url}" : "Connectez-vous : {$url}"));
+            $smsStatus = 'Un SMS lui a été envoyé.';
+        } catch (SmsNotSent $e) {
+            // L'accès est déjà enregistré : le propriétaire transmet le lien lui-même.
+            report($e);
+            $smsStatus = "Le SMS n'est pas parti : envoyez-lui ce lien : {$url}";
+        }
 
         $this->reset(['name', 'phone']);
-        $this->notice = "{$user->name} peut maintenant gérer vos loyers. Il a reçu un SMS.";
+        $this->notice = "{$user->name} peut maintenant gérer vos loyers. {$smsStatus}";
     }
 
     public function togglePermission(int $accessId, string $permission): void

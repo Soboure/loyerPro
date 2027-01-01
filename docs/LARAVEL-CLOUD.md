@@ -101,7 +101,7 @@ Ne lancez pas `db:seed` : il crée des comptes de démonstration dont le mot de 
 
 | À faire | Variables |
 |---|---|
-| **Fournisseur SMS** : à choisir puis à coder. Sans lui, personne d'autre que vous ne peut s'inscrire | `SMS_DRIVER` |
+| **SMS** : compte [KYA SMS](https://app.kyasms.com/auth/signup/) rechargé en Mobile Money. Sans lui, personne d'autre que vous ne peut s'inscrire. Après redéploiement, testez dans **Commands** : `php artisan loyerpro:sms 01XXXXXXXX` | `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER=LoyerPro` (tous les pays ; pour restreindre : `SMS_COUNTRIES=229,225`) |
 | Couper les paiements simulés, qui permettent à n'importe qui de valider un loyer ou un abonnement sans payer | `PAYMENTS_FAKE=false` |
 | Compte marchand pour les abonnements | `PLATFORM_PAYMENT_*` |
 | WhatsApp (8 modèles à faire valider par Meta) | `WHATSAPP_DRIVER=cloud`, `WHATSAPP_*` |

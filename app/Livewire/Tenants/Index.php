@@ -65,9 +65,9 @@ class Index extends Component
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = PhoneNumber::normalize($this->phone, PhoneNumber::localCountry(auth()->user()->phone));
         if (! $phone) {
-            $this->addError('phone', 'Numéro invalide. Exemple : 01 97 00 00 00.');
+            $this->addError('phone', PhoneNumber::INVALID_MESSAGE);
 
             return;
         }

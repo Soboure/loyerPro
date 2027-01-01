@@ -3,6 +3,8 @@
 namespace App\Livewire\Auth;
 
 use App\Enums\UserRole;
+use App\Exceptions\SmsNotSent;
+use App\Livewire\Concerns\ChoosesPhoneCountry;
 use App\Models\User;
 use App\Services\OtpService;
 use App\Support\PhoneNumber;
@@ -18,6 +20,8 @@ use Livewire\Component;
 #[Title('Créer un compte')]
 class Register extends Component
 {
+    use ChoosesPhoneCountry;
+
     public string $step = 'details'; // details -> code
 
     public string $name = '';
@@ -41,10 +45,16 @@ class Register extends Component
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = $this->normalizedInput();
 
         if (! $phone) {
-            $this->addError('phone', 'Numéro invalide. Exemple : 01 97 00 00 00 ou +33 6 12 34 56 78.');
+            $this->addError('phone', PhoneNumber::INVALID_MESSAGE);
+
+            return;
+        }
+
+        if (! PhoneNumber::canReceiveSms($phone)) {
+            $this->addError('phone', 'Ce pays n\'est pas encore disponible.');
 
             return;
         }
@@ -55,8 +65,15 @@ class Register extends Component
             return;
         }
 
-        if (! $otp->send($phone, 'register')) {
-            $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'register') / 60).' min.');
+        try {
+            if (! $otp->send($phone, 'register')) {
+                $this->addError('phone', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($phone, 'register') / 60).' min.');
+
+                return;
+            }
+        } catch (SmsNotSent $e) {
+            report($e);
+            $this->addError('phone', SmsNotSent::USER_MESSAGE);
 
             return;
         }
@@ -91,8 +108,15 @@ class Register extends Component
 
     public function resend(OtpService $otp): void
     {
-        if (! $otp->send($this->normalizedPhone, 'register')) {
-            $this->addError('code', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($this->normalizedPhone, 'register') / 60).' min.');
+        try {
+            if (! $otp->send($this->normalizedPhone, 'register')) {
+                $this->addError('code', 'Trop de codes demandés. Réessayez dans '.ceil($otp->availableIn($this->normalizedPhone, 'register') / 60).' min.');
+
+                return;
+            }
+        } catch (SmsNotSent $e) {
+            report($e);
+            $this->addError('code', SmsNotSent::USER_MESSAGE);
 
             return;
         }

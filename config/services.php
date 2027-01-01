@@ -28,11 +28,17 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Passerelle SMS pour les codes OTP. Drivers : « log » (journal) et « screen » (journal + code
-    // affiché à l'écran, serveur de test uniquement). Le fournisseur réel reste à choisir
-    // (voir App\Contracts\SmsSender).
+    // Passerelle SMS pour les codes OTP. Drivers : « log » (journal), « screen » (journal + code
+    // affiché à l'écran, serveur de test uniquement) et « kya » (KYA SMS, envoi réel).
     'sms' => [
         'driver' => env('SMS_DRIVER', 'log'),
+        // Vide = tous les pays. Pour restreindre (coût, abus) : indicatifs séparés par des virgules, ex. 229,225,33.
+        'countries' => array_filter(array_map('trim', explode(',', (string) env('SMS_COUNTRIES')))),
+        'kya' => [
+            'api_key' => env('KYA_SMS_API_KEY'),
+            'sender' => env('KYA_SMS_SENDER') ?: 'LoyerPro', // 11 caractères maximum
+            'base_url' => env('KYA_SMS_BASE_URL') ?: 'https://route.kyasms.com/api/v3',
+        ],
     ],
 
     'slack' => [

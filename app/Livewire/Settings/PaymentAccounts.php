@@ -42,9 +42,9 @@ class PaymentAccounts extends Component
 
     public function saveMomo(): void
     {
-        $phone = PhoneNumber::normalize($this->momoNumber);
+        $phone = PhoneNumber::normalize($this->momoNumber, PhoneNumber::localCountry(auth()->user()->phone));
         if (! $phone) {
-            $this->addError('momoNumber', 'Numéro invalide. Exemple : 01 97 00 00 00.');
+            $this->addError('momoNumber', PhoneNumber::INVALID_MESSAGE);
 
             return;
         }

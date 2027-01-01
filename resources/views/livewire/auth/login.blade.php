@@ -2,6 +2,7 @@
     <h1 class="mb-5 text-xl font-semibold">Connexion</h1>
 
     <form wire:submit="login" class="space-y-4">
+        <x-ui.select label="Pays" name="country" :options="\App\Support\PhoneNumber::countryOptions()" :placeholder="null" autocomplete="off" />
         <x-ui.input label="Numéro de téléphone" name="phone" type="tel" autocomplete="tel" />
         <x-ui.input label="Mot de passe" name="password" type="password" autocomplete="current-password" />
         <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
