@@ -14,6 +14,12 @@
     $expected = array_sum(array_column($rows, 2));
     $collected = array_sum(array_map(fn ($r) => $r[3] === \App\Enums\DueStatus::Paid ? $r[2] : 0, $rows));
 
+    // Curseur « Combien de logements ? » : la première offre assez grande est proposée.
+    $fits = [];
+    foreach (\App\Services\Billing\Plans::MAX_UNITS as $key => $max) {
+        $fits[] = ['name' => \App\Enums\SubscriptionPlan::from($key)->label(), 'max' => $max, 'price' => $fcfa($pricing[$key] ?? 0)];
+    }
+
     // Offre gratuite, présentée à côté des offres payantes (Plans::CARDS).
     $offers = [
         'decouverte' => [
@@ -30,7 +36,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name') }} : encaissez vos loyers par Mobile Money, reçus sur WhatsApp</title>
     <meta name="description" content="Suivez vos loyers, encaissez par Mobile Money et envoyez les reçus sur WhatsApp. Gratuit jusqu'à {{ $freeUnits }} logements. Pour les propriétaires au Bénin et dans la diaspora.">
-    <meta property="og:title" content="LoyerPro : encaissez vos loyers sans courir après vos locataires">
+    <meta property="og:title" content="LoyerPro : encaissez vos loyers, ne courez plus après">
     <meta property="og:description" content="Mobile Money, reçus PDF et rappels WhatsApp. Même depuis l'étranger.">
     <meta property="og:type" content="website">
     @include('layouts.partials.pwa-head', ['bar' => 'header'])
@@ -42,181 +48,233 @@
         <div class="bg-amber-400 px-4 py-1 text-center text-xs font-semibold text-amber-950">Serveur de test : SMS et paiements simulés</div>
     @endif
 
-    {{-- En-tête --}}
-    <header class="sticky top-0 z-30 bg-forest-800 text-white">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-            <a href="{{ route('home') }}" class="text-xl font-bold tracking-tight sm:text-2xl">Loyer<span class="text-lime-300">Pro</span></a>
-            <nav class="hidden items-center gap-8 font-medium text-forest-100 md:flex">
-                <a href="#comment" class="hover:text-white">Comment ça marche</a>
-                <a href="#diaspora" class="hover:text-white">Depuis l'étranger</a>
-                <a href="#tarifs" class="hover:text-white">Tarifs</a>
-            </nav>
-            <div class="flex items-center gap-1 sm:gap-3">
-                <a href="{{ route('login') }}" class="px-2 py-2.5 text-sm font-semibold hover:text-lime-300 sm:text-base">Connexion</a>
-                <a href="{{ route('register') }}" class="rounded-lg bg-lime-300 px-3 py-2.5 text-sm font-semibold text-forest-900 hover:bg-lime-200 sm:px-4 sm:text-base">S'inscrire</a>
+    {{-- En-tête flottant --}}
+    <header class="sticky top-0 z-30 h-0 text-white">
+        <div class="px-2 pt-2 sm:px-3 sm:pt-3">
+            <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/10 bg-forest-900/85 pl-5 pr-2.5 backdrop-blur-md sm:pl-7">
+                <a href="{{ route('home') }}" class="text-xl font-bold tracking-tight sm:text-2xl">Loyer<span class="text-lime-300">Pro</span></a>
+                <nav class="hidden items-center gap-8 font-medium text-forest-100 lg:flex">
+                    <a href="#fonctions" class="hover:text-white">Fonctions</a>
+                    <a href="#tarifs" class="hover:text-white">Tarifs</a>
+                    <a href="#diaspora" class="hover:text-white">Depuis l'étranger</a>
+                    <a href="#securite" class="hover:text-white">Sécurité</a>
+                </nav>
+                <div class="flex items-center gap-1 sm:gap-3">
+                    <a href="{{ route('login') }}" class="px-2 py-2.5 text-sm font-semibold hover:text-lime-300 sm:text-base">Connexion</a>
+                    <a href="{{ route('register') }}" class="rounded-full bg-lime-300 px-4 py-2.5 text-sm font-semibold text-forest-900 hover:bg-lime-200 sm:px-5 sm:text-base">S'inscrire</a>
+                </div>
             </div>
         </div>
     </header>
 
     <main>
-        {{-- Haut de page : la promesse, et la liste des loyers du mois --}}
-        <section class="bg-forest-800 text-white">
-            <div class="mx-auto grid max-w-6xl gap-12 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16 lg:pb-24 lg:pt-20">
-                <div>
-                    <h1 class="text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.5rem]">
-                        Encaissez vos loyers sans courir après vos locataires
-                    </h1>
-                    <p class="mt-6 max-w-lg text-lg leading-relaxed text-forest-100">
-                        Le locataire paie par Mobile Money, directement sur votre compte.
-                        Son reçu lui arrive sur WhatsApp. Vous voyez tout de suite qui a payé et qui est en retard.
-                    </p>
-                    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                        <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-lg bg-lime-300 px-5 py-4 text-lg font-semibold text-forest-900 hover:bg-lime-200">Créer mon compte gratuit</a>
-                        <a href="#comment" class="inline-flex items-center justify-center rounded-lg px-5 py-4 text-lg font-semibold ring-1 ring-inset ring-forest-400 hover:bg-forest-700">Comment ça marche</a>
-                    </div>
-                    <p class="mt-5 text-forest-200">Gratuit jusqu'à {{ $freeUnits }} logements, sans carte bancaire.</p>
+        {{-- Haut de page : la promesse, puis une maison dont les fenêtres s'allument quand le loyer est payé --}}
+        <section class="landing-night relative overflow-hidden text-white">
+            <div class="relative z-10 mx-auto max-w-6xl px-4 pt-32 text-center sm:px-6 sm:pt-40">
+                <h1 class="text-balance text-[2.75rem] font-medium leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-[5.25rem]">
+                    Encaissez vos loyers.
+                    <span class="block text-lime-200">Ne courez plus après.</span>
+                </h1>
+                <p class="mx-auto mt-6 max-w-xl text-balance text-lg leading-relaxed text-forest-100 sm:text-xl">
+                    Vos locataires paient par Mobile Money. Leur reçu part sur WhatsApp. Vous voyez qui a payé.
+                </p>
+                <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-full bg-lime-300 px-7 py-4 text-lg font-semibold text-forest-900 hover:bg-lime-200">Créer mon compte gratuit</a>
+                    <a href="#tarifs" class="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 px-7 py-4 text-lg font-semibold hover:bg-white/20">Voir les tarifs</a>
+                </div>
+            </div>
+
+            <div class="relative mx-auto mt-10 max-w-6xl px-4 sm:px-6 lg:mt-4 lg:h-[35rem]">
+                {{-- Maison : fenêtre allumée = loyer payé, fenêtre rouge = loyer en retard --}}
+                <svg viewBox="0 0 1200 560" class="relative left-1/2 w-[46rem] max-w-none -translate-x-1/2 sm:w-[62rem] lg:absolute lg:bottom-0 lg:w-[60rem] xl:w-[75rem]" role="img" aria-label="Une maison de location la nuit. Les fenêtres allumées sont les loyers payés, la fenêtre rouge est un loyer en retard.">
+                    <g class="fill-forest-900">
+                        <path d="M0 560V372h120v-50h130v238zM960 560V300h110v84h130v176z" />
+                    </g>
+                    <g class="fill-forest-800">
+                        <path d="M190 560V330l95-58 95 58v230zM820 560V348h190v212z" />
+                    </g>
+                    <g class="fill-forest-600">
+                        @foreach ([[232, 372], [300, 372], [232, 458], [300, 458], [852, 390], [914, 390], [852, 470], [914, 470]] as [$x, $y])
+                            <rect x="{{ $x }}" y="{{ $y }}" width="38" height="46" rx="3" />
+                        @endforeach
+                    </g>
+                    {{-- Immeuble --}}
+                    <rect x="372" y="96" width="456" height="464" class="fill-forest-700" />
+                    <rect x="356" y="82" width="488" height="18" rx="3" class="fill-forest-500" />
+                    <path d="M640 82V42h70v40z" class="fill-forest-600" /><path d="M632 42h86" stroke-width="8" stroke-linecap="round" class="stroke-forest-500" />
+                    @php($late = 7)
+                    @for ($i = 0; $i < 15; $i++)
+                        @php($x = 404 + ($i % 5) * 82)
+                        @php($y = 126 + intdiv($i, 5) * 104)
+                        <rect x="{{ $x }}" y="{{ $y }}" width="64" height="66" rx="4" class="fill-forest-900" />
+                        <g @class(['landing-window', 'fill-lime-300' => $i !== $late, 'fill-late' => $i === $late]) style="animation-delay: {{ 300 + (($i * 7) % 15) * 110 }}ms">
+                            <rect x="{{ $x }}" y="{{ $y }}" width="64" height="66" rx="4" />
+                        </g>
+                        <path d="M{{ $x + 32 }} {{ $y }}v66M{{ $x }} {{ $y + 26 }}h64" stroke-width="3" class="stroke-forest-700" />
+                        <rect x="{{ $x - 5 }}" y="{{ $y + 66 }}" width="74" height="7" rx="2" class="fill-forest-500" />
+                    @endfor
+                    {{-- Boutique et porte --}}
+                    <rect x="404" y="462" width="196" height="98" class="landing-window fill-lime-200" style="animation-delay: 900ms" />
+                    <path d="M469 462v98M535 462v98" stroke-width="4" class="stroke-forest-700" />
+                    <path d="M392 440h220l12 30H380z" class="fill-lime-400" />
+                    <path d="M436 440l-7 30M480 440l-4 30M524 440l4 30M568 440l7 30" stroke-width="10" class="stroke-forest-50" />
+                    <rect x="668" y="458" width="64" height="102" rx="4" class="fill-forest-900" /><circle cx="720" cy="512" r="4" class="fill-lime-300" />
+                </svg>
+
+                {{-- Ce que voit le locataire --}}
+                <div class="landing-glass relative mx-auto -mt-10 w-full max-w-sm rounded-3xl p-6 lg:absolute lg:left-6 lg:top-24 lg:mt-0 lg:w-72">
+                    <p class="text-forest-100">Loyer de Koffi, Chambre 1</p>
+                    <p class="mt-1 text-4xl font-medium tracking-tight tabular-nums">35 000 <span class="text-base text-forest-200">FCFA</span></p>
+                    <ul class="mt-5 space-y-2">
+                        @foreach ([['MTN', 'MTN MoMo', 'bg-[#ffcc00] text-black', true], ['Moov', 'Moov Money', 'bg-[#0066b3] text-white', false]] as [$tag, $name, $color, $on])
+                            <li @class(['flex items-center gap-3 rounded-xl p-2.5', 'bg-white/15 ring-1 ring-white/40' => $on, 'bg-white/5' => ! $on])>
+                                <span class="{{ $color }} flex h-9 w-11 items-center justify-center rounded-lg text-xs font-bold">{{ $tag }}</span>
+                                <span class="flex-1 font-semibold">{{ $name }}</span>
+                                @if ($on)<x-ui.icon name="check" class="text-lime-300" />@endif
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-4 rounded-full bg-lime-300 py-3 text-center font-semibold text-forest-900">Payer 35 000 FCFA</p>
                 </div>
 
-                <figure>
-                    <div class="overflow-hidden rounded-xl bg-white text-forest-900">
-                        <div class="flex items-end justify-between gap-4 px-5 pb-4 pt-5 sm:px-6">
-                            <div>
-                                <p class="text-lg font-semibold">Maison Akpakpa</p>
-                                <p class="text-forest-500">Loyers {{ $ofMonth }}</p>
+                {{-- Ce que voit le propriétaire --}}
+                <div class="landing-glass relative mx-auto mb-10 mt-4 w-full max-w-sm rounded-3xl p-6 lg:absolute lg:right-6 lg:top-36 lg:my-0 lg:w-80">
+                    <p class="text-forest-100">Reçus en {{ $month->translatedFormat('F') }}</p>
+                    <p class="mt-1 text-4xl font-medium tracking-tight tabular-nums">{{ $fcfa($collected) }} <span class="text-base text-forest-200">FCFA</span></p>
+                    <ul class="mt-5 space-y-3.5">
+                        @foreach ($rows as [$name, $unit, $amount, $status])
+                            @php($paid = $status === \App\Enums\DueStatus::Paid)
+                            <li class="flex items-center gap-3">
+                                <span @class(['flex h-9 w-9 shrink-0 items-center justify-center rounded-full', 'bg-paid text-white' => $paid, 'bg-late text-white' => ! $paid])><x-ui.icon :name="$paid ? 'check' : 'clock'" /></span>
+                                <span class="min-w-0 flex-1"><span class="block truncate font-semibold">{{ $name }}</span><span class="block text-sm text-forest-200">{{ $unit }}</span></span>
+                                <span class="text-right font-semibold tabular-nums">{{ $fcfa($amount) }}@if (! $paid)<span class="block text-sm font-medium text-red-200">En retard</span>@endif</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        {{-- Fonctions --}}
+        <section id="fonctions" class="scroll-mt-20">
+            <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+                <div class="text-center">
+                    <h2 class="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.035em] sm:text-5xl lg:text-6xl">Le cahier des loyers, <span class="sm:block">en plus simple</span></h2>
+                    <p class="mx-auto mt-5 max-w-lg text-lg text-forest-600">Paiements, rappels et reçus au même endroit, sur votre téléphone.</p>
+                </div>
+
+                <div class="mt-14 grid gap-4 lg:grid-cols-6">
+                    {{-- Suivi du mois --}}
+                    <article class="rounded-[1.75rem] bg-forest-50 p-5 sm:p-8 lg:col-span-4">
+                        <h3 class="text-2xl font-semibold tracking-tight">Qui a payé, qui est en retard</h3>
+                        <p class="mt-1.5 text-lg text-forest-600">Vous ouvrez LoyerPro et vous savez.</p>
+                        <div class="mt-7 rounded-2xl bg-white p-5 sm:p-6">
+                            <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                                <div><p class="text-forest-500">Maison Akpakpa, {{ $monthName }}</p>
+                                    <p class="mt-0.5 text-3xl font-medium tracking-tight tabular-nums sm:text-4xl">{{ $fcfa($collected) }} <span class="text-base text-forest-500">FCFA reçus</span></p></div>
+                                <p class="text-forest-500">sur {{ $fcfa($expected) }}</p>
                             </div>
-                            <p class="text-right"><span class="block text-xl font-semibold tabular-nums text-paid-dark sm:text-2xl">{{ $fcfa($collected) }} F</span><span class="whitespace-nowrap text-sm text-forest-500">reçus sur {{ $fcfa($expected) }} F</span></p>
+                            <div class="mt-4 flex gap-1.5" aria-hidden="true">
+                                @foreach ($rows as [, , $amount, $status])
+                                    <span @class(['h-4 rounded-full', 'bg-paid' => $status === \App\Enums\DueStatus::Paid, 'bg-late' => $status !== \App\Enums\DueStatus::Paid]) style="flex: {{ $amount }}"></span>
+                                @endforeach
+                            </div>
+                            <ul class="mt-5 grid gap-x-8 sm:grid-cols-2">
+                                @foreach ($rows as [$name, $unit, $amount, $status])
+                                    @php($paid = $status === \App\Enums\DueStatus::Paid)
+                                    <li class="flex items-center justify-between gap-3 border-t border-forest-100 py-3.5">
+                                        <span class="min-w-0"><span class="block truncate font-semibold">{{ $name }}</span><span class="text-sm text-forest-500">{{ $unit }}</span></span>
+                                        <span @class(['flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold', 'bg-paid-soft text-paid-dark' => $paid, 'bg-late-soft text-late-dark' => ! $paid])><x-ui.icon :name="$paid ? 'check' : 'clock'" class="h-4! w-4!" /> {{ $status->label() }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
-                        <ul class="divide-y divide-forest-100 border-t border-forest-100">
-                            @foreach ($rows as [$name, $unit, $amount, $status])
-                                @php($paid = $status === \App\Enums\DueStatus::Paid)
-                                <li @class(['flex items-center gap-3 px-5 py-4 sm:px-6', 'bg-late-soft' => ! $paid])>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="truncate font-semibold">{{ $name }}</p>
-                                        <p class="text-sm text-forest-500">{{ $unit }}</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="font-semibold tabular-nums">{{ $fcfa($amount) }} F</p>
-                                        <p @class(['flex items-center justify-end gap-1 text-sm font-semibold', 'text-paid-dark' => $paid, 'text-late-dark' => ! $paid])>
-                                            <x-ui.icon :name="$paid ? 'check' : 'clock'" class="h-4 w-4" /> {{ $status->label() }}
-                                        </p>
-                                    </div>
+                    </article>
+
+                    {{-- Rappels --}}
+                    <article class="landing-ochre flex flex-col rounded-[1.75rem] p-5 sm:p-8 lg:col-span-2">
+                        <h3 class="text-2xl font-semibold tracking-tight">Des rappels sans appeler</h3>
+                        <p class="mt-1.5 text-lg">Ils partent seuls sur WhatsApp, dès l'offre Essentiel.</p>
+                        <div class="mt-auto pt-8">
+                            <div class="mx-6 rounded-t-2xl bg-white/50 px-4 pb-5 pt-3 font-semibold">3 jours avant</div>
+                            <div class="relative mx-3 -mt-2 rounded-t-2xl bg-white/75 px-4 pb-5 pt-3 font-semibold">Le jour du loyer</div>
+                            <div class="relative -mt-2 rounded-2xl bg-white p-5">
+                                <p class="font-semibold text-late-dark">3 jours de retard</p>
+                                <p class="mt-2 leading-relaxed">Bonjour Rodrigue, le loyer {{ $ofMonth }} (60 000 F) prévu le 5 est en retard.</p>
+                                <p class="mt-2 flex items-center gap-2 font-semibold underline underline-offset-4"><x-ui.icon name="link" /> Payer ici</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    {{-- Mobile Money --}}
+                    <article class="flex flex-col rounded-[1.75rem] bg-cream-dark p-5 sm:p-8 lg:col-span-2">
+                        <h3 class="text-2xl font-semibold tracking-tight">Mobile Money ou espèces</h3>
+                        <p class="mt-1.5 text-lg text-forest-600">Le locataire n'a rien à installer.</p>
+                        <ul class="mt-auto space-y-2.5 pt-8">
+                            @foreach ([['MTN', 'MTN MoMo', 'bg-[#ffcc00] text-black'], ['Moov', 'Moov Money', 'bg-[#0066b3] text-white'], ['', 'Espèces', 'bg-paid text-white']] as [$tag, $name, $color])
+                                <li class="flex items-center gap-4 rounded-2xl bg-white p-3.5 text-lg font-semibold">
+                                    <span class="{{ $color }} flex h-11 w-14 items-center justify-center rounded-xl text-sm font-bold">@if ($tag){{ $tag }}@else<x-ui.icon name="cash" class="h-6! w-6!" />@endif</span> {{ $name }}
                                 </li>
                             @endforeach
                         </ul>
-                    </div>
-                    <figcaption class="mt-3 text-sm text-forest-200">Exemple d'une maison de 4 logements suivie dans LoyerPro.</figcaption>
-                </figure>
-            </div>
-        </section>
+                    </article>
 
-        {{-- Comment ça marche : les étapes, et ce que le locataire reçoit vraiment (textes de config/whatsapp.php) --}}
-        <section id="comment" class="scroll-mt-16">
-            <div class="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:py-28">
-                <div>
-                    <h2 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Du rappel au reçu, tout passe par WhatsApp</h2>
-                    <ol class="mt-10 space-y-9">
-                        @foreach ([
-                            ['Vous ajoutez vos logements', 'Le nom de la maison, les locataires et le montant du loyer. Vous le faites une seule fois.'],
-                            ['Le locataire reçoit un rappel', 'Le message arrive 3 jours avant la date, avec un lien pour payer. Il n\'a rien à installer et pas de compte à créer.'],
-                            ['L\'argent arrive chez vous', 'Par Mobile Money, sur votre numéro. S\'il paie en espèces, vous le notez vous-même.'],
-                            ['Le reçu part tout seul', 'Dès que le paiement est confirmé, le locataire le reçoit en PDF. Vous n\'avez rien à écrire.'],
-                        ] as $i => [$title, $text])
-                            <li class="flex gap-5">
-                                <span class="w-7 shrink-0 text-3xl font-semibold leading-none tabular-nums text-lime-400" aria-hidden="true">{{ $i + 1 }}</span>
-                                <div>
-                                    <h3 class="text-xl font-semibold">{{ $title }}</h3>
-                                    <p class="mt-1.5 max-w-md text-lg leading-relaxed text-forest-600">{{ $text }}</p>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ol>
-                </div>
-
-                <figure class="lg:pt-2">
-                    <div class="overflow-hidden rounded-xl bg-cream-dark">
-                        <div class="flex items-center gap-3 bg-forest-700 px-5 py-3.5 text-white">
-                            <x-ui.icon name="chat" class="h-6 w-6" />
-                            <p class="font-semibold">WhatsApp de Koffi, locataire</p>
-                        </div>
-                        <div class="space-y-3 p-4 sm:p-6">
-                            <p class="text-center text-sm text-forest-600">2 {{ $month->translatedFormat('F') }}</p>
-                            <div class="max-w-[90%] rounded-lg rounded-tl-none bg-white p-3.5">
-                                <p class="leading-relaxed">Bonjour Koffi, votre loyer {{ $ofMonth }} (35 000 F) est à payer le 5. Payer ici :</p>
-                                <p class="mt-2 flex items-center gap-2 font-semibold text-forest-500 underline underline-offset-4"><x-ui.icon name="link" /> Payer mon loyer</p>
-                            </div>
-                            <p class="pt-2 text-center text-sm text-forest-600">5 {{ $month->translatedFormat('F') }}</p>
-                            <div class="max-w-[90%] rounded-lg rounded-tl-none bg-white p-3.5">
-                                <p class="leading-relaxed">Merci Koffi ! Votre paiement de 35 000 F pour le loyer {{ $ofMonth }} est bien arrivé. Votre reçu est joint.</p>
-                                {{-- Quittance, mêmes lignes que le PDF envoyé --}}
-                                <div class="mt-3 border border-forest-200 p-4">
-                                    <p class="text-lg font-semibold">Quittance de loyer</p>
-                                    <dl class="mt-2 divide-y divide-forest-100 text-sm">
-                                        @foreach (['Locataire' => 'Koffi Agbo', 'Logement' => 'Chambre 1, Maison Akpakpa', 'Mois' => ucfirst($monthName), 'Montant reçu' => '35 000 FCFA'] as $label => $value)
-                                            <div class="flex justify-between gap-4 py-2"><dt class="shrink-0 text-forest-500">{{ $label }}</dt><dd class="text-right font-semibold">{{ $value }}</dd></div>
-                                        @endforeach
-                                    </dl>
-                                    <p class="mt-3 border-2 border-paid-dark py-2 text-center font-semibold text-paid-dark">Loyer payé</p>
-                                </div>
+                    {{-- Reçu --}}
+                    <article class="flex flex-col rounded-[1.75rem] bg-paid-soft p-5 sm:p-8 lg:col-span-2">
+                        <h3 class="text-2xl font-semibold tracking-tight">Le reçu part tout seul</h3>
+                        <p class="mt-1.5 text-lg text-forest-700">Dès que le paiement est confirmé.</p>
+                        <div class="mt-auto pt-8">
+                            <div class="rounded-2xl bg-white p-5">
+                                <div class="flex items-center justify-between"><p class="font-semibold">Koffi Agbo</p><span class="flex items-center gap-1 rounded-full bg-paid-soft px-3 py-1 text-sm font-semibold text-paid-dark"><x-ui.icon name="check" class="h-4! w-4!" /> Payé</span></div>
+                                <p class="text-sm text-forest-500">Chambre 1, {{ $monthName }}</p>
+                                <p class="mt-3 text-4xl font-medium tracking-tight tabular-nums">35 000 <span class="text-base text-forest-500">FCFA</span></p>
+                                <p class="mt-5 flex items-center gap-3 rounded-xl bg-forest-50 p-3 font-semibold"><x-ui.icon name="document" class="h-7! w-7!" /> Reçu envoyé sur WhatsApp</p>
                             </div>
                         </div>
-                    </div>
-                    <figcaption class="mt-3 text-sm text-forest-500">Les rappels automatiques commencent avec l'offre Essentiel.</figcaption>
-                </figure>
-            </div>
-        </section>
+                    </article>
 
-        {{-- L'argent ne passe pas par LoyerPro --}}
-        <section class="bg-lime-300 text-forest-900">
-            <div class="mx-auto grid max-w-6xl gap-5 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20">
-                <h2 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">Votre argent ne passe jamais par nous</h2>
-                <p class="text-lg leading-relaxed">
-                    Le locataire paie sur votre numéro MTN ou Moov, ou sur votre compte FedaPay ou KKiaPay.
-                    LoyerPro suit les paiements et envoie les messages, et ne prend aucune commission sur vos loyers.
-                </p>
-            </div>
-        </section>
-
-        {{-- Depuis l'étranger --}}
-        <section id="diaspora" class="scroll-mt-16">
-            <div class="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:py-28">
-                <div>
-                    <h2 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Vous vivez à l'étranger ? Suivez vos maisons comme si vous étiez sur place</h2>
-                    <p class="mt-5 max-w-lg text-lg leading-relaxed text-forest-600">
-                        Inscrivez-vous avec votre numéro de France, du Canada ou d'ailleurs.
-                        Plus besoin d'appeler la famille pour savoir si le loyer est tombé.
-                    </p>
-                    <a href="{{ route('register') }}" class="mt-8 inline-flex items-center justify-center rounded-lg bg-forest-800 px-6 py-4 text-lg font-semibold text-white hover:bg-forest-700">Créer mon compte gratuit</a>
+                    {{-- Gestionnaire --}}
+                    <article class="flex flex-col rounded-[1.75rem] bg-forest-800 p-5 text-white sm:p-8 lg:col-span-2">
+                        <h3 class="text-2xl font-semibold tracking-tight">Une personne sur place</h3>
+                        <p class="mt-1.5 text-lg text-forest-100">Elle encaisse pour vous, avec l'offre Pro.</p>
+                        <ul class="mt-auto space-y-2.5 pt-8">
+                            @foreach ([['Noter un paiement en espèces', true], ['Confirmer un paiement', true], ['Changer vos réglages', false]] as [$right, $ok])
+                                <li class="flex items-center gap-3 rounded-2xl bg-white/10 p-4 font-semibold">
+                                    <span @class(['flex h-7 w-7 shrink-0 items-center justify-center rounded-full', 'bg-paid' => $ok, 'bg-late' => ! $ok])><x-ui.icon :name="$ok ? 'check' : 'x'" class="h-4! w-4!" /></span>
+                                    {{ $right }}<span class="sr-only">{{ $ok ? ': autorisé' : ': interdit' }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </article>
                 </div>
-                <ul class="space-y-8">
-                    @foreach ([
-                        ['phone', 'Chaque paiement sur votre téléphone', 'Vous voyez le nom, le montant et ce qu\'il reste à payer.'],
-                        ['users', 'Une personne de confiance sur place', 'Elle encaisse les espèces et les note. Vous voyez tout ce qu\'elle fait.'],
-                        ['chart', 'Un résumé à la fin du mois', 'Vous recevez sur WhatsApp le total encaissé et la liste des retards.'],
-                        ['download', 'Vos comptes en PDF ou Excel', 'Pour les impôts, pour la banque ou pour la famille.'],
-                    ] as [$icon, $title, $text])
-                        <li class="flex gap-5">
-                            <x-ui.icon :name="$icon" class="mt-0.5 h-8 w-8 text-forest-800" stroke-width="1.5" />
-                            <div>
-                                <h3 class="text-xl font-semibold">{{ $title }}</h3>
-                                <p class="mt-1 text-lg leading-relaxed text-forest-600">{{ $text }}</p>
-                            </div>
-                        </li>
-                    @endforeach
-                    <li class="text-forest-500">La personne sur place, le résumé et les fichiers PDF ou Excel sont dans l'offre Pro.</li>
-                </ul>
             </div>
         </section>
 
         {{-- Tarifs --}}
-        <section id="tarifs" class="scroll-mt-16 bg-cream">
-            <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-                <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Tarifs</h2>
-                <p class="mt-4 max-w-2xl text-lg leading-relaxed text-forest-600">
-                    Un prix fixe par mois, sans engagement. Si vous payez à l'année, 2 mois sont offerts.
-                    Mobile Money et espèces sont compris dans toutes les offres.
-                </p>
+        <section id="tarifs" class="scroll-mt-20">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6">
+                <div class="landing-night grid gap-12 overflow-hidden rounded-[2rem] p-6 text-white sm:p-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+                    <div>
+                        <h2 class="text-balance text-3xl font-medium leading-tight tracking-[-0.03em] sm:text-5xl">Nous ne prenons rien sur vos loyers</h2>
+                        <p class="mt-8 text-8xl font-medium leading-none tracking-[-0.05em] text-lime-200 sm:text-[10rem]">0{{ "\u{00A0}" }}%</p>
+                        <p class="mt-4 text-lg text-forest-100">de commission LoyerPro. Vous payez seulement un prix fixe par mois.</p>
+                        <p class="mt-3 max-w-md text-forest-200">Si vous activez le paiement en ligne, FedaPay ou KKiaPay applique ses propres frais.</p>
+                    </div>
+                    <form action="{{ route('register') }}" class="rounded-3xl bg-white p-6 text-forest-900 sm:p-8" id="simulateur" data-offers='@json($fits)'>
+                        <label for="units" class="text-lg font-semibold">Combien de logements avez-vous ?</label>
+                        <p class="mt-3 text-6xl font-medium tracking-tight tabular-nums"><output for="units" id="units-out">6</output></p>
+                        <input id="units" type="range" min="1" max="30" value="6" class="landing-range mt-5 w-full">
+                        <div class="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-forest-50 p-5" aria-live="polite">
+                            <p class="text-lg">Offre <strong class="font-semibold" id="offer-name">{{ $fits[2]['name'] }}</strong></p>
+                            <p class="whitespace-nowrap text-3xl font-medium tracking-tight tabular-nums"><span id="offer-price">{{ $fits[2]['price'] }}</span> F <span class="text-base tracking-normal text-forest-600">par mois</span></p>
+                        </div>
+                        <button type="submit" class="mt-5 w-full rounded-full bg-lime-300 px-6 py-4 text-lg font-semibold text-forest-900 hover:bg-lime-200">Créer mon compte</button>
+                    </form>
+                </div>
 
-                <div class="mt-10 grid overflow-hidden rounded-xl border border-forest-200 bg-white lg:grid-cols-4">
+                <p class="mx-auto mt-14 max-w-2xl text-center text-lg text-forest-600">Sans engagement. Si vous payez à l'année, 2 mois sont offerts. Mobile Money et espèces sont compris dans toutes les offres.</p>
+
+                <div class="mt-8 grid overflow-hidden rounded-[1.75rem] border border-forest-200 bg-white lg:grid-cols-4">
                     @foreach ($offers as $key => $card)
                         @php($best = $key === $recommended)
                         @php($label = \App\Enums\SubscriptionPlan::from($key)->label())
@@ -225,7 +283,7 @@
                             <h3 class="text-xl font-semibold">{{ $label }}</h3>
                             <p @class(['mt-1 lg:min-h-12', 'text-forest-100' => $best, 'text-forest-600' => ! $best])>{{ $card['tagline'] }}</p>
                             <p class="mt-5 whitespace-nowrap text-3xl font-semibold tabular-nums">{{ $fcfa($pricing[$key] ?? 0) }} F <span @class(['text-base font-normal', 'text-forest-100' => $best, 'text-forest-600' => ! $best])>par mois</span></p>
-                            <a href="{{ route('register') }}" @class(['mt-5 flex items-center justify-center rounded-lg px-4 py-3.5 font-semibold', 'bg-lime-300 text-forest-900 hover:bg-lime-200' => $best, 'ring-1 ring-inset ring-forest-300 hover:bg-forest-50' => ! $best])>{{ isset($pricing[$key]) ? 'Choisir '.$label : 'Commencer' }}</a>
+                            <a href="{{ route('register') }}" @class(['mt-5 flex items-center justify-center rounded-full px-4 py-3.5 font-semibold', 'bg-lime-300 text-forest-900 hover:bg-lime-200' => $best, 'ring-1 ring-inset ring-forest-300 hover:bg-forest-50' => ! $best])>{{ isset($pricing[$key]) ? 'Choisir '.$label : 'Commencer' }}</a>
                             <ul class="mt-6 space-y-3">
                                 @foreach ($card['points'] as $point)
                                     <li class="flex gap-2.5"><x-ui.icon name="check" @class(['mt-0.5 h-5 w-5', 'text-lime-300' => $best, 'text-paid-dark' => ! $best]) /> {{ $point }}</li>
@@ -240,9 +298,66 @@
             </div>
         </section>
 
+        {{-- Depuis l'étranger --}}
+        <section id="diaspora" class="scroll-mt-20">
+            <div class="mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:pt-28">
+                <div class="grid gap-12 rounded-[2rem] bg-cream-dark p-6 sm:p-12 lg:grid-cols-2 lg:items-center">
+                    <div>
+                        <h2 class="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.035em] sm:text-5xl">Vous êtes loin, vos loyers sont sous vos yeux</h2>
+                        <p class="mt-5 max-w-md text-lg leading-relaxed text-forest-700">Inscrivez-vous avec votre numéro, même étranger. À chaque paiement, vous recevez un message. Plus besoin d'appeler la famille.</p>
+                        <ul class="mt-8 flex flex-wrap gap-2.5">
+                            @foreach ([
+                                ['France', '90deg, #0055a4 33%, #fff 33% 67%, #ef4135 67%'],
+                                ['Belgique', '90deg, #000 33%, #fae042 33% 67%, #ed2939 67%'],
+                                ['Italie', '90deg, #009246 33%, #fff 33% 67%, #ce2b37 67%'],
+                                ['Allemagne', '#000 33%, #d00 33% 67%, #ffce00 67%'],
+                                ["Côte d'Ivoire", '90deg, #f77f00 33%, #fff 33% 67%, #009e60 67%'],
+                                ['Gabon', '#009e60 33%, #fcd116 33% 67%, #3a75c4 67%'],
+                            ] as [$country, $flag])
+                                <li class="flex items-center gap-2.5 rounded-full bg-white py-2 pl-2 pr-4 font-semibold"><span class="h-7 w-7 rounded-full ring-1 ring-forest-900/10" style="background: linear-gradient({{ $flag }})"></span>{{ $country }}</li>
+                            @endforeach
+                            <li class="flex items-center rounded-full bg-white px-4 py-2 font-semibold">et ailleurs</li>
+                        </ul>
+                    </div>
+                    <div class="rounded-3xl bg-forest-800 p-4 sm:p-6">
+                        <p class="flex items-center gap-3 px-1 pb-4 text-lg font-semibold text-white"><x-ui.icon name="chat" class="h-7! w-7!" /> Vos messages WhatsApp</p>
+                        <div class="space-y-3 text-lg leading-relaxed">
+                            <p class="rounded-2xl rounded-tl-none bg-white p-4"><strong class="font-semibold">Koffi Agbo</strong> a payé <strong class="font-semibold">35 000 F</strong> pour Chambre 1. Reste dû pour ce mois : 0 F.</p>
+                            <p class="rounded-2xl rounded-tl-none bg-white p-4"><strong class="font-semibold">Mariam Bello</strong> a payé <strong class="font-semibold">75 000 F</strong> pour Boutique. Reste dû pour ce mois : 0 F.</p>
+                            <p class="rounded-2xl rounded-tl-none bg-white p-4">Résumé {{ $ofMonth }} : <strong class="font-semibold">{{ $fcfa($collected) }} F</strong> encaissés sur {{ $fcfa($expected) }} F attendus. En retard : Rodrigue Kpadonou.</p>
+                        </div>
+                        <p class="px-1 pt-4 text-forest-200">Exemples. Le résumé du mois est dans l'offre Pro.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- Sécurité --}}
+        <section id="securite" class="scroll-mt-20">
+            <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+                <h2 class="text-4xl font-medium leading-[1.06] tracking-[-0.035em] sm:text-5xl lg:text-6xl">Votre argent reste à vous. <span class="sm:block">Vos données aussi.</span></h2>
+                <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ([
+                        ['cash', 'bg-lime-100', 'Direct chez vous', 'Le locataire paie sur votre numéro ou votre compte marchand. L\'argent ne passe pas par nous.'],
+                        ['phone', 'bg-forest-50', 'Un code sur votre numéro', 'À l\'inscription, nous vérifions que le numéro est bien le vôtre.'],
+                        ['users', 'bg-late-soft', 'Vous choisissez les droits', 'La personne sur place fait seulement ce que vous lui permettez.'],
+                        ['shield', 'bg-paid-soft', 'Libre de partir', 'Vous arrêtez quand vous voulez et vos données restent à vous.'],
+                    ] as [$icon, $tint, $title, $text])
+                        <li class="{{ $tint }} flex gap-5 rounded-[1.75rem] p-5 sm:block sm:p-6">
+                            <div class="flex shrink-0 justify-center sm:h-40 sm:items-center"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-white sm:h-28 sm:w-28"><span class="flex h-12 w-12 items-center justify-center rounded-full bg-forest-800 text-lime-300 sm:h-20 sm:w-20"><x-ui.icon :name="$icon" class="h-6! w-6! sm:h-10! sm:w-10!" /></span></span></div>
+                            <div>
+                            <h3 class="text-xl sm:mt-4 font-semibold tracking-tight">{{ $title }}</h3>
+                            <p class="mt-1.5 leading-relaxed text-forest-700">{{ $text }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+
         {{-- Questions --}}
-        <section class="mx-auto grid max-w-6xl gap-8 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-28">
-            <h2 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Les questions qu'on nous pose</h2>
+        <section class="mx-auto grid max-w-6xl gap-8 px-4 pb-20 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:pb-28">
+            <h2 class="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.035em] sm:text-5xl">Les questions qu'on nous pose</h2>
             <div class="divide-y divide-forest-200 border-y border-forest-200">
                 @foreach ([
                     ['Mon locataire doit-il installer une application ?', 'Non. Il reçoit un message WhatsApp avec un lien. Il ouvre le lien et paie par Mobile Money.'],
@@ -263,25 +378,47 @@
         </section>
     </main>
 
-    {{-- Dernier appel et pied de page --}}
-    <footer class="bg-forest-800 text-white">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="flex flex-col gap-8 py-16 lg:flex-row lg:items-center lg:justify-between lg:py-20">
-                <div>
-                    <h2 class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Commencez avec votre prochain loyer</h2>
-                    <p class="mt-3 text-lg text-forest-100">Il vous faut seulement votre numéro de téléphone.</p>
-                </div>
-                <a href="{{ route('register') }}" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-lime-300 px-6 py-4 text-lg font-semibold text-forest-900 hover:bg-lime-200">Créer mon compte gratuit</a>
+    {{-- Dernier appel, avec le pied de page dans le même bloc --}}
+    <footer class="p-2 sm:p-3">
+        <div class="landing-ochre rounded-[2rem] p-2 sm:p-3">
+            <div class="px-4 py-20 text-center lg:py-28">
+                <h2 class="text-balance text-5xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Prêt pour le prochain loyer{{ "\u{00A0}" }}?</h2>
+                <p class="mt-5 text-balance text-lg sm:text-xl">Il vous faut seulement votre numéro de téléphone. Gratuit jusqu'à {{ $freeUnits }} logements.</p>
+                <a href="{{ route('register') }}" class="mt-8 inline-flex items-center justify-center rounded-full bg-forest-800 px-7 py-4 text-lg font-semibold text-white hover:bg-forest-700">Créer mon compte gratuit</a>
             </div>
-            <div class="flex flex-col gap-4 border-t border-forest-600 py-8 text-forest-200 sm:flex-row sm:items-center sm:justify-between">
-                <p>© {{ now()->year }} LoyerPro, Bénin</p>
-                <div class="flex gap-6">
-                    <a href="#tarifs" class="hover:text-white">Tarifs</a>
-                    <a href="{{ route('login') }}" class="hover:text-white">Connexion</a>
-                    <a href="{{ route('register') }}" class="hover:text-white">S'inscrire</a>
+            <div class="flex flex-col gap-8 rounded-[1.5rem] bg-white p-6 sm:p-10 md:flex-row md:items-end md:justify-between">
+                <div>
+                    <p class="text-2xl font-bold tracking-tight">Loyer<span class="text-lime-400">Pro</span></p>
+                    <p class="mt-2 max-w-xs text-forest-600">La gestion des loyers pour les propriétaires du Bénin.</p>
+                    <p class="mt-6 text-sm text-forest-500">© {{ now()->year }} LoyerPro</p>
                 </div>
+                <nav class="flex flex-wrap gap-x-7 gap-y-3 font-medium text-forest-700" aria-label="Pied de page">
+                    <a href="#fonctions" class="hover:text-forest-900">Fonctions</a>
+                    <a href="#tarifs" class="hover:text-forest-900">Tarifs</a>
+                    <a href="#diaspora" class="hover:text-forest-900">Depuis l'étranger</a>
+                    <a href="{{ route('login') }}" class="hover:text-forest-900">Connexion</a>
+                    <a href="{{ route('register') }}" class="hover:text-forest-900">S'inscrire</a>
+                </nav>
             </div>
         </div>
     </footer>
+
+    <script>
+        (() => {
+            const form = document.getElementById('simulateur');
+            const range = document.getElementById('units');
+            const offers = JSON.parse(form.dataset.offers);
+            const update = () => {
+                const units = Number(range.value);
+                const offer = offers.find(o => o.max === null || units <= o.max);
+                document.getElementById('units-out').textContent = range.value === range.max ? units + ' et plus' : units;
+                document.getElementById('offer-name').textContent = offer.name;
+                document.getElementById('offer-price').textContent = offer.price;
+                range.style.setProperty('--fill', ((units - range.min) / (range.max - range.min)) * 100 + '%');
+            };
+            range.addEventListener('input', update);
+            update();
+        })();
+    </script>
 </body>
 </html>

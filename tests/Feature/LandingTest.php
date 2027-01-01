@@ -14,9 +14,9 @@ class LandingTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Encaissez vos loyers sans courir après vos locataires')
+            ->assertSee('Ne courez plus après.')
             ->assertSee('Découverte')
-            ->assertSeeInOrder(['Essentiel', '3 000 F', 'Le meilleur choix', 'Pro', '4 000 F', 'Premium', '10 000 F'], false)
+            ->assertSeeInOrder(['Commencer', 'Essentiel', '3 000 F', 'Le meilleur choix', 'Pro', '4 000 F', 'Premium', '10 000 F'], false)
             ->assertSee(route('register'))
             ->assertSee(route('login'));
     }
