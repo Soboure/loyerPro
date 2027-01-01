@@ -19,7 +19,7 @@ class Show extends Component
     public function render()
     {
         $dues = Due::whereIn('lease_id', $this->tenant->leases()->select('id'))
-            ->with('lease.unit')
+            ->with(['lease.unit', 'payments.receipt'])
             ->orderByDesc('period')
             ->get();
 

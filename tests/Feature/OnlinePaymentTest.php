@@ -168,6 +168,14 @@ class OnlinePaymentTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('receipts.show', $receipt))->assertNotFound();
     }
 
+    public function test_tenant_page_shows_a_receipt_button_with_its_month(): void
+    {
+        $payment = app(PaymentRecorder::class)->record($this->lease, 30000, PaymentMethod::Cash, now())->first();
+        $month = ucfirst(CarbonImmutable::createFromFormat('!Y-m', $payment->due->period)->translatedFormat('F Y'));
+
+        $this->get(PayLink::for($this->lease))->assertOk()->assertSeeInOrder(['Mes quittances', $month, '30 000 F payés', 'Voir la quittance']);
+    }
+
     public function test_lease_page_shows_pay_link_and_receipt_links(): void
     {
         $this->actingAs($this->owner);

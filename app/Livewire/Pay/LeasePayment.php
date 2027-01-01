@@ -170,8 +170,9 @@ class LeasePayment extends Component
 
         $receipts = Receipt::withoutGlobalScopes()
             ->whereIn('payment_id', Payment::withoutGlobalScopes()->whereIn('due_id', $dues->pluck('id'))->select('id'))
+            ->with(['payment' => fn ($q) => $q->withoutGlobalScopes()->with(['due' => fn ($q) => $q->withoutGlobalScopes()])])
             ->latest('id')->take(6)->get()
-            ->map(fn ($r) => ['number' => $r->number, 'url' => ReceiptController::publicUrl($r)]);
+            ->map(fn ($r) => ['number' => $r->number, 'period' => $r->payment->due->period, 'amount' => $r->payment->amount, 'url' => ReceiptController::publicUrl($r)]);
 
         return view('livewire.pay.lease-payment', [
             'lease' => $lease,

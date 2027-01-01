@@ -27,6 +27,9 @@ class Show extends Component
     /** Message de confirmation affiché après une action sur la page. */
     public ?string $notice = null;
 
+    /** @var list<int> Paiements qui viennent d'être encaissés : leurs quittances s'affichent sous la confirmation. */
+    public array $newPaymentIds = [];
+
     public string $endDate = '';
 
     // Encaissement
@@ -100,7 +103,9 @@ class Show extends Component
         }
 
         $this->paying = false;
-        $this->notice = number_format((int) $this->amount, 0, ',', ' ').' F encaissés. '.$payments->count().' quittance(s) créée(s).';
+        $this->newPaymentIds = $payments->pluck('id')->all();
+        $this->notice = number_format((int) $this->amount, 0, ',', ' ').' F encaissés. '
+            .($payments->count() > 1 ? $payments->count().' quittances créées.' : 'Quittance créée.');
     }
 
     public function confirmPayment(int $paymentId, PaymentRecorder $recorder): void
@@ -110,6 +115,7 @@ class Show extends Component
 
         try {
             $recorder->confirm($payment);
+            $this->newPaymentIds = [$payment->id];
             $this->notice = 'Paiement confirmé. Quittance créée.';
         } catch (InvalidArgumentException $e) {
             $this->addError('payments', $e->getMessage());
@@ -136,18 +142,21 @@ class Show extends Component
 
         $this->ending = false;
         $this->lease->refresh();
+        $this->newPaymentIds = [];
         $this->notice = 'Bail terminé. Le logement est de nouveau libre.';
     }
 
     public function render()
     {
         $this->lease->load(['unit.property', 'tenant']);
-        $dues = $this->lease->dues()->orderByDesc('period')->get();
+        $dues = $this->lease->dues()->with('payments.receipt')->orderByDesc('period')->get();
+        $payments = Payment::whereIn('due_id', $dues->pluck('id'))->with(['due', 'receipt', 'confirmedBy'])->latest('id')->get();
 
         return view('livewire.leases.show', [
             'dues' => $dues,
             'payLink' => PayLink::for($this->lease),
-            'payments' => Payment::whereIn('due_id', $dues->pluck('id'))->with(['due', 'receipt', 'confirmedBy'])->latest('id')->get(),
+            'payments' => $payments,
+            'newReceipts' => $payments->whereIn('id', $this->newPaymentIds)->filter(fn ($p) => $p->receipt)->sortBy('due.period'),
             'messages' => Notification::where('recipient_phone', $this->lease->tenant->phone)->latest('id')->take(10)->get(),
             'balance' => $dues->where('due_date', '<=', today())->sum(fn ($d) => $d->remaining()),
         ])->title('Bail · '.$this->lease->tenant->name);
