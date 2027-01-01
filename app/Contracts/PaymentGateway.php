@@ -18,7 +18,7 @@ interface PaymentGateway
      *
      * @param  array<string, mixed>  $metadata  ex. ['due_id' => 12]
      */
-    public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null): CheckoutResult;
+    public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null, ?string $customerName = null, ?string $customerEmail = null): CheckoutResult;
 
     /** Relit le statut chez le fournisseur : on ne valide JAMAIS sur la seule foi du webhook. */
     public function fetchStatus(GatewayCredentials $credentials, string $reference): GatewayStatus;
@@ -27,5 +27,5 @@ interface PaymentGateway
     public function verifyWebhook(GatewayCredentials $credentials, Request $request): bool;
 
     /** Extrait la référence de transaction du corps du webhook. */
-    public function webhookReference(Request $request): ?string;
+    public function webhookReference(GatewayCredentials $credentials, Request $request): ?string;
 }

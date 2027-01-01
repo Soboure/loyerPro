@@ -11,11 +11,14 @@ use App\Models\User;
 use App\Services\Payments\GatewayCredentials;
 use App\Services\Payments\GatewayManager;
 use App\Services\Payments\GatewayStatus;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
- * Abonnements payés en Mobile Money sur le compte marchand de LoyerPro (FedaPay / KKiaPay).
+ * Abonnements payés en Mobile Money sur le compte marchand de LoyerPro (SasPay, FedaPay ou KKiaPay).
  */
 class SubscriptionManager
 {
@@ -50,11 +53,46 @@ class SubscriptionManager
             route('billing'),
             ['subscription_id' => $subscription->id],
             $owner->phone,
+            $owner->name,
+            $owner->email,
         );
 
         $subscription->update(['provider_ref' => $checkout->reference]);
 
         return [$subscription, $checkout];
+    }
+
+    /**
+     * Filet de sécurité si le webhook SasPay n'arrive pas : relit les paiements en attente.
+     * Appelé au retour du client sur /abonnement et par la commande abonnements:verifier.
+     *
+     * @return int nombre d'abonnements activés
+     */
+    public function recheckPending(?int $ownerId = null): int
+    {
+        $credentials = GatewayCredentials::platform();
+        if ($credentials->provider !== 'saspay') {
+            return 0;
+        }
+
+        $activated = 0;
+        $references = Subscription::withoutGlobalScopes()
+            ->where('status', SubscriptionStatus::Pending)
+            ->where('created_at', '>=', now()->subDays(2))
+            ->when($ownerId, fn ($q) => $q->where('owner_id', $ownerId))
+            ->latest('id')->limit($ownerId ? 3 : 100)->pluck('provider_ref')
+            ->filter(fn ($ref) => Str::isUuid($ref)); // ignore les références d'un autre fournisseur
+
+        foreach ($references as $reference) {
+            try {
+                $status = $this->gateways->for($credentials->provider)->fetchStatus($credentials, $reference);
+                $activated += $this->settle($reference, $status) ? 1 : 0;
+            } catch (HttpClientException $e) {
+                Log::warning('Relecture du paiement SasPay impossible', ['reference' => $reference, 'error' => $e->getMessage()]);
+            }
+        }
+
+        return $activated;
     }
 
     /** Idempotent : seul un abonnement « en attente » peut être activé ou annulé. */

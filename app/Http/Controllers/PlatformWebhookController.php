@@ -23,7 +23,7 @@ class PlatformWebhookController extends Controller
             return response()->json(['error' => 'invalid signature'], 401);
         }
 
-        $reference = $gateway->webhookReference($request);
+        $reference = $gateway->webhookReference($credentials, $request);
         if (! $reference) {
             return response()->json(['ignored' => true]);
         }

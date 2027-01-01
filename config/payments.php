@@ -18,8 +18,14 @@ return [
         'sandbox_url' => 'https://api-sandbox.kkiapay.me',
     ],
 
+    'saspay' => [
+        'live_url' => 'https://api.saspay.me/api/v1',
+        'sandbox_url' => 'https://sandbox-api.saspay.me/api/v1',
+    ],
+
     /*
     | Compte marchand de LoyerPro pour encaisser les ABONNEMENTS (pas les loyers).
+    | provider : saspay, fedapay ou kkiapay.
     */
     'platform' => [
         'provider' => env('PLATFORM_PAYMENT_PROVIDER', 'fedapay'),

@@ -1,0 +1,137 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\SubscriptionPlan;
+use App\Enums\SubscriptionStatus;
+use App\Livewire\Billing;
+use App\Models\Subscription;
+use App\Models\User;
+use App\Services\Billing\Plans;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class SasPayTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SESSION = 'c9a17e2c-4b1a-4f0e-9c3d-2a1b3c4d5e6f';
+
+    private const TRANSACTION = '9c3f2a10-4b7e-4f1a-9d2e-9b6a7c1e4a02';
+
+    private const API = 'https://api.saspay.me/api/v1/checkout-sessions/';
+
+    private User $owner;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config([
+            'payments.fake' => false,
+            'payments.platform' => ['provider' => 'saspay', 'api_key' => 'sk_live_x', 'public_key' => null, 'webhook_secret' => 'whsec', 'sandbox' => false],
+        ]);
+        $this->owner = User::factory()->create(['phone' => '+2290197000001', 'email' => null]);
+        Http::preventStrayRequests();
+    }
+
+    private function pending(): Subscription
+    {
+        return Subscription::withoutGlobalScopes()->create(['owner_id' => $this->owner->id, 'plan' => 'pro', 'units_count' => 1, 'amount' => 4000, 'provider_ref' => self::SESSION]);
+    }
+
+    private function fakeStatus(string $session, ?string $transaction): void
+    {
+        Http::fake([
+            self::API.self::SESSION.'/status/' => Http::response(['id' => self::SESSION, 'status' => $session, 'transaction_status' => $transaction]),
+            self::API.'?*' => Http::response(['results' => [
+                ['id' => 'autre', 'transaction' => 'autre'],
+                ['id' => self::SESSION, 'transaction' => self::TRANSACTION],
+            ]]),
+        ]);
+    }
+
+    private function webhook(array $payload, string $secret = 'whsec', ?int $time = null)
+    {
+        $time ??= time();
+        $body = json_encode($payload);
+
+        return $this->call('POST', '/webhooks/abonnements', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_WEBHOOK_TIMESTAMP' => (string) $time,
+            'HTTP_X_WEBHOOK_SIGNATURE' => hash_hmac('sha256', "{$time}.{$body}", $secret),
+        ], $body);
+    }
+
+    public function test_subscribing_opens_the_saspay_page(): void
+    {
+        Http::fake([self::API => Http::response(['id' => self::SESSION, 'checkout_url' => 'https://pay.saspay.me/checkout/abc'], 201)]);
+
+        Livewire::actingAs($this->owner)->test(Billing::class)->call('subscribe', 'pro')->assertRedirect('https://pay.saspay.me/checkout/abc');
+
+        $this->assertSame(self::SESSION, Subscription::sole()->provider_ref);
+        Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer sk_live_x')
+            && $r['amount'] === '4000.00' && $r['currency'] === 'XOF' && $r['country'] === 'BJ'
+            && $r['customer_name'] === $this->owner->name
+            && filter_var($r['customer_email'], FILTER_VALIDATE_EMAIL) !== null
+            && $r['return_url'] === route('billing'));
+    }
+
+    public function test_saspay_outage_shows_a_message_instead_of_an_error_page(): void
+    {
+        Http::fake([self::API => Http::response([], 500)]);
+
+        Livewire::actingAs($this->owner)->test(Billing::class)->call('subscribe', 'pro')->assertHasErrors('plan')->assertNoRedirect();
+    }
+
+    public function test_webhook_activates_the_subscription_once(): void
+    {
+        $sub = $this->pending();
+        $this->fakeStatus('PAID', 'SUCCESS');
+        $payload = ['event' => 'transaction.success', 'data' => ['id' => self::TRANSACTION, 'status' => 'SUCCESS']];
+
+        $this->webhook($payload)->assertOk()->assertJson(['settled' => true]);
+        $this->webhook($payload)->assertOk()->assertJson(['settled' => false]);
+
+        $this->assertSame(SubscriptionStatus::Active, $sub->fresh()->status);
+        $this->assertSame(SubscriptionPlan::Pro, Plans::planFor($this->owner->id));
+    }
+
+    public function test_webhook_is_refused_or_ignored_when_it_should_be(): void
+    {
+        $sub = $this->pending();
+        $this->fakeStatus('PENDING', 'PENDING');
+        $payload = ['event' => 'transaction.success', 'data' => ['id' => self::TRANSACTION]];
+
+        $this->webhook($payload, 'mauvais')->assertStatus(401);
+        $this->webhook($payload, 'whsec', time() - 400)->assertStatus(401);
+        Http::assertNothingSent();
+
+        $this->webhook(['event' => 'webhook.test', 'data' => []])->assertOk()->assertJson(['ignored' => true]);
+        $this->webhook($payload)->assertOk()->assertJson(['settled' => false]); // statut relu : pas encore payé
+        $this->assertSame(SubscriptionStatus::Pending, $sub->fresh()->status);
+    }
+
+    public function test_coming_back_from_the_payment_page_activates_without_webhook(): void
+    {
+        $this->pending();
+        $this->fakeStatus('PAID', 'SUCCESS');
+
+        $this->actingAs($this->owner)->get('/abonnement')->assertOk()->assertSee('Paiement reçu');
+    }
+
+    public function test_hourly_check_keeps_failed_attempts_open_and_closes_expired_ones(): void
+    {
+        $sub = $this->pending();
+        $this->fakeStatus('PENDING', 'FAILED');
+        $this->artisan('abonnements:verifier')->assertSuccessful();
+        $this->assertSame(SubscriptionStatus::Pending, $sub->fresh()->status);
+
+        Http::swap(new Factory);
+        $this->fakeStatus('EXPIRED', null);
+        $this->artisan('abonnements:verifier')->assertSuccessful();
+        $this->assertSame(SubscriptionStatus::Cancelled, $sub->fresh()->status);
+    }
+}

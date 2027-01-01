@@ -208,7 +208,7 @@ class OnlinePaymentTest extends TestCase
         $request = Request::create('/x', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_FEDAPAY_SIGNATURE' => "t={$t},s=".hash_hmac('sha256', "{$t}.{$body}", 'whsec')], $body);
 
         $this->assertTrue($gateway->verifyWebhook($creds, $request));
-        $this->assertSame('987', $gateway->webhookReference($request));
+        $this->assertSame('987', $gateway->webhookReference($creds, $request));
         $bad = Request::create('/x', 'POST', [], [], [], ['HTTP_X_FEDAPAY_SIGNATURE' => "t={$t},s=deadbeef"], $body);
         $this->assertFalse($gateway->verifyWebhook($creds, $bad));
 
