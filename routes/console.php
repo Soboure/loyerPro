@@ -7,10 +7,13 @@ use App\Models\User;
 use App\Services\Billing\SubscriptionManager;
 use App\Services\Notifications\Messenger;
 use App\Services\Notifications\RentMessages;
+use App\Services\Payments\GatewayCredentials;
+use App\Services\Payments\SasPayGateway;
 use App\Services\Rent\DueGenerator;
 use App\Support\PasswordLink;
 use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schedule;
@@ -66,6 +69,30 @@ Artisan::command('abonnements:verifier', function (SubscriptionManager $subscrip
 | Commandes à lancer à la main (support, mise en service)
 |--------------------------------------------------------------------------
 */
+
+Artisan::command('loyerpro:saspay', function (SasPayGateway $saspay) {
+    $credentials = GatewayCredentials::platform();
+    if (config('payments.fake') || $credentials->provider !== 'saspay' || ! $credentials->secretKey) {
+        $this->error('SasPay n\'est pas activé. Vérifiez PAYMENTS_FAKE=false, PLATFORM_PAYMENT_PROVIDER=saspay et PLATFORM_PAYMENT_SECRET_KEY, puis redéployez.');
+
+        return 1;
+    }
+
+    $this->line('Mode : '.($credentials->sandbox ? 'essai (sandbox)' : 'réel').' · secret du webhook : '.($credentials->webhookSecret ? 'présent' : 'ABSENT'));
+
+    try {
+        $checkout = $saspay->createCheckout($credentials, 3000, 'Test LoyerPro, ne pas payer', route('billing'), ['test' => true], '+2290197000000');
+        $status = $saspay->fetchStatus($credentials, $checkout->reference);
+    } catch (HttpClientException|RuntimeException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+
+    $this->info("SasPay fonctionne : page de paiement créée, statut « {$status->status} ». Rien n'a été débité.");
+
+    return 0;
+})->purpose('Vérifie la connexion à SasPay sans rien débiter');
 
 Artisan::command('loyerpro:admin {telephone : Numéro du super-admin} {--nom=Super admin}', function () {
     $phone = PhoneNumber::normalize($this->argument('telephone'));

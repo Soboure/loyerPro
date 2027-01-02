@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Enums\SubscriptionPlan;
 use App\Enums\SubscriptionStatus;
+use App\Exceptions\SasPayRefused;
 use App\Livewire\Billing;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Billing\Plans;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -42,11 +44,17 @@ class SasPayTest extends TestCase
         return Subscription::withoutGlobalScopes()->create(['owner_id' => $this->owner->id, 'plan' => 'pro', 'units_count' => 1, 'amount' => 4000, 'provider_ref' => self::SESSION]);
     }
 
+    /** Enveloppe documentée par SasPay dans l'introduction de sa référence API. */
+    private function wrapped(array $data, int $code = 200)
+    {
+        return Http::response(['success' => true, 'data' => $data, 'code' => $code], $code);
+    }
+
     private function fakeStatus(string $session, ?string $transaction): void
     {
         Http::fake([
-            self::API.self::SESSION.'/status/' => Http::response(['id' => self::SESSION, 'status' => $session, 'transaction_status' => $transaction]),
-            self::API.'?*' => Http::response(['results' => [
+            self::API.self::SESSION.'/status/' => $this->wrapped(['id' => self::SESSION, 'status' => $session, 'transaction_status' => $transaction]),
+            self::API.'?*' => $this->wrapped(['results' => [
                 ['id' => 'autre', 'transaction' => 'autre'],
                 ['id' => self::SESSION, 'transaction' => self::TRANSACTION],
             ]]),
@@ -67,7 +75,7 @@ class SasPayTest extends TestCase
 
     public function test_subscribing_opens_the_saspay_page(): void
     {
-        Http::fake([self::API => Http::response(['id' => self::SESSION, 'checkout_url' => 'https://pay.saspay.me/checkout/abc'], 201)]);
+        Http::fake([self::API => $this->wrapped(['id' => self::SESSION, 'checkout_url' => 'https://pay.saspay.me/checkout/abc'], 201)]);
 
         Livewire::actingAs($this->owner)->test(Billing::class)->call('subscribe', 'pro')->assertRedirect('https://pay.saspay.me/checkout/abc');
 
@@ -154,5 +162,35 @@ class SasPayTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertSame(SubscriptionStatus::Pending, $sub->fresh()->status);
+    }
+
+    public function test_unwrapped_responses_are_accepted_too(): void
+    {
+        Http::fake([self::API => Http::response(['id' => self::SESSION, 'checkout_url' => 'https://pay.saspay.me/checkout/abc'], 201)]);
+
+        Livewire::actingAs($this->owner)->test(Billing::class)->call('subscribe', 'pro')->assertRedirect('https://pay.saspay.me/checkout/abc');
+    }
+
+    public function test_refusal_reason_is_reported_without_the_key(): void
+    {
+        Exceptions::fake();
+        Http::fake([self::API => Http::response(['success' => false, 'error' => ['message' => 'Clé refusée', 'code' => 'api_key_scope_forbidden'], 'code' => 403], 403)]);
+
+        Livewire::actingAs($this->owner)->test(Billing::class)->call('subscribe', 'pro')->assertHasErrors('plan');
+
+        Exceptions::assertReported(fn (SasPayRefused $e) => str_contains($e->getMessage(), '403')
+            && str_contains($e->getMessage(), 'api_key_scope_forbidden') && ! str_contains($e->getMessage(), 'sk_live_x'));
+        $this->artisan('loyerpro:saspay')->expectsOutputToContain('Clé refusée')->assertFailed();
+    }
+
+    public function test_diagnostic_command_checks_the_connection(): void
+    {
+        Http::fake([
+            self::API => $this->wrapped(['id' => self::SESSION, 'checkout_url' => 'https://pay.saspay.me/checkout/abc'], 201),
+            self::API.self::SESSION.'/status/' => $this->wrapped(['id' => self::SESSION, 'status' => 'PENDING', 'transaction_status' => null]),
+        ]);
+
+        $this->artisan('loyerpro:saspay')->expectsOutputToContain('SasPay fonctionne')->assertSuccessful();
+        $this->assertSame(0, Subscription::withoutGlobalScopes()->count());
     }
 }

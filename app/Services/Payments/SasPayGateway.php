@@ -3,9 +3,12 @@
 namespace App\Services\Payments;
 
 use App\Contracts\PaymentGateway;
+use App\Exceptions\SasPayRefused;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -24,7 +27,7 @@ class SasPayGateway implements PaymentGateway
 
     public function createCheckout(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, array $metadata, ?string $customerPhone = null, ?string $customerName = null, ?string $customerEmail = null): CheckoutResult
     {
-        $session = $this->client($credentials)->post('/checkout-sessions/', array_filter([
+        $session = $this->payload($this->client($credentials)->post('/checkout-sessions/', array_filter([
             'amount' => number_format($amount, 2, '.', ''),
             'currency' => 'XOF',
             'description' => $description,
@@ -38,10 +41,10 @@ class SasPayGateway implements PaymentGateway
             // Le client paie le prix affiché. Ignoré par SasPay si l'option n'est pas ouverte sur le compte.
             'fee_charge_mode' => 'DEDUCTED',
             'expires_at' => now()->addDay()->toIso8601String(),
-        ]))->throw()->json();
+        ])));
 
         if (empty($session['id']) || empty($session['checkout_url'])) {
-            throw new RuntimeException('Réponse SasPay inattendue.');
+            throw new RuntimeException('Réponse SasPay inattendue, champs reçus : '.implode(', ', array_keys($session)));
         }
 
         return new CheckoutResult((string) $session['id'], $session['checkout_url']);
@@ -50,7 +53,7 @@ class SasPayGateway implements PaymentGateway
     /** Le montant n'est pas renvoyé ici : il est fixé par nous à la création de la session, le client ne peut pas le changer. */
     public function fetchStatus(GatewayCredentials $credentials, string $reference): GatewayStatus
     {
-        $s = $this->client($credentials)->get("/checkout-sessions/{$reference}/status/")->throw()->json();
+        $s = $this->payload($this->client($credentials)->get("/checkout-sessions/{$reference}/status/"));
 
         $session = $s['status'] ?? null;
         $transaction = $s['transaction_status'] ?? null;
@@ -86,17 +89,33 @@ class SasPayGateway implements PaymentGateway
             return null;
         }
 
-        $sessions = $this->client($credentials)
-            ->get('/checkout-sessions/', ['status' => 'PAID', 'page_size' => 100])
-            ->throw()->json('results') ?? [];
+        $list = $this->payload($this->client($credentials)->get('/checkout-sessions/', ['status' => 'PAID', 'page_size' => 100]));
 
-        foreach ($sessions as $session) {
-            if (($session['transaction'] ?? null) === $transactionId) {
+        foreach ($list['results'] ?? $list as $session) {
+            if (is_array($session) && ($session['transaction'] ?? null) === $transactionId) {
                 return (string) $session['id'];
             }
         }
 
         return null; // rattrapé au retour du client ou par abonnements:verifier
+    }
+
+    /**
+     * SasPay enveloppe ses réponses : {"success": true, "data": {…}, "code": 201}, alors que les exemples
+     * de sa documentation montrent le contenu seul. On accepte les deux.
+     * En cas de refus, la raison donnée par SasPay est reprise dans l'erreur, donc visible dans les logs.
+     */
+    private function payload(Response $response): array
+    {
+        $body = $response->json();
+
+        if ($response->failed() || ! is_array($body) || ($body['success'] ?? true) === false) {
+            $reason = is_array($body) ? json_encode($body['error'] ?? $body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : 'réponse illisible';
+
+            throw new SasPayRefused("SasPay a répondu {$response->status()} : ".Str::limit($reason, 500));
+        }
+
+        return is_array($body['data'] ?? null) ? $body['data'] : $body;
     }
 
     private function placeholderEmail(?string $phone): string
@@ -108,6 +127,6 @@ class SasPayGateway implements PaymentGateway
     {
         $base = $c->sandbox ? config('payments.saspay.sandbox_url') : config('payments.saspay.live_url');
 
-        return Http::baseUrl($base)->withToken((string) $c->secretKey)->acceptJson()->timeout(10);
+        return Http::baseUrl($base)->withToken(trim((string) $c->secretKey))->acceptJson()->timeout(10);
     }
 }
