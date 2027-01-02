@@ -23,14 +23,26 @@ class Billing extends Component
 {
     public string $cycle = 'monthly';
 
-    public bool $justPaid = false;
-
-    public function mount(SubscriptionManager $manager): void
+    public function mount(): void
     {
         abort_unless(auth()->user()->isOwner(), 403);
+    }
 
-        // Retour de la page de paiement : on n'attend pas le webhook.
-        $this->justPaid = $manager->recheckPending(auth()->id()) > 0;
+    /** Client revenu ici sans passer par la page de retour (page SasPay fermée) : on lui montre quand même le résultat. */
+    public function checkPayment(SubscriptionManager $manager)
+    {
+        $subscription = $manager->paymentInProgress(auth()->id());
+
+        // Le webhook a pu l'activer entre deux contrôles : on regarde l'état, pas seulement la relecture.
+        $subscription ??= Subscription::where('status', SubscriptionStatus::Active)->where('updated_at', '>=', now()->subMinutes(30))->latest('id')->first();
+        if (! $subscription) {
+            return;
+        }
+
+        $manager->recheck($subscription);
+        if ($subscription->refresh()->status === SubscriptionStatus::Active) {
+            return $this->redirect(SubscriptionManager::returnUrl($subscription));
+        }
     }
 
     public function subscribe(string $plan, SubscriptionManager $manager)
@@ -89,6 +101,7 @@ class Billing extends Component
         $cycle = BillingCycle::tryFrom($this->cycle) ?? BillingCycle::Monthly;
 
         return view('livewire.billing', [
+            'paymentInProgress' => app(SubscriptionManager::class)->paymentInProgress($ownerId) !== null,
             'current' => Plans::activeSubscription($ownerId),
             'plan' => Plans::planFor($ownerId),
             'units' => $units,

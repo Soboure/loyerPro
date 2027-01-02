@@ -6,9 +6,11 @@ use App\Enums\SubscriptionPlan;
 use App\Enums\SubscriptionStatus;
 use App\Exceptions\SasPayRefused;
 use App\Livewire\Billing;
+use App\Livewire\SubscriptionReturn;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Billing\Plans;
+use App\Services\Billing\SubscriptionManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Exceptions;
@@ -84,7 +86,7 @@ class SasPayTest extends TestCase
             && $r['amount'] === '4000.00' && $r['currency'] === 'XOF' && $r['country'] === 'BJ'
             && $r['customer_name'] === $this->owner->name
             && filter_var($r['customer_email'], FILTER_VALIDATE_EMAIL) !== null
-            && $r['return_url'] === route('billing'));
+            && $r['return_url'] === SubscriptionManager::returnUrl(Subscription::sole()));
     }
 
     public function test_saspay_outage_shows_a_message_instead_of_an_error_page(): void
@@ -122,12 +124,51 @@ class SasPayTest extends TestCase
         $this->assertSame(SubscriptionStatus::Pending, $sub->fresh()->status);
     }
 
-    public function test_coming_back_from_the_payment_page_activates_without_webhook(): void
+    public function test_return_page_confirms_by_itself_even_logged_out(): void
     {
-        $this->pending();
+        $sub = $this->pending();
+        $this->fakeStatus('PAID', 'SUCCESS');
+        $url = SubscriptionManager::returnUrl($sub);
+
+        // La page s'ouvre sans attendre SasPay, même si SasPay ajoute des paramètres à l'adresse.
+        $this->get($url.'?status=success')->assertOk()->assertSee('Nous vérifions votre paiement');
+        Http::assertNothingSent();
+        $this->get(substr($url, 0, -1).'x')->assertNotFound();
+
+        Livewire::test(SubscriptionReturn::class, ['subscription' => $sub->id, 'token' => SubscriptionManager::returnToken($sub->id)])
+            ->call('check')->assertSee('Paiement réussi')->assertSee('est actif')->assertDontSee('Nous vérifions');
+        $this->assertSame(SubscriptionStatus::Active, $sub->fresh()->status);
+    }
+
+    public function test_return_page_says_not_to_pay_twice_when_confirmation_is_slow(): void
+    {
+        $sub = $this->pending();
+        $this->fakeStatus('PENDING', 'PENDING');
+        $page = Livewire::test(SubscriptionReturn::class, ['subscription' => $sub->id, 'token' => SubscriptionManager::returnToken($sub->id)]);
+
+        for ($i = 0; $i < 30; $i++) {
+            $page->call('check');
+        }
+
+        $page->assertSee('ne payez pas une deuxième fois')->call('checkAgain')->assertSee('Nous vérifions');
+    }
+
+    public function test_billing_page_notices_the_payment_when_saspay_page_was_closed(): void
+    {
+        $sub = $this->pending();
         $this->fakeStatus('PAID', 'SUCCESS');
 
-        $this->actingAs($this->owner)->get('/abonnement')->assertOk()->assertSee('Paiement reçu');
+        Livewire::actingAs($this->owner)->test(Billing::class)->assertSee('Vous avez déjà payé')
+            ->call('checkPayment')->assertRedirect(SubscriptionManager::returnUrl($sub));
+    }
+
+    public function test_billing_page_notices_a_payment_already_activated_by_the_webhook(): void
+    {
+        $sub = $this->pending();
+        $page = Livewire::actingAs($this->owner)->test(Billing::class);
+        $sub->update(['status' => SubscriptionStatus::Active, 'expires_at' => now()->addMonth()]);
+
+        $page->call('checkPayment')->assertRedirect(SubscriptionManager::returnUrl($sub));
     }
 
     public function test_hourly_check_keeps_failed_attempts_open_and_closes_expired_ones(): void

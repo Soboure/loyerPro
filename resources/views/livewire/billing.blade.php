@@ -2,8 +2,13 @@
 <div class="space-y-6">
     <h1 class="text-2xl font-semibold">Abonnement</h1>
 
-    @if ($justPaid)
-        <p class="rounded-xl bg-green-50 p-4 font-semibold text-green-800 ring-1 ring-green-200">✅ Paiement reçu. Votre abonnement est actif.</p>
+    @if ($paymentInProgress)
+        {{-- Contrôle à l'ouverture, toutes les 5 secondes, et dès que le client revient sur cette page. --}}
+        <div wire:init="checkPayment" wire:poll.5s="checkPayment" x-on:visibilitychange.document="document.hidden || $wire.checkPayment()"
+            class="flex items-center gap-3 rounded-xl bg-amber-50 p-4 text-amber-900 ring-1 ring-amber-200" role="status">
+            <span class="h-6 w-6 shrink-0 animate-spin rounded-full border-4 border-amber-200 border-t-amber-700"></span>
+            <p><strong>Vous avez déjà payé ?</strong> Attendez ici : la confirmation s'affiche toute seule.</p>
+        </div>
     @endif
 
     <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">

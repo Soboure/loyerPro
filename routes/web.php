@@ -21,6 +21,7 @@ use App\Livewire\Leases;
 use App\Livewire\Pay\LeasePayment;
 use App\Livewire\Properties;
 use App\Livewire\Settings;
+use App\Livewire\SubscriptionReturn;
 use App\Livewire\Tenants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,9 @@ Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('p
 // Locataire, sans compte : liens signés envoyés sur WhatsApp.
 Route::get('/payer/{lease}', LeasePayment::class)->middleware(['signed', 'throttle:30,1'])->name('pay.show');
 Route::get('/q/{receipt}', [ReceiptController::class, 'public'])->middleware(['signed', 'throttle:30,1'])->name('receipts.public');
+
+// Retour après le paiement d'un abonnement : lien à jeton, sans connexion (voir SubscriptionReturn).
+Route::get('/abonnement/retour/{subscription}/{token}', SubscriptionReturn::class)->whereNumber('subscription')->middleware('throttle:30,1')->name('billing.return');
 
 // Webhooks des fournisseurs (CSRF exclu dans bootstrap/app.php).
 Route::post('/webhooks/paiements/{provider}/{account}', PaymentWebhookController::class)->middleware('throttle:120,1')->name('webhooks.payments');
