@@ -38,6 +38,8 @@ Route::get('/q/{receipt}', [ReceiptController::class, 'public'])->middleware(['s
 
 // Webhooks des fournisseurs (CSRF exclu dans bootstrap/app.php).
 Route::post('/webhooks/paiements/{provider}/{account}', PaymentWebhookController::class)->middleware('throttle:120,1')->name('webhooks.payments');
+// GET : page « OK » pour les fournisseurs qui testent l'adresse, et pour la vérifier soi-même dans un navigateur.
+Route::get('/webhooks/abonnements', fn () => response('LoyerPro : adresse OK', 200, ['Content-Type' => 'text/plain; charset=UTF-8']));
 Route::post('/webhooks/abonnements', PlatformWebhookController::class)->middleware('throttle:120,1')->name('webhooks.platform');
 Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->name('webhooks.whatsapp.verify');
 Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle'])->middleware('throttle:300,1')->name('webhooks.whatsapp');
