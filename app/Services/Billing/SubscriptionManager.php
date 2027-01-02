@@ -11,7 +11,9 @@ use App\Models\User;
 use App\Services\Payments\GatewayCredentials;
 use App\Services\Payments\GatewayManager;
 use App\Services\Payments\GatewayStatus;
+use App\Services\Payments\SasPayGateway;
 use Illuminate\Http\Client\HttpClientException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -24,31 +26,43 @@ class SubscriptionManager
 {
     public function __construct(private GatewayManager $gateways) {}
 
+    /** Le client peut-il payer depuis LoyerPro, en validant sur son téléphone ? (SasPay seulement) */
+    public static function paysByPhone(): bool
+    {
+        return ! config('payments.fake') && GatewayCredentials::platform()->provider === 'saspay';
+    }
+
+    /**
+     * Envoie la demande de paiement sur le téléphone du client.
+     *
+     * @return string adresse où l'envoyer ensuite : notre page d'attente (ou, rarement, une page du réseau)
+     */
+    public function payByPhone(User $owner, SubscriptionPlan $plan, BillingCycle $cycle, string $network, string $phone): string
+    {
+        $subscription = $this->createPending($owner, $plan, $cycle);
+        $url = self::returnUrl($subscription);
+
+        $payment = app(SasPayGateway::class)->requestPhonePayment(
+            GatewayCredentials::platform(), $subscription->amount, "LoyerPro {$plan->label()} · {$cycle->label()}",
+            $url, (string) Str::uuid(), $network, $phone, $owner->name, $owner->email,
+        );
+
+        $subscription->update(['provider_ref' => $payment->reference]);
+        if ($payment->instructions) {
+            Cache::put("subscription-instructions:{$subscription->id}", $payment->instructions, now()->addHour());
+        }
+
+        return $payment->url ?? $url;
+    }
+
+    /** Ouvre la page de paiement de la passerelle. */
     public function checkout(User $owner, SubscriptionPlan $plan, BillingCycle $cycle): array
     {
-        if ($plan === SubscriptionPlan::Decouverte) {
-            throw new InvalidArgumentException('Le plan Découverte est gratuit.');
-        }
-
-        $units = max(Plans::unitsCount($owner->id), 1);
-        if (! Plans::fits($plan, $units)) {
-            throw new InvalidArgumentException("Le plan {$plan->label()} ne couvre pas {$units} logements.");
-        }
-        $amount = Plans::price($plan, $cycle);
-
-        $subscription = Subscription::withoutGlobalScopes()->create([
-            'owner_id' => $owner->id,
-            'plan' => $plan,
-            'billing_cycle' => $cycle,
-            'units_count' => $units,
-            'amount' => $amount,
-            'status' => SubscriptionStatus::Pending,
-        ]);
-
+        $subscription = $this->createPending($owner, $plan, $cycle);
         $credentials = GatewayCredentials::platform();
         $checkout = $this->gateways->for($credentials->provider)->createCheckout(
             $credentials,
-            $amount,
+            $subscription->amount,
             "LoyerPro {$plan->label()} · {$cycle->label()}",
             self::returnUrl($subscription),
             ['subscription_id' => $subscription->id],
@@ -60,6 +74,27 @@ class SubscriptionManager
         $subscription->update(['provider_ref' => $checkout->reference]);
 
         return [$subscription, $checkout];
+    }
+
+    private function createPending(User $owner, SubscriptionPlan $plan, BillingCycle $cycle): Subscription
+    {
+        if ($plan === SubscriptionPlan::Decouverte) {
+            throw new InvalidArgumentException('Le plan Découverte est gratuit.');
+        }
+
+        $units = max(Plans::unitsCount($owner->id), 1);
+        if (! Plans::fits($plan, $units)) {
+            throw new InvalidArgumentException("Le plan {$plan->label()} ne couvre pas {$units} logements.");
+        }
+
+        return Subscription::withoutGlobalScopes()->create([
+            'owner_id' => $owner->id,
+            'plan' => $plan,
+            'billing_cycle' => $cycle,
+            'units_count' => $units,
+            'amount' => Plans::price($plan, $cycle),
+            'status' => SubscriptionStatus::Pending,
+        ]);
     }
 
     /** Page de retour après paiement. Le jeton remplace la connexion (voir SubscriptionReturn). */
@@ -119,7 +154,7 @@ class SubscriptionManager
             ->where('status', SubscriptionStatus::Pending)
             ->where('created_at', '>=', now()->subDays(2))
             ->latest('id')->limit(100)->get()
-            ->filter(fn (Subscription $s) => Str::isUuid($s->provider_ref)) // ignore les références d'un autre fournisseur
+            ->filter(fn (Subscription $s) => SasPayGateway::owns($s->provider_ref)) // ignore les références d'un autre fournisseur
             ->filter(fn (Subscription $s) => $this->recheck($s))
             ->count();
     }

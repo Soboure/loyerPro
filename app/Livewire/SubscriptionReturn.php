@@ -5,6 +5,8 @@ namespace App\Livewire;
 use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use App\Services\Billing\SubscriptionManager;
+use App\Services\Payments\SasPayGateway;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -62,6 +64,8 @@ class SubscriptionReturn extends Component
             'subscription' => $subscription,
             'paid' => in_array($subscription->status, [SubscriptionStatus::Active, SubscriptionStatus::Expired], true),
             'waiting' => $subscription->status === SubscriptionStatus::Pending,
+            'onPhone' => SasPayGateway::isPhonePayment($subscription->provider_ref),
+            'instructions' => Cache::get("subscription-instructions:{$subscription->id}"),
             'polling' => $this->checks < self::MAX_CHECKS,
         ]);
     }

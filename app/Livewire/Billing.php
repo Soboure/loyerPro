@@ -56,6 +56,10 @@ class Billing extends Component
             return;
         }
 
+        if (SubscriptionManager::paysByPhone()) {
+            return $this->redirectRoute('billing.pay', ['plan' => $plan->value, 'cycle' => BillingCycle::from($this->cycle)->value], navigate: true);
+        }
+
         $key = 'billing:'.auth()->id();
         abort_if(RateLimiter::tooManyAttempts($key, 10), 429);
         RateLimiter::hit($key, 600);

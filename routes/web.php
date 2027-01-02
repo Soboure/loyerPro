@@ -21,6 +21,7 @@ use App\Livewire\Leases;
 use App\Livewire\Pay\LeasePayment;
 use App\Livewire\Properties;
 use App\Livewire\Settings;
+use App\Livewire\SubscriptionPay;
 use App\Livewire\SubscriptionReturn;
 use App\Livewire\Tenants;
 use Illuminate\Http\Request;
@@ -76,6 +77,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/parametres/gestionnaires', Settings\Managers::class)->name('settings.managers');
     Route::get('/exports', Exports::class)->name('exports');
     Route::get('/abonnement', Billing::class)->name('billing');
+    Route::get('/abonnement/payer/{plan}/{cycle}', SubscriptionPay::class)->name('billing.pay');
 
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::get('/', Admin\Dashboard::class)->name('admin');
