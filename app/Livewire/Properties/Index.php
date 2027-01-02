@@ -6,12 +6,15 @@ use App\Enums\PropertyType;
 use App\Models\Property;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** Liste des biens et ajout d'un bien. */
 #[Title('Mes biens')]
 class Index extends Component
 {
+    /** ?ajouter=1 : formulaire ouvert d'office (guide des premiers pas). */
+    #[Url(as: 'ajouter', except: false)]
     public bool $showForm = false;
 
     public string $name = '';

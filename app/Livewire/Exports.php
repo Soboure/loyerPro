@@ -8,8 +8,8 @@ use Carbon\CarbonImmutable;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/** Page Exports : choix du mois et aperçu du total. */
-#[Title('Exports')]
+/** Page Rapports : choix du mois et aperçu du total. */
+#[Title('Rapports')]
 class Exports extends Component
 {
     public string $month = '';

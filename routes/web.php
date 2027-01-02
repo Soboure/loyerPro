@@ -14,6 +14,7 @@ use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Billing;
+use App\Livewire\Collect;
 use App\Livewire\Dashboard;
 use App\Livewire\Exports;
 use App\Livewire\Leases;
@@ -57,6 +58,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/tableau-de-bord', Dashboard::class)->name('dashboard');
+    Route::get('/encaisser', Collect::class)->name('collect');
     Route::get('/biens', Properties\Index::class)->name('properties.index');
     Route::get('/biens/{property}', Properties\Show::class)->name('properties.show');
     Route::get('/locataires', Tenants\Index::class)->name('tenants.index');

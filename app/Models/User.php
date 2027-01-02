@@ -42,6 +42,14 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    /** Peut encaisser des loyers : le propriétaire, ou un gestionnaire ayant reçu ce droit d'au moins un propriétaire. */
+    public function canCollect(): bool
+    {
+        return $this->isOwner()
+            || ($this->isManager() && ManagerAccess::withoutGlobalScopes()->where('manager_id', $this->id)->get()
+                ->contains(fn (ManagerAccess $access) => $access->allows('payments.cash')));
+    }
+
     public function properties(): HasMany
     {
         return $this->hasMany(Property::class, 'owner_id');

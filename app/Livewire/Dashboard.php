@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\PaymentStatus;
 use App\Enums\UnitStatus;
 use App\Models\Due;
+use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\Property;
 use App\Models\Unit;
@@ -12,7 +13,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /** Accueil du propriétaire : loyers du mois, retardataires, paiements à confirmer. */
-#[Title('Tableau de bord')]
+#[Title('Accueil')]
 class Dashboard extends Component
 {
     public function render()
@@ -31,6 +32,9 @@ class Dashboard extends Component
             ->get();
 
         return view('livewire.dashboard', [
+            // Guide des premiers pas, affiché tant qu'aucun locataire n'est installé.
+            'starting' => auth()->user()->isOwner() && ! Lease::exists(),
+            'firstProperty' => Property::oldest('id')->first(),
             'propertiesCount' => Property::count(),
             'unitsCount' => Unit::count(),
             'occupiedCount' => Unit::where('status', UnitStatus::Occupied)->count(),
@@ -38,6 +42,7 @@ class Dashboard extends Component
             'collected' => $collected,
             'rate' => $expected > 0 ? (int) round($collected * 100 / $expected) : null,
             'arrears' => (int) $late->sum(fn ($d) => $d->remaining()),
+            'lateCount' => $late->pluck('lease_id')->unique()->count(),
             // Un retardataire par bail (et non une ligne par mois) : liste courte et lisible sur téléphone.
             'late' => $late->groupBy('lease_id')->map(fn ($dues) => (object) [
                 'lease' => $dues->first()->lease,

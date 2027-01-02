@@ -64,7 +64,9 @@ class Show extends Component
     public function startPayment(PaymentRecorder $recorder): void
     {
         $this->authorize('recordPayment', $this->lease);
-        $this->amount = (string) $recorder->outstanding($this->lease);
+        // Montant proposé = ce qui est dû aujourd'hui (le même chiffre qu'à l'écran) ; rien de dû : les loyers à venir.
+        $owed = (int) $this->lease->dues()->whereDate('due_date', '<=', today())->get()->sum(fn ($d) => $d->remaining());
+        $this->amount = (string) ($owed ?: $recorder->outstanding($this->lease));
         $this->method = PaymentMethod::Cash->value;
         $this->paidAt = today()->toDateString();
         $this->reference = '';

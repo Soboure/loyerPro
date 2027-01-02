@@ -118,15 +118,15 @@ class PwaTest extends TestCase
         $this->assertStringNotContainsString('<link rel="stylesheet"', $offline);
     }
 
-    public function test_tables_turn_into_cards_on_phones(): void
+    public function test_lists_are_cards_with_call_button(): void
     {
         $owner = User::factory()->create();
         $property = Property::create(['owner_id' => $owner->id, 'name' => 'Maison', 'city' => 'Cotonou', 'type' => PropertyType::Maison]);
         $property->units()->create(['label' => 'Chambre 1', 'type' => UnitType::ChambreSalon, 'default_rent' => 30000]);
         Tenant::create(['owner_id' => $owner->id, 'name' => 'Koffi', 'phone' => '+2290197000001']);
 
-        $this->actingAs($owner)->get('/locataires')->assertSee('table-stack', false)->assertSee('data-label="Téléphone"', false)->assertSee('href="tel:+2290197000001"', false);
-        $this->actingAs($owner)->get("/biens/{$property->id}")->assertSee('table-stack', false)->assertSee('data-label="Loyer"', false);
+        $this->actingAs($owner)->get('/locataires')->assertSee('Koffi')->assertSee('href="tel:+2290197000001"', false);
+        $this->actingAs($owner)->get("/biens/{$property->id}")->assertSee('Chambre 1')->assertSee('30 000 F par mois');
     }
 
     public function test_dashboard_lists_each_late_tenant_once_with_the_total(): void

@@ -137,7 +137,7 @@ sudo -u loyerpro php /var/www/loyerpro/artisan queue:restart
 |---|---|---|
 | Sauvegardes externes (**à faire avant la bêta**) | `BACKUP_DISKS=s3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET`, `AWS_DEFAULT_REGION=auto`, `AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT=true` | Cloudflare R2 (« API token » du bucket, endpoint `https://<compte>.r2.cloudflarestorage.com`) ou Backblaze B2 |
 | Quittances PDF hors serveur | `RECEIPTS_DISK=s3` (même bucket) | idem |
-| Paiements des propriétaires | `PAYMENTS_FAKE=false` (chaque propriétaire saisit ses clés dans **Encaissement**) | FedaPay / KKiaPay |
+| Paiements des propriétaires | `PAYMENTS_FAKE=false` (chaque propriétaire saisit ses clés dans **Moyens de paiement**) | FedaPay / KKiaPay |
 | Abonnements LoyerPro | `PLATFORM_PAYMENT_PROVIDER`, `PLATFORM_PAYMENT_SECRET_KEY`, `PLATFORM_PAYMENT_PUBLIC_KEY`, `PLATFORM_PAYMENT_WEBHOOK_SECRET`, `PLATFORM_PAYMENT_SANDBOX=false` | votre compte marchand [SasPay](https://app.saspay.me) (`saspay`), FedaPay ou KKiaPay |
 | WhatsApp | `WHATSAPP_DRIVER=cloud`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN` (jeton permanent d'utilisateur système), `WHATSAPP_APP_SECRET`. `WHATSAPP_VERIFY_TOKEN` est déjà généré : recopiez-le chez Meta | Meta Business, 8 modèles à faire valider |
 | SMS (OTP) | `AUTH_OTP=true`, `SMS_DRIVER=beem`, `BEEM_SMS_USERNAME`, `BEEM_SMS_PASSWORD`, `BEEM_SMS_SENDER=LoyerPro` | [Beem Africa](https://login.beem.africa/), compte « Multicountry SMS » (port sortant 8443). Secours : [KYA SMS](https://app.kyasms.com/auth/signup/) avec `SMS_DRIVER=kya`, `KYA_SMS_API_KEY`, `KYA_SMS_SENDER`. Test : `php artisan loyerpro:sms 01XXXXXXXX` |
@@ -155,7 +155,7 @@ sudo -u loyerpro php /var/www/loyerpro/artisan backup:list
 | Où | URL |
 |---|---|
 | SasPay (ou FedaPay / KKiaPay) du compte LoyerPro | `https://votre-domaine/webhooks/abonnements` |
-| FedaPay / KKiaPay de chaque propriétaire | affichée dans **Encaissement** (`/webhooks/paiements/{fournisseur}/{compte}`) |
+| FedaPay / KKiaPay de chaque propriétaire | affichée dans **Moyens de paiement** (`/webhooks/paiements/{fournisseur}/{compte}`) |
 | Meta (WhatsApp › Configuration) | `https://votre-domaine/webhooks/whatsapp`, champ `messages` |
 
 Les 8 modèles WhatsApp à soumettre sont listés dans le back-office (`/admin/modeles-whatsapp`) et dans `config/whatsapp.php`.

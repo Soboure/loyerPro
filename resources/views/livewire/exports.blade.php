@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-xl space-y-6">
-    <h1 class="text-2xl font-semibold">📊 Exports des encaissements</h1>
+    <h1 class="text-2xl font-semibold">Rapport des loyers reçus</h1>
 
     <div class="space-y-5 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
         <x-ui.select label="Mois" name="month" :options="$months" live />
