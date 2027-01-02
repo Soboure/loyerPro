@@ -262,8 +262,8 @@
                     </div>
                     <form action="{{ route('register') }}" class="rounded-3xl bg-white p-6 text-forest-900 sm:p-8" id="simulateur" data-offers='@json($fits)'>
                         <label for="units" class="text-lg font-semibold">Combien de logements avez-vous ?</label>
-                        <p class="mt-3 text-6xl font-medium tracking-tight tabular-nums"><output for="units" id="units-out">6</output></p>
-                        <input id="units" type="range" min="1" max="30" value="6" class="landing-range mt-5 w-full">
+                        <p class="mt-3 text-6xl font-medium tracking-tight tabular-nums"><output for="units" id="units-out">15</output></p>
+                        <input id="units" type="range" min="1" max="{{ \App\Services\Billing\Plans::MAX_UNITS[$recommended] + 10 }}" value="15" class="landing-range mt-5 w-full">
                         <div class="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-forest-50 p-5" aria-live="polite">
                             <p class="text-lg">Offre <strong class="font-semibold" id="offer-name">{{ $fits[2]['name'] }}</strong></p>
                             <p class="whitespace-nowrap text-3xl font-medium tracking-tight tabular-nums"><span id="offer-price">{{ $fits[2]['price'] }}</span> F <span class="text-base tracking-normal text-forest-600">par mois</span></p>
