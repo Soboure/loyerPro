@@ -4,6 +4,8 @@ namespace App\Services\Payments;
 
 use App\Contracts\PaymentGateway;
 use App\Exceptions\SasPayRefused;
+use App\Models\Subscription;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
@@ -14,14 +16,20 @@ use RuntimeException;
 /**
  * SasPay (https://docs.saspay.me), pour encaisser les abonnements de LoyerPro.
  *
- * Le client paie sur la page hébergée par SasPay (« checkout session »). Notre référence est
- * l'identifiant de cette session ; le webhook, lui, ne donne que l'identifiant de la transaction,
- * d'où la recherche dans webhookReference().
+ * Deux façons de payer :
+ *  - demande envoyée sur le téléphone (« Softpay »), sans quitter LoyerPro. Référence : « pay_ » + id du paiement ;
+ *  - page hébergée par SasPay (« checkout session ») pour la carte et les autres pays. Référence : id de la session.
+ *    Le webhook ne donne que l'id de la transaction, d'où la recherche dans webhookReference().
  *
  * Attention : sur api.saspay.me, tout est réel. Les essais se font sur sandbox-api.saspay.me.
  */
 class SasPayGateway implements PaymentGateway
 {
+    /** Réseaux du Bénin où le client valide avec son code secret sur son téléphone. */
+    public const PHONE_NETWORKS = ['mtn_bj' => 'MTN', 'moov_bj' => 'Moov', 'celtiis_bj' => 'Celtiis'];
+
+    private const PHONE_PREFIX = 'pay_';
+
     /** Pays en FCFA (XOF) servis par SasPay : présélectionnés sur la page de paiement. */
     private const COUNTRIES = ['229' => 'BJ', '226' => 'BF', '225' => 'CI', '223' => 'ML', '227' => 'NE', '221' => 'SN', '228' => 'TG'];
 
@@ -50,9 +58,73 @@ class SasPayGateway implements PaymentGateway
         return new CheckoutResult((string) $session['id'], $session['checkout_url']);
     }
 
-    /** Le montant n'est pas renvoyé ici : il est fixé par nous à la création de la session, le client ne peut pas le changer. */
+    /**
+     * Envoie la demande de paiement sur le téléphone du client.
+     *
+     * @param  string  $attempt  identifiant unique de la tentative : si le réseau coupe, le second envoi
+     *                           avec le même identifiant ne crée pas un deuxième paiement
+     */
+    public function requestPhonePayment(GatewayCredentials $credentials, int $amount, string $description, string $returnUrl, string $attempt, string $network, string $phone, string $customerName, ?string $customerEmail = null): CheckoutResult
+    {
+        [$first, $last] = array_pad(explode(' ', trim($customerName), 2), 2, '');
+
+        $payment = $this->payload($this->client($credentials)
+            ->timeout(25)
+            ->withHeaders(['Idempotency-Key' => $attempt])
+            ->retry(2, 1000, fn ($e) => $e instanceof ConnectionException, throw: false)
+            ->post('/payments/softpay/', [
+                'amount' => number_format($amount, 2, '.', ''),
+                'currency' => 'XOF',
+                'country' => 'BJ',
+                'network' => $network,
+                'description' => $description,
+                'customer' => [
+                    'first_name' => $first ?: 'Client',
+                    'last_name' => $last ?: 'LoyerPro',
+                    'email' => $customerEmail ?: $this->placeholderEmail($phone),
+                    'phone' => $phone,
+                ],
+                'return_url' => $returnUrl,
+                'fee_charge_mode' => 'DEDUCTED',
+            ]));
+
+        if (empty($payment['id'])) {
+            throw new RuntimeException('Réponse SasPay inattendue, champs reçus : '.implode(', ', array_keys($payment)));
+        }
+
+        // SasPay peut exceptionnellement demander de passer par une page : checkout_url est alors rempli.
+        return new CheckoutResult(self::PHONE_PREFIX.$payment['id'], ($payment['checkout_url'] ?? null) ?: null, is_string($payment['instructions'] ?? null) ? trim($payment['instructions']) ?: null : null);
+    }
+
+    /** Référence créée par SasPay (et non par un autre fournisseur utilisé auparavant) ? */
+    public static function owns(?string $reference): bool
+    {
+        return Str::isUuid(Str::after((string) $reference, self::PHONE_PREFIX));
+    }
+
+    public static function isPhonePayment(?string $reference): bool
+    {
+        return str_starts_with((string) $reference, self::PHONE_PREFIX);
+    }
+
+    private function phonePaymentStatus(GatewayCredentials $credentials, string $id): GatewayStatus
+    {
+        $p = $this->payload($this->client($credentials)->get("/payments/{$id}/verify/"));
+
+        return new GatewayStatus(match ($p['status'] ?? null) {
+            'SUCCESS' => GatewayStatus::APPROVED,
+            'FAILED', 'CANCELLED' => GatewayStatus::DECLINED,
+            default => GatewayStatus::PENDING,
+        }, (int) ($p['requested_amount'] ?? 0));
+    }
+
+    /** Page hébergée : le montant n'est pas renvoyé ici, il est fixé par nous à la création de la session, le client ne peut pas le changer. */
     public function fetchStatus(GatewayCredentials $credentials, string $reference): GatewayStatus
     {
+        if (self::isPhonePayment($reference)) {
+            return $this->phonePaymentStatus($credentials, Str::after($reference, self::PHONE_PREFIX));
+        }
+
         $s = $this->payload($this->client($credentials)->get("/checkout-sessions/{$reference}/status/"));
 
         $session = $s['status'] ?? null;
@@ -87,6 +159,11 @@ class SasPayGateway implements PaymentGateway
         $transactionId = $request->input('data.id');
         if ($request->input('event') !== 'transaction.success' || ! is_string($transactionId) || $transactionId === '') {
             return null;
+        }
+
+        // Paiement par téléphone : l'id annoncé est celui que nous avons gardé.
+        if (Subscription::withoutGlobalScopes()->where('provider_ref', self::PHONE_PREFIX.$transactionId)->exists()) {
+            return self::PHONE_PREFIX.$transactionId;
         }
 
         $list = $this->payload($this->client($credentials)->get('/checkout-sessions/', ['status' => 'PAID', 'page_size' => 100]));

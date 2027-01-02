@@ -20,6 +20,7 @@
 | Le fournisseur SMS | `SMS_DRIVER` dans `.env`, `app/Services/Sms/` |
 | Les prix, limites et textes des forfaits | `app/Services/Billing/Plans.php` |
 | Le paiement des abonnements (SasPay) | `app/Services/Billing/SubscriptionManager.php` |
+| La page où l'on paie son abonnement | `app/Livewire/SubscriptionPay.php` |
 | La page « Paiement réussi » après un abonnement | `app/Livewire/SubscriptionReturn.php` |
 | Une passerelle (FedaPay, KKiaPay, SasPay) | `app/Services/Payments/` |
 | Le texte des messages WhatsApp | `config/whatsapp.php` |
