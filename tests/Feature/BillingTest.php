@@ -184,7 +184,7 @@ class BillingTest extends TestCase
         $this->assertSame(4000, $subscription->amount);
         $component->assertRedirect(route('fake-gateway.show', $subscription->provider_ref));
 
-        $this->post(route('fake-gateway.complete', $subscription->provider_ref), ['approve' => 1])->assertRedirect(route('billing'));
+        $this->post(route('fake-gateway.complete', $subscription->provider_ref), ['approve' => 1])->assertRedirect(SubscriptionManager::returnUrl($subscription));
 
         $subscription->refresh();
         $this->assertSame(SubscriptionStatus::Active, $subscription->status);
