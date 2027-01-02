@@ -332,6 +332,39 @@
             </div>
         </section>
 
+        {{-- Application sur le téléphone (PWA) : pas de Play Store, on l'installe depuis le site --}}
+        <section id="application" class="scroll-mt-20">
+            <div class="mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:pt-28">
+                <div class="grid items-center gap-10 overflow-hidden rounded-[2rem] bg-forest-800 p-6 text-white sm:p-12 lg:grid-cols-[1.3fr_1fr]">
+                    <div>
+                        <h2 class="text-balance text-4xl font-medium leading-[1.06] tracking-[-0.035em] sm:text-5xl">LoyerPro sur votre téléphone, comme une application</h2>
+                        <p class="mt-5 max-w-lg text-lg leading-relaxed text-forest-100">Rien à télécharger sur le Play Store. Installez LoyerPro depuis ce site : son icône s'ajoute à votre écran d'accueil et s'ouvre en plein écran, même avec une petite connexion.</p>
+                        <button type="button" data-pwa-install-menu
+                            class="mt-8 inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-lime-300 px-7 text-lg font-semibold text-forest-900 hover:bg-lime-200">
+                            <x-ui.icon name="download" class="h-6! w-6!" /> Installer LoyerPro
+                        </button>
+                        <dl class="mt-8 grid gap-4 text-forest-100 sm:grid-cols-2">
+                            <div><dt class="font-semibold text-white">Android</dt><dd class="mt-1">Touchez « Installer », ou le menu <span aria-hidden="true">⋮</span> puis « Installer l'application ».</dd></div>
+                            <div><dt class="font-semibold text-white">iPhone</dt><dd class="mt-1">Dans Safari, touchez <x-ui.icon name="share" class="inline h-5! w-5! align-text-bottom text-lime-300" /> Partager, puis « Sur l'écran d'accueil ».</dd></div>
+                        </dl>
+                    </div>
+                    <div class="flex justify-center" aria-hidden="true">
+                        <div class="w-56 rounded-[2.5rem] bg-forest-950 p-3 shadow-2xl ring-1 ring-white/10">
+                            <div class="grid grid-cols-4 gap-4 rounded-[2rem] bg-gradient-to-b from-forest-600 to-forest-900 px-4 pb-16 pt-10">
+                                @foreach (range(1, 7) as $i)
+                                    <span class="aspect-square rounded-2xl bg-white/15"></span>
+                                @endforeach
+                                <span class="flex flex-col items-center gap-1.5">
+                                    <img src="/icons/{{ \App\Support\Theme::current() }}/icon-192.png" alt="" class="aspect-square w-full rounded-2xl shadow-lg ring-2 ring-lime-300" width="48" height="48">
+                                    <span class="text-[10px] font-semibold">LoyerPro</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         {{-- Sécurité --}}
         <section id="securite" class="scroll-mt-20">
             <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
@@ -396,12 +429,15 @@
                     <a href="#fonctions" class="hover:text-forest-900">Fonctions</a>
                     <a href="#tarifs" class="hover:text-forest-900">Tarifs</a>
                     <a href="#diaspora" class="hover:text-forest-900">Depuis l'étranger</a>
+                    <a href="#application" class="hover:text-forest-900">Installer l'application</a>
                     <a href="{{ route('login') }}" class="hover:text-forest-900">Connexion</a>
                     <a href="{{ route('register') }}" class="hover:text-forest-900">S'inscrire</a>
                 </nav>
             </div>
         </div>
     </footer>
+
+    @include('layouts.partials.pwa-ui', ['aboveNav' => false])
 
     <script>
         (() => {

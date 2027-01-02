@@ -19,7 +19,8 @@
             {{ $slot }}
         </div>
     </div>
-    @include('layouts.partials.pwa-ui', ['installable' => false])
+    {{-- Connexion et inscription : on propose aussi d'installer l'app (pas sur la page de paiement du locataire). --}}
+    @include('layouts.partials.pwa-ui', ['installable' => ! request()->routeIs('pay.*'), 'aboveNav' => false])
     @livewireScripts
 </body>
 </html>
