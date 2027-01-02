@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-2xl space-y-6">
-    <h1 class="text-2xl font-semibold">Encaissement</h1>
+    <h1 class="text-2xl font-semibold">Moyens de paiement</h1>
 
     @if ($notice)
         <div class="flex items-center gap-2 rounded-xl bg-lime-100 px-4 py-3 font-medium text-forest-800 ring-1 ring-lime-300">

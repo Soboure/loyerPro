@@ -7,6 +7,7 @@ use App\Enums\UnitType;
 use App\Models\AuditLog;
 use App\Models\Property;
 use App\Services\Billing\Plans;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -14,6 +15,9 @@ use Livewire\Component;
 class Show extends Component
 {
     public Property $property;
+
+    /** Message de confirmation affiché après une action sur la page. */
+    public ?string $notice = null;
 
     // Édition du bien
     public bool $editingProperty = false;
@@ -43,6 +47,11 @@ class Show extends Component
     {
         $this->authorize('view', $property);
         $this->property = $property;
+
+        // Bien tout neuf : la suite logique est d'ajouter son premier logement.
+        if (Gate::allows('update', $property) && ! $property->units()->exists()) {
+            $this->newUnit();
+        }
     }
 
     public function editProperty(): void
@@ -69,6 +78,7 @@ class Show extends Component
         ]));
 
         $this->editingProperty = false;
+        $this->notice = 'Bien modifié.';
     }
 
     public function deleteProperty(): void
@@ -147,6 +157,7 @@ class Show extends Component
             $this->property->units()->create($attributes);
         }
 
+        $this->notice = $this->editingUnitId ? 'Logement modifié.' : "« {$this->label} » ajouté.";
         $this->showUnitForm = false;
         $this->reset(['editingUnitId', 'label', 'unitType', 'defaultRent']);
     }
@@ -164,6 +175,7 @@ class Show extends Component
 
         AuditLog::record('unit.deleted', $unit, $unit->only(['label', 'property_id']));
         $unit->delete();
+        $this->notice = "« {$unit->label} » supprimé.";
     }
 
     public function render()

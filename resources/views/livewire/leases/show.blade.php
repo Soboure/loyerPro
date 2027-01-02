@@ -1,7 +1,6 @@
 <div>
     @if ($notice)
-        <div class="mb-4 rounded-xl bg-lime-100 px-4 py-3 text-forest-800 ring-1 ring-lime-300" role="status">
-            <p class="flex items-center gap-2 text-base font-medium"><x-ui.icon name="check" class="h-6 w-6" /> {{ $notice }}</p>
+        <x-ui.notice :text="$notice">
             @if ($newReceipts->isNotEmpty())
                 @php($many = $newReceipts->count() > 1)
                 @if (! $lease->tenant->whatsapp_opt_in)
@@ -17,72 +16,72 @@
                     @endforeach
                 </div>
             @endif
-        </div>
+        </x-ui.notice>
     @endif
-    <a href="{{ route('properties.show', $lease->unit->property) }}" wire:navigate class="text-sm text-gray-500 hover:underline">← {{ $lease->unit->property->name }}</a>
+    <x-ui.back :href="route('tenants.show', $lease->tenant)">{{ $lease->tenant->name }}</x-ui.back>
 
-    <div class="mt-2 mb-6 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-semibold">{{ $lease->unit->label }} · <a href="{{ route('tenants.show', $lease->tenant) }}" wire:navigate class="hover:underline">{{ $lease->tenant->name }}</a></h1>
-                <p class="text-sm text-gray-500">{{ $lease->unit->property->name }} · {{ $lease->tenant->phone }}</p>
+    <div class="mb-6 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-2xl font-semibold">{{ $lease->tenant->name }}</h1>
+                <p class="text-sm text-gray-500">{{ $lease->unit->label }} · {{ $lease->unit->property->name }}</p>
+                @if ($lease->status === App\Enums\LeaseStatus::Ended)
+                    <p class="mt-2 inline-block rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-600">Bail terminé</p>
+                @endif
             </div>
-            <span @class([
-                'rounded-full px-3 py-1 text-sm font-medium',
-                'bg-lime-100 text-forest-700' => $lease->status === App\Enums\LeaseStatus::Active,
-                'bg-gray-100 text-gray-600' => $lease->status === App\Enums\LeaseStatus::Ended,
-            ])>Bail {{ strtolower($lease->status->label()) }}</span>
+            @if ($lease->status === App\Enums\LeaseStatus::Active && auth()->user()->can('update', $lease))
+                <x-ui.menu>
+                    <x-ui.menu-item icon="building" :href="route('properties.show', $lease->unit->property)">Voir {{ $lease->unit->property->name }}</x-ui.menu-item>
+                    <x-ui.menu-item icon="door-out" danger wire:click="$set('ending', true)">Terminer le bail</x-ui.menu-item>
+                </x-ui.menu>
+            @endif
         </div>
 
-        <dl class="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-5">
-            <div><dt class="text-gray-500">Loyer</dt><dd class="font-semibold">{{ \App\Support\Format::amount($lease->rent_amount) }} F</dd></div>
-            <div><dt class="text-gray-500">Échéance</dt><dd class="font-semibold">le {{ $lease->due_day }} du mois</dd></div>
-            <div><dt class="text-gray-500">Caution</dt><dd class="font-semibold">{{ \App\Support\Format::amount($lease->deposit_amount) }} F</dd></div>
-            <div><dt class="text-gray-500">Mois d'avance</dt><dd class="font-semibold">{{ $lease->advance_months }}</dd></div>
-            <div><dt class="text-gray-500">Période</dt><dd class="font-semibold">{{ $lease->start_date->format('d/m/Y') }}@if ($lease->end_date) → {{ $lease->end_date->format('d/m/Y') }}@endif</dd></div>
-        </dl>
+        @if ($ending)
+            <form wire:submit="endLease" class="mt-4 space-y-4 rounded-xl bg-late-soft p-4 ring-1 ring-late/30">
+                <p class="font-semibold">Le locataire quitte le logement ?</p>
+                <x-ui.input label="Date de sortie" name="endDate" type="date" class="bg-white" />
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.button variant="danger" icon="door-out">Terminer le bail</x-ui.button>
+                    <x-ui.button type="button" variant="secondary" wire:click="$set('ending', false)">Annuler</x-ui.button>
+                </div>
+            </form>
+        @endif
 
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
-            <p class="text-sm">Reste dû à ce jour :
-                <strong @class(['text-late' => $balance > 0, 'text-forest-700' => $balance === 0])>{{ \App\Support\Format::amount($balance) }} F</strong>
-            </p>
-            <div class="flex flex-wrap gap-2">
-            @if ($balance > 0 || $dues->contains(fn ($d) => $d->remaining() > 0))
-                @can('recordPayment', $lease)
-                    @unless ($paying)
-                        <x-ui.button type="button" wire:click="startPayment" icon="cash" class="!px-5 !py-3 !text-base">Encaisser</x-ui.button>
-                    @endunless
-                @endcan
-            @endif
-            @if ($lease->status === App\Enums\LeaseStatus::Active)
-                @can('update', $lease)
-                    @if ($ending)
-                        <form wire:submit="endLease" class="flex flex-wrap items-end gap-2">
-                            <x-ui.input label="Date de sortie" name="endDate" type="date" />
-                            <x-ui.button variant="danger">Confirmer</x-ui.button>
-                            <x-ui.button type="button" variant="secondary" wire:click="$set('ending', false)">Annuler</x-ui.button>
-                        </form>
-                    @else
-                        <x-ui.button type="button" variant="secondary" wire:click="$set('ending', true)" icon="door-out">Terminer le bail</x-ui.button>
-                    @endif
-                @endcan
-            @endif
+        <p class="mt-4 text-sm text-gray-500">Reste à payer aujourd'hui</p>
+        <p @class(['text-3xl font-semibold tabular-nums', 'text-late' => $balance > 0, 'text-paid-dark' => $balance === 0])>{{ \App\Support\Format::amount($balance) }} F</p>
+
+        @if (! $paying && $dues->contains(fn ($d) => $d->remaining() > 0) && auth()->user()->can('recordPayment', $lease))
+            <div class="mt-4 flex gap-2">
+                <x-ui.button type="button" wire:click="startPayment" icon="cash" class="flex-1 !min-h-12 !rounded-xl !px-5 !text-base sm:flex-none">Encaisser</x-ui.button>
+                <x-ui.call-button :phone="$lease->tenant->phone" class="!min-h-12 !px-4 !text-base" />
             </div>
-        </div>
+        @endif
 
         @if ($paying)
-            <form wire:submit="recordPayment" class="mt-4 grid gap-4 rounded-xl bg-lime-100/50 p-4 ring-1 ring-forest-600 sm:grid-cols-2">
-                <h3 class="font-semibold sm:col-span-2">Encaisser un paiement</h3>
-                <x-ui.input label="Montant reçu (FCFA)" name="amount" type="number" min="1" inputmode="numeric"
-                    hint="Réparti sur les échéances les plus anciennes. Un montant partiel laisse le reste dû." />
-                <x-ui.select label="Mode" name="method" :options="['cash' => 'Espèces', 'momo_direct' => 'MoMo direct (sur mon numéro)']" live />
-                <x-ui.input label="Date du paiement" name="paidAt" type="date" />
+            <form wire:submit="recordPayment" x-init="$nextTick(() => $el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))" class="scroll-mt-4 scroll-mb-28 mt-4 grid gap-4 rounded-xl bg-lime-100/50 p-4 ring-1 ring-forest-600 sm:grid-cols-2">
+                <h2 class="text-lg font-semibold sm:col-span-2">Combien avez-vous reçu ?</h2>
+                <x-ui.input label="Montant reçu (FCFA)" name="amount" type="number" min="1" inputmode="numeric" class="bg-white !text-xl font-semibold"
+                    hint="S'il a payé une partie seulement, tapez ce qu'il a donné. Le reste sera gardé en dette." />
+                <fieldset>
+                    <legend class="text-sm font-medium text-gray-700">Payé comment ?</legend>
+                    <div class="mt-1 grid grid-cols-2 gap-2">
+                        @foreach (['cash' => ['cash', 'Espèces'], 'momo_direct' => ['phone', 'Mobile Money']] as $value => [$icon, $text])
+                            <label class="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl bg-white p-2 text-center text-sm font-semibold ring-1 ring-gray-300 has-checked:bg-forest-800 has-checked:text-white has-checked:ring-2 has-checked:ring-forest-800 has-focus-visible:ring-4 has-focus-visible:ring-lime-300">
+                                <input type="radio" name="method" value="{{ $value }}" wire:model.live="method" class="sr-only">
+                                <x-ui.icon :name="$icon" /> {{ $text }}
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('method') <p class="mt-1 text-sm text-late">{{ $message }}</p> @enderror
+                </fieldset>
+                <x-ui.input label="Date du paiement" name="paidAt" type="date" class="bg-white" />
                 @if ($method === 'momo_direct')
-                    <x-ui.input label="Référence de la transaction MoMo (facultatif)" name="reference" hint="Évite d'enregistrer deux fois le même transfert." />
+                    <x-ui.input label="Référence MoMo (facultatif)" name="reference" class="bg-white" hint="Évite d'enregistrer deux fois le même transfert." />
                 @endif
                 <div class="flex gap-2 sm:col-span-2">
-                    <x-ui.button icon="check" class="!px-5 !py-3 !text-base">Enregistrer</x-ui.button>
-                    <x-ui.button type="button" variant="secondary" wire:click="$set('paying', false)">Annuler</x-ui.button>
+                    <x-ui.button icon="check" class="flex-1 !min-h-12 !rounded-xl !px-5 !text-base sm:flex-none">Valider</x-ui.button>
+                    <x-ui.button type="button" variant="secondary" wire:click="$set('paying', false)" class="!min-h-12 !rounded-xl">Annuler</x-ui.button>
                 </div>
             </form>
         @endif
@@ -107,18 +106,34 @@
         </div>
     @endif
 
+    <h2 class="mb-3 text-lg font-semibold">Loyers mois par mois</h2>
+    <x-ui.dues-table :dues="$dues" />
+
     @if ($lease->status === App\Enums\LeaseStatus::Active)
         @php($waText = "Bonjour {$lease->tenant->name}, voici votre lien pour payer le loyer et avoir votre reçu : {$payLink}")
-        <div class="mb-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200">
-            <p class="mb-2 text-sm font-semibold">🔗 Lien de paiement du locataire</p>
+        <div class="mt-8 rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200">
+            <p class="mb-2 text-sm font-semibold">Lien de paiement du locataire</p>
             <x-ui.share-link :link="$payLink" :phone="$lease->tenant->phone" :text="$waText" />
         </div>
     @endif
 
-    <h2 class="mb-3 text-lg font-semibold">Échéances</h2>
-    <x-ui.dues-table :dues="$dues" />
-
-    <h2 class="mt-8 mb-3 text-lg font-semibold">Paiements</h2>
+    {{-- Consulté de temps en temps : replié pour garder la page courte. --}}
+    <h2 class="mt-8 mb-3 text-lg font-semibold">En savoir plus</h2>
+    <details class="group mt-3 rounded-xl bg-white shadow-sm ring-1 ring-gray-200" wire:ignore.self>
+        <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-semibold [&::-webkit-details-marker]:hidden">Conditions du bail <x-ui.icon name="chevron-down" class="text-gray-400 transition group-open:rotate-180" /></summary>
+        <div class="border-t border-gray-100 p-3">
+            <dl class="grid grid-cols-2 gap-4 p-1 text-sm sm:grid-cols-5">
+                <div><dt class="text-gray-500">Loyer</dt><dd class="font-semibold">{{ \App\Support\Format::amount($lease->rent_amount) }} F</dd></div>
+                <div><dt class="text-gray-500">À payer avant</dt><dd class="font-semibold">le {{ $lease->due_day }} du mois</dd></div>
+                <div><dt class="text-gray-500">Caution</dt><dd class="font-semibold">{{ \App\Support\Format::amount($lease->deposit_amount) }} F</dd></div>
+                <div><dt class="text-gray-500">Mois d'avance</dt><dd class="font-semibold">{{ $lease->advance_months }}</dd></div>
+                <div><dt class="text-gray-500">Période</dt><dd class="font-semibold">{{ $lease->end_date ? 'du' : 'depuis le' }} {{ $lease->start_date->format('d/m/Y') }}@if ($lease->end_date) au {{ $lease->end_date->format('d/m/Y') }}@endif</dd></div>
+            </dl>
+        </div>
+    </details>
+    <details class="group mt-3 rounded-xl bg-white shadow-sm ring-1 ring-gray-200" wire:ignore.self>
+        <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-semibold [&::-webkit-details-marker]:hidden">Tous les paiements ({{ $payments->count() }}) <x-ui.icon name="chevron-down" class="text-gray-400 transition group-open:rotate-180" /></summary>
+        <div class="border-t border-gray-100 p-3">
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
         <table class="table-stack w-full text-left text-sm">
             <thead class="bg-cream text-gray-500">
@@ -153,9 +168,13 @@
             </tbody>
         </table>
     </div>
-    <h2 class="mt-8 mb-3 text-lg font-semibold">💬 Messages WhatsApp</h2>
+        </div>
+    </details>
+    <details class="group mt-3 rounded-xl bg-white shadow-sm ring-1 ring-gray-200" wire:ignore.self>
+        <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-semibold [&::-webkit-details-marker]:hidden">Messages WhatsApp ({{ $messages->count() }}) <x-ui.icon name="chevron-down" class="text-gray-400 transition group-open:rotate-180" /></summary>
+        <div class="border-t border-gray-100 p-3">
     @unless ($lease->tenant->whatsapp_opt_in)
-        <p class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 ring-1 ring-amber-200">Le locataire n'a pas accepté WhatsApp : il ne reçoit ni rappels ni reçus. Modifiez sa fiche et cochez l'accord WhatsApp.</p>
+        <p class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 ring-1 ring-amber-200">Le locataire n'a pas accepté WhatsApp : il ne reçoit ni rappels ni reçus. @can('update', $lease->tenant)<a href="{{ route('tenants.index', ['modifier' => $lease->tenant_id]) }}" wire:navigate class="font-semibold underline">Modifier sa fiche</a>@endcan</p>
     @endunless
     <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
         <ul class="divide-y divide-gray-100 text-sm">
@@ -169,4 +188,6 @@
             @endforelse
         </ul>
     </div>
+        </div>
+    </details>
 </div>

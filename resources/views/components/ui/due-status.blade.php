@@ -1,7 +1,7 @@
 @props(['status'])
 
 <span @class([
-    'rounded-full px-2 py-0.5 text-xs font-medium',
+    'whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold',
     'bg-gray-100 text-gray-700' => $status === App\Enums\DueStatus::Upcoming,
     'bg-amber-50 text-amber-700' => $status === App\Enums\DueStatus::Partial,
     'bg-paid-soft text-paid-dark' => $status === App\Enums\DueStatus::Paid,

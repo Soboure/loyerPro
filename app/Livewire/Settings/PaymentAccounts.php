@@ -11,7 +11,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /** Réglages d'encaissement : numéro MoMo du propriétaire et compte FedaPay / KKiaPay. */
-#[Title('Encaissement')]
+#[Title('Moyens de paiement')]
 class PaymentAccounts extends Component
 {
     public string $momoNumber = '';

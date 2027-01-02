@@ -1,6 +1,6 @@
 @php($f = fn ($n) => \App\Support\Format::amount($n))
 <div class="space-y-6">
-    <h1 class="text-2xl font-semibold">⭐ Abonnement</h1>
+    <h1 class="text-2xl font-semibold">Abonnement</h1>
 
     @if ($justPaid)
         <p class="rounded-xl bg-green-50 p-4 font-semibold text-green-800 ring-1 ring-green-200">✅ Paiement reçu. Votre abonnement est actif.</p>

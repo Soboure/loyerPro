@@ -54,7 +54,7 @@ class PropertiesTest extends TestCase
         $property->units()->create(['label' => 'Chambre 1', 'type' => UnitType::EntrerCoucher, 'default_rent' => 15000]);
 
         $this->actingAs($owner);
-        $this->get('/tableau-de-bord')->assertOk()->assertSee('Logements');
+        $this->get('/tableau-de-bord')->assertOk()->assertSee('Pour commencer')->assertSee('Installer un locataire');
         $this->get('/biens')->assertOk()->assertSee('Maison Akpakpa');
         $this->get("/biens/{$property->id}")->assertOk()->assertSee('Chambre 1')->assertSee('15 000 F');
     }

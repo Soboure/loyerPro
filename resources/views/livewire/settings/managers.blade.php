@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-2xl space-y-6">
-    <h1 class="text-2xl font-semibold">👥 Gestionnaires</h1>
+    <h1 class="text-2xl font-semibold">Gestionnaires</h1>
     <p class="text-sm text-gray-600">Un proche ou un agent sur place peut encaisser les loyers pour vous. Il voit vos biens et vos locataires, mais ne peut rien supprimer.</p>
 
     @if ($notice)

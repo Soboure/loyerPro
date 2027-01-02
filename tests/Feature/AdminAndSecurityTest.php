@@ -59,7 +59,7 @@ class AdminAndSecurityTest extends TestCase
 
     public function test_admin_link_only_for_admin(): void
     {
-        $this->actingAs(User::factory()->create())->get('/tableau-de-bord')->assertDontSee('🛠️ Admin');
-        $this->actingAs(User::factory()->create(['role' => UserRole::Admin]))->get('/tableau-de-bord')->assertSee('🛠️ Admin');
+        $this->actingAs(User::factory()->create())->get('/tableau-de-bord')->assertDontSee(route('admin'));
+        $this->actingAs(User::factory()->create(['role' => UserRole::Admin]))->get('/tableau-de-bord')->assertSee(route('admin'));
     }
 }
