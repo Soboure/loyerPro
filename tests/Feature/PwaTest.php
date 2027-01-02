@@ -65,7 +65,7 @@ class PwaTest extends TestCase
 
         $this->actingAs($owner)->get('/tableau-de-bord')->assertOk()
             ->assertSee('viewport-fit=cover', false)
-            ->assertSee('rel="manifest" href="'.route('pwa.manifest', ['t' => 'ocre']), false)
+            ->assertSee('rel="manifest" href="/manifest.webmanifest?t=ocre"', false)
             ->assertSee('<meta name="theme-color" content="#1b2a4a">', false)
             ->assertSee('rel="apple-touch-icon"', false)
             ->assertSee('apple-mobile-web-app-capable', false)
@@ -80,7 +80,10 @@ class PwaTest extends TestCase
 
     public function test_login_page_is_installable_but_tenant_payment_page_is_not(): void
     {
-        $this->get('/connexion')->assertOk()->assertSee('rel="manifest"', false)->assertSee('#faf7f0');
+        $this->get('/connexion')->assertOk()->assertSee('rel="manifest"', false)->assertSee('#faf7f0')->assertSee('data-pwa-banner', false);
+        $this->get('/')->assertOk()->assertSee('rel="manifest"', false)
+            ->assertSee('id="application"', false)->assertSee('Installer LoyerPro')
+            ->assertSee('data-pwa-install-menu', false)->assertSee('data-pwa-banner', false);
 
         $owner = User::factory()->create();
         $property = Property::create(['owner_id' => $owner->id, 'name' => 'Maison', 'city' => 'Cotonou', 'type' => PropertyType::Maison]);

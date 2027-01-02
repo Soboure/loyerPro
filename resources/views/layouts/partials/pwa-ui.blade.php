@@ -12,7 +12,12 @@
 @if ($installable ?? true)
     {{-- Invite d'installation : n'apparaît que sur téléphone, hors app déjà installée, et se fait oublier 3 semaines si on la ferme. --}}
     <div data-pwa-banner hidden
-        class="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-2xl bg-forest-900 p-4 text-white shadow-2xl ring-1 ring-white/10 lg:bottom-6">
+        @class([
+            'fixed inset-x-3 z-40 mx-auto max-w-md rounded-2xl bg-forest-900 p-4 text-white shadow-2xl ring-1 ring-white/10',
+            // Au-dessus de la barre de navigation du bas dans l'application, en bas de l'écran ailleurs.
+            'bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-6' => $aboveNav ?? true,
+            'bottom-[calc(1rem+env(safe-area-inset-bottom))]' => ! ($aboveNav ?? true),
+        ])>
         <div class="flex items-start gap-3">
             <img src="/icons/{{ \App\Support\Theme::current() }}/icon-192.png" alt="" class="h-12 w-12 shrink-0 rounded-xl" width="48" height="48">
             <div class="min-w-0 flex-1">
@@ -52,6 +57,7 @@
                 <li class="flex items-center gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime-100 font-bold text-forest-900">2</span> <span>Choisissez <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong></span></li>
                 <li class="flex items-center gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime-100 font-bold text-forest-900">3</span> Confirmez</li>
             </ol>
+            <p data-pwa-help-desktop hidden class="mt-4 rounded-xl bg-cream p-3 text-sm text-gray-700">Sur ordinateur : ouvrez plutôt ce site sur votre téléphone, ou cliquez sur l'icône d'installation à droite de la barre d'adresse.</p>
             <p class="mt-4 text-sm text-gray-500">L'icône {{ config('app.name') }} apparaît ensuite sur votre écran d'accueil.</p>
         </div>
         <form method="dialog" class="border-t border-gray-100 p-3">

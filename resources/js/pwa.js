@@ -38,6 +38,7 @@ function refreshInstallUi() {
     show('[data-pwa-banner-android]', !isIos);
     show('[data-pwa-help-ios]', isIos);
     show('[data-pwa-help-android]', !isIos);
+    show('[data-pwa-help-desktop]', !isMobile);
 
     clearTimeout(bannerTimer);
     if (!isMobile || !canInstall() || recentlyDismissed()) {
