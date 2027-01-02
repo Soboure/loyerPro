@@ -12,9 +12,10 @@ use App\Models\User;
 
 /**
  * Grille tarifaire (décidée le 27/12/2026, remplace le prix par logement) : prix fixe par mois.
+ * Limites et prix du Pro revus le 02/01/2027.
  * - Découverte : gratuit, 2 logements, MoMo direct + confirmation, quittances WhatsApp, tableau de bord ;
- * - Essentiel : 3 000 F, 5 logements + rappels automatiques ;
- * - Pro : 4 000 F, 20 logements + paiement en ligne, 1 gestionnaire, résumé mensuel, exports.
+ * - Essentiel : 3 000 F, 10 logements + rappels automatiques ;
+ * - Pro : 5 000 F, 50 logements + paiement en ligne, 1 gestionnaire, résumé mensuel, exports.
  *   C'est l'offre mise en avant : elle doit rester le meilleur choix pour la plupart des propriétaires ;
  * - Premium : 10 000 F, mêmes fonctions que Pro, logements et gestionnaires illimités (agences, grands parcs).
  * Annuel : 2 mois offerts (10 mois payés).
@@ -26,15 +27,15 @@ class Plans
     /** Prix fixe par mois, en FCFA. */
     public const PRICING = [
         'essentiel' => 3000,
-        'pro' => 4000,
+        'pro' => 5000,
         'premium' => 10000,
     ];
 
     /** Nombre maximum de logements (null = illimité). */
     public const MAX_UNITS = [
         'decouverte' => self::FREE_UNITS,
-        'essentiel' => 5,
-        'pro' => 20,
+        'essentiel' => 10,
+        'pro' => 50,
         'premium' => null,
     ];
 
@@ -63,16 +64,16 @@ class Plans
     public const CARDS = [
         'essentiel' => [
             'tagline' => 'Pour ne plus relancer à la main',
-            'points' => ["Jusqu'à 5 logements", 'Reçus sur WhatsApp', 'Rappels automatiques aux locataires'],
+            'points' => ["Jusqu'à 10 logements", 'Reçus sur WhatsApp', 'Rappels automatiques aux locataires'],
             'missing' => ['Paiement en ligne', 'Gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
         ],
         'pro' => [
             'tagline' => 'Pour tout gérer, même à distance',
-            'points' => ["Jusqu'à 20 logements", 'Reçus sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', '1 gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
+            'points' => ["Jusqu'à 50 logements", 'Reçus sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', '1 gestionnaire sur place', 'Résumé chaque mois', 'Exports PDF et Excel'],
             'missing' => [],
         ],
         'premium' => [
-            'tagline' => 'Pour les agences et plus de 20 logements',
+            'tagline' => 'Pour les agences et plus de 50 logements',
             'points' => ['Logements illimités', 'Reçus sur WhatsApp', 'Rappels automatiques aux locataires', 'Paiement en ligne (FedaPay, KKiaPay)', 'Gestionnaires illimités', 'Résumé chaque mois', 'Exports PDF et Excel'],
             'missing' => [],
         ],

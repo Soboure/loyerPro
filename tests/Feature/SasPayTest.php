@@ -45,7 +45,7 @@ class SasPayTest extends TestCase
 
     private function pending(): Subscription
     {
-        return Subscription::withoutGlobalScopes()->create(['owner_id' => $this->owner->id, 'plan' => 'pro', 'units_count' => 1, 'amount' => 4000, 'provider_ref' => self::SESSION]);
+        return Subscription::withoutGlobalScopes()->create(['owner_id' => $this->owner->id, 'plan' => 'pro', 'units_count' => 1, 'amount' => 5000, 'provider_ref' => self::SESSION]);
     }
 
     /** Enveloppe documentée par SasPay dans l'introduction de sa référence API. */
@@ -85,7 +85,7 @@ class SasPayTest extends TestCase
 
         $this->assertSame(self::SESSION, Subscription::sole()->provider_ref);
         Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer sk_live_x')
-            && $r['amount'] === '4000.00' && $r['currency'] === 'XOF' && $r['country'] === 'BJ'
+            && $r['amount'] === '5000.00' && $r['currency'] === 'XOF' && $r['country'] === 'BJ'
             && $r['customer_name'] === $this->owner->name
             && filter_var($r['customer_email'], FILTER_VALIDATE_EMAIL) !== null
             && $r['return_url'] === SubscriptionManager::returnUrl(Subscription::sole()));
@@ -248,16 +248,16 @@ class SasPayTest extends TestCase
         Http::fake([
             $api.'softpay/' => $this->wrapped(['id' => self::TRANSACTION, 'status' => 'PENDING', 'checkout_url' => '', 'instructions' => 'Composez *880#'], 201),
             $api.self::TRANSACTION.'/verify/' => Http::sequence()
-                ->push(['success' => true, 'data' => ['status' => 'PENDING', 'requested_amount' => '4000.00']])
-                ->push(['success' => true, 'data' => ['status' => 'SUCCESS', 'requested_amount' => '4000.00']]),
+                ->push(['success' => true, 'data' => ['status' => 'PENDING', 'requested_amount' => '5000.00']])
+                ->push(['success' => true, 'data' => ['status' => 'SUCCESS', 'requested_amount' => '5000.00']]),
         ]);
 
         Livewire::actingAs($this->owner)->test(Billing::class)->call('subscribe', 'pro')->assertRedirect(route('billing.pay', ['pro', 'monthly']));
-        $page = $this->payPage()->assertSee('4 000 F')->assertSet('phone', '0197000001')->set('network', 'moov_bj')->call('pay');
+        $page = $this->payPage()->assertSee('5 000 F')->assertSet('phone', '0197000001')->set('network', 'moov_bj')->call('pay');
 
         $sub = Subscription::withoutGlobalScopes()->sole();
         $page->assertRedirect(SubscriptionManager::returnUrl($sub));
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/softpay/') && $r['amount'] === '4000.00' && $r['network'] === 'moov_bj'
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/softpay/') && $r['amount'] === '5000.00' && $r['network'] === 'moov_bj'
             && $r['customer']['phone'] === '+2290197000001' && $r['customer']['last_name'] !== '' && $r->hasHeader('Idempotency-Key'));
 
         Livewire::test(SubscriptionReturn::class, ['subscription' => $sub->id, 'token' => SubscriptionManager::returnToken($sub->id)])
@@ -273,7 +273,7 @@ class SasPayTest extends TestCase
         $verify = 'https://api.saspay.me/api/v1/payments/'.self::TRANSACTION.'/verify/';
         Http::fake([$verify => Http::sequence()
             ->push(['success' => true, 'data' => ['status' => 'SUCCESS', 'requested_amount' => '200.00']])
-            ->push(['success' => true, 'data' => ['status' => 'FAILED', 'requested_amount' => '4000.00']])]);
+            ->push(['success' => true, 'data' => ['status' => 'FAILED', 'requested_amount' => '5000.00']])]);
 
         $page = Livewire::test(SubscriptionReturn::class, ['subscription' => $sub->id, 'token' => SubscriptionManager::returnToken($sub->id)]);
         $page->call('check');
@@ -286,7 +286,7 @@ class SasPayTest extends TestCase
     {
         $sub = $this->pending();
         $sub->update(['provider_ref' => 'pay_'.self::TRANSACTION]);
-        Http::fake(['*/verify/' => $this->wrapped(['status' => 'SUCCESS', 'requested_amount' => '4000.00'])]);
+        Http::fake(['*/verify/' => $this->wrapped(['status' => 'SUCCESS', 'requested_amount' => '5000.00'])]);
 
         $this->webhook(['event' => 'transaction.success', 'data' => ['id' => self::TRANSACTION]])->assertOk()->assertJson(['settled' => true]);
         $this->assertSame(SubscriptionStatus::Active, $sub->fresh()->status);
