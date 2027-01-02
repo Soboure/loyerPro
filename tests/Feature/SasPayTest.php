@@ -134,4 +134,25 @@ class SasPayTest extends TestCase
         $this->artisan('abonnements:verifier')->assertSuccessful();
         $this->assertSame(SubscriptionStatus::Cancelled, $sub->fresh()->status);
     }
+
+    public function test_saspay_can_check_the_address_before_we_have_the_secret(): void
+    {
+        $sub = $this->pending();
+        $this->fakeStatus('PAID', 'SUCCESS');
+        $payment = ['event' => 'transaction.success', 'data' => ['id' => self::TRANSACTION]];
+
+        // Secret configuré : essais sans signature ou mal signés acceptés, vrai paiement mal signé refusé.
+        $this->get('/webhooks/abonnements')->assertOk();
+        $this->head('/webhooks/abonnements')->assertOk();
+        $this->post('/webhooks/abonnements')->assertOk();
+        $this->webhook(['event' => 'webhook.test', 'data' => []], 'autre')->assertOk();
+        $this->webhook($payment, 'autre')->assertStatus(401);
+
+        // Secret pas encore configuré : tout répond 200, mais rien n'est activé.
+        config(['payments.platform.webhook_secret' => null]);
+        $this->webhook($payment, '')->assertOk()->assertJson(['ignored' => true]);
+
+        Http::assertNothingSent();
+        $this->assertSame(SubscriptionStatus::Pending, $sub->fresh()->status);
+    }
 }

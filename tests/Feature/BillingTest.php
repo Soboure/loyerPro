@@ -215,6 +215,7 @@ class BillingTest extends TestCase
 
     public function test_platform_webhook_requires_signature_and_rereads_status(): void
     {
+        config(['payments.platform.webhook_secret' => 'whsec']);
         $this->actingAs($this->owner);
         [$sub] = app(SubscriptionManager::class)->checkout($this->owner, SubscriptionPlan::Essentiel, BillingCycle::Monthly);
         auth()->logout();
